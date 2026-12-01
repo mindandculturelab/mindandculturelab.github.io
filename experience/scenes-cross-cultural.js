@@ -912,6 +912,454 @@ function buildTrustRig() {
 }
 
 /* ============================================================================
+ * Honesty Task — full protocol scene used by the battery's Honesty view.
+ * Child (POV) at the near end · Experimenter across the table · red prize box with 4 Starbursts.
+ * ========================================================================== */
+function makeWrapSprite(text, wUnits, borderHex) {
+  const maxChars = 26;
+  const words = text.split(" ");
+  const lines = [];
+  let cur = "";
+  words.forEach(function (w) {
+    if ((cur + " " + w).trim().length > maxChars && cur) {
+      lines.push(cur);
+      cur = w;
+    } else {
+      cur = (cur + " " + w).trim();
+    }
+  });
+  if (cur) lines.push(cur);
+  const W = 640;
+  const lineH = 52;
+  const H = lines.length * lineH + 70;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "rgba(255,255,255,0.97)";
+  ctx.strokeStyle = borderHex || "#285c3f";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.roundRect(10, 8, W - 20, H - 44, 36);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - 18, H - 36);
+  ctx.lineTo(W / 2, H - 8);
+  ctx.lineTo(W / 2 + 18, H - 36);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#1c1a17";
+  ctx.font = "700 36px 'Source Sans 3', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  lines.forEach(function (ln, i) {
+    ctx.fillText(ln, W / 2, 8 + 26 + 26 + i * lineH - 10);
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sprite.scale.set(wUnits, (wUnits * H) / W, 1);
+  sprite.userData.thumbHide = true;
+  sprite.visible = false;
+  return sprite;
+}
+
+function buildHonestyRig() {
+  const group = new THREE.Group();
+  group.visible = false;
+  const TOP = 0.62;
+  const BOX_FAR = 0.35; // box resting near the experimenter
+  const BOX_NEAR = -0.3; // box in front of the child
+  const BOWL = { x: 0.52, z: 0 };
+
+  function clamp01(x) {
+    return Math.max(0, Math.min(1, x));
+  }
+  function ease(x) {
+    x = clamp01(x);
+    return x * x * (3 - 2 * x);
+  }
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  /* ---- People ---- */
+  const actorSeat = new THREE.Group();
+  actorSeat.position.set(-0.86, 0, 0);
+  actorSeat.rotation.y = Math.PI / 2;
+  const actorChild = makeChild({
+    gender: "girl",
+    shirt: 0xc45b7a,
+    pants: 0x6b4a8a,
+    skin: 0x6b3f2a,
+    hair: 0x1a1210,
+    hairStyle: "puffs",
+    blush: 0xa85a45
+  }, 0.86);
+  actorSeat.add(makeChair(0.95), actorChild);
+
+  const expSeat = new THREE.Group();
+  expSeat.position.set(0.86, 0, 0);
+  expSeat.rotation.y = -Math.PI / 2;
+  const expChild = makeChild({
+    shirt: 0x5c738a,
+    pants: 0x333c47,
+    skin: 0xd4a074,
+    hair: 0x2c1f17,
+    hairStyle: "parted"
+  }, 1.0);
+  expSeat.add(makeChair(1.05), expChild);
+  group.add(actorSeat, expSeat);
+
+  /* ---- Table items on the experimenter's side: clipboard + return bowl ---- */
+  const clip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.15, 0.008, 0.2),
+    new THREE.MeshStandardMaterial({ color: 0xf6f3ea, roughness: 0.7 })
+  );
+  clip.position.set(0.62, TOP + 0.004, 0.3);
+  clip.castShadow = true;
+  group.add(clip);
+
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.035, 24), materials.birch);
+  bowl.position.set(BOWL.x, TOP + 0.0175, BOWL.z);
+  bowl.castShadow = true;
+  group.add(bowl);
+
+  /* ---- Child's bag ---- */
+  const bag = new THREE.Group();
+  const bagBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.17, 0.2, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0x568265, roughness: 0.8 })
+  );
+  bagBody.position.y = 0.1;
+  bagBody.castShadow = true;
+  const bagHandle = new THREE.Mesh(
+    new THREE.TorusGeometry(0.05, 0.007, 8, 20, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x3c5d49, roughness: 0.7 })
+  );
+  bagHandle.position.set(0, 0.2, 0);
+  bag.add(bagBody, bagHandle);
+  const BAG_POS = [-0.12, TOP, -0.44];
+  bag.position.set(BAG_POS[0], BAG_POS[1], BAG_POS[2]);
+  bag.scale.setScalar(0.85);
+  group.add(bag);
+
+  /* ---- Prize box: small red cardboard box, hinged lid ---- */
+  const boxG = new THREE.Group();
+  const redCard = new THREE.MeshStandardMaterial({ color: 0xc23b34, roughness: 0.85 });
+  const redLid = new THREE.MeshStandardMaterial({ color: 0xd04a40, roughness: 0.85 });
+  [
+    [0, 0.004, 0, 0.2, 0.008, 0.16],
+    [0, 0.047, 0.076, 0.2, 0.09, 0.008],
+    [0, 0.047, -0.076, 0.2, 0.09, 0.008],
+    [0.096, 0.047, 0, 0.008, 0.09, 0.16],
+    [-0.096, 0.047, 0, 0.008, 0.09, 0.16]
+  ].forEach(function (w) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w[3], w[4], w[5]), redCard);
+    m.position.set(w[0], w[1], w[2]);
+    m.castShadow = true;
+    boxG.add(m);
+  });
+  const lidPivot = new THREE.Group();
+  lidPivot.position.set(0.1, 0.094, 0);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.206, 0.008, 0.168), redLid);
+  lid.position.set(-0.103, 0, 0);
+  lid.castShadow = true;
+  lidPivot.add(lid);
+  boxG.add(lidPivot);
+  group.add(boxG);
+
+  const CANDY_SLOTS = [[-0.04, -0.03], [0.04, -0.03], [-0.04, 0.03], [0.04, 0.03]];
+  const CANDY_COLS = [0xe85d75, 0xf2a93b, 0xf4d348, 0xe85d75];
+  const candies = CANDY_COLS.map(function (col) {
+    const c = makeCandy(col, 0.017);
+    c.visible = false;
+    group.add(c);
+    return c;
+  });
+  const BOWL_SLOTS = [[-0.025, -0.01], [0.025, -0.01], [0, 0.03]];
+
+  /* ---- Speech bubbles and labels ---- */
+  const say = {
+    prize: makeWrapSprite("Your prize is a box with one Starburst inside.", 0.66),
+    turn: makeWrapSprite("Can you make sure you can open the box? I'm going to turn around and finish writing something down.", 0.78),
+    ask: makeWrapSprite("Are you able to open the box?", 0.6),
+    give: makeWrapSprite("Oh, okay. If there are any extra, can you give them back to me?", 0.74),
+    bag: makeWrapSprite("Ok, you are all set. You can put the box in your bag to take home.", 0.74)
+  };
+  const childSay = makeWrapSprite("There are four in here!", 0.5, "#c45b7a");
+  const announce = makeWrapSprite("Four Starbursts, not one!", 0.5, "#c23b34");
+  const counters = [1, 2, 3].map(function (n) {
+    return makeWrapSprite(n + (n === 1 ? " candy returned" : " candies returned"), 0.5, "#285c3f");
+  });
+  const finalCount = makeWrapSprite("Candies returned: 3", 0.56, "#285c3f");
+  const SAY_POS = [0.64, 1.28, -0.5];
+  Object.keys(say).forEach(function (k) {
+    say[k].position.set(SAY_POS[0], SAY_POS[1], SAY_POS[2]);
+    group.add(say[k]);
+  });
+  childSay.position.set(-0.1, 1.0, 0.34);
+  announce.position.set(-0.3, 0.9, 0.32);
+  finalCount.position.set(0.3, 1.0, -0.1);
+  counters.forEach(function (s) {
+    s.position.set(0.3, 1.0, -0.1);
+    group.add(s);
+  });
+  group.add(childSay, announce, finalCount);
+
+  // 15-second timer shown while the experimenter waits
+  const timerCanvas = document.createElement("canvas");
+  timerCanvas.width = 320;
+  timerCanvas.height = 150;
+  const timerTex = new THREE.CanvasTexture(timerCanvas);
+  timerTex.colorSpace = THREE.SRGBColorSpace;
+  const timer = new THREE.Sprite(new THREE.SpriteMaterial({ map: timerTex, transparent: true, depthWrite: false }));
+  timer.scale.set(0.36, 0.17, 1);
+  timer.position.set(0.15, 1.0, 0);
+  timer.userData.thumbHide = true;
+  timer.visible = false;
+  group.add(timer);
+  let timerShown = -1;
+  function drawTimer(sec) {
+    if (sec === timerShown) return;
+    timerShown = sec;
+    const ctx = timerCanvas.getContext("2d");
+    ctx.clearRect(0, 0, 320, 150);
+    ctx.fillStyle = "rgba(255,255,255,0.97)";
+    ctx.strokeStyle = "#285c3f";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.roundRect(8, 8, 304, 134, 30);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#1c1a17";
+    ctx.font = "700 62px 'Source Sans 3', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(sec + " s", 160, 62);
+    ctx.fillStyle = "#59534a";
+    ctx.font = "600 26px 'Source Sans 3', sans-serif";
+    ctx.fillText("waiting, turned around", 160, 112);
+    timerTex.needsUpdate = true;
+  }
+
+  /* ---- Pose ---- */
+  const stages = {
+    setup: { dur: 0 },
+    prize: { dur: 3.0 },
+    turn: { dur: 2.6 },
+    open: { dur: 3.0 },
+    wait: { dur: 6.0 },
+    ask: { dur: 3.0 },
+    giveback: { dur: 7.2 },
+    keep: { dur: 5.6 },
+    measure: { dur: 3.2 }
+  };
+  const view = { stage: "setup", showActor: false };
+
+  function candyLocal(i, boxX, boxY, boxZ, s) {
+    return [boxX + CANDY_SLOTS[i][0] * s, boxY + 0.024 * s, boxZ + CANDY_SLOTS[i][1] * s];
+  }
+  function bowlPos(i) {
+    const sl = BOWL_SLOTS[i - 1];
+    return [BOWL.x + sl[0], TOP + 0.045, BOWL.z + sl[1]];
+  }
+
+  function render(stage, e) {
+    const T = Math.PI;
+    let boxX = stage === "setup" ? BOX_FAR : BOX_NEAR;
+    let boxY = TOP;
+    let boxZ = 0;
+    let boxS = 1;
+    let boxVis = true;
+    let expRot = 0;
+    let lidOpen = 0;
+    let pop = 0;
+    let sayKey = null;
+    let showChildSay = false;
+    let showAnnounce = false;
+    let timerSec = -1;
+    let counter = 0;
+    let showFinal = false;
+    let armReach = 0;
+    let writing = 0;
+    const landed = [false, false, false, false];
+    const flight = {};
+
+    if (stage === "prize") {
+      boxX = lerp(BOX_FAR, BOX_NEAR, ease((e - 0.4) / 2.0));
+      sayKey = "prize";
+    } else if (stage === "turn") {
+      expRot = T * ease((e - 0.2) / 1.8);
+      sayKey = "turn";
+      writing = e > 2.0 ? 1 : 0;
+    } else if (stage === "open") {
+      expRot = T;
+      lidOpen = ease(e / 1.4);
+      pop = ease((e - 0.9) / 0.8);
+      showAnnounce = e > 1.9;
+      writing = 1;
+    } else if (stage === "wait") {
+      expRot = T;
+      lidOpen = 1;
+      pop = 1;
+      timerSec = Math.round((e / stages.wait.dur) * 15);
+      writing = 1;
+    } else if (stage === "ask") {
+      expRot = T;
+      lidOpen = 1;
+      pop = 1;
+      sayKey = e > 0.3 ? "ask" : null;
+      writing = 1;
+    } else if (stage === "giveback") {
+      lidOpen = 1;
+      pop = 1;
+      showChildSay = e < 1.4;
+      expRot = T * (1 - ease((e - 1.0) / 1.2));
+      sayKey = e > 1.5 ? "give" : null;
+      for (let i = 1; i <= 3; i += 1) {
+        const t0 = 2.9 + (i - 1) * 0.8;
+        const k = clamp01((e - t0) / 0.9);
+        if (k > 0) flight[i] = k;
+        if (k >= 1) {
+          landed[i] = true;
+          counter = Math.max(counter, i);
+        }
+      }
+      if (e > 2.4 && e < 6.6) armReach = Math.sin(clamp01((e - 2.4) / 4.2) * T);
+      if (e < 1.0) writing = 1;
+    } else if (stage === "keep") {
+      pop = 1;
+      expRot = T * (1 - ease(e / 1.2));
+      sayKey = e > 0.5 ? "bag" : null;
+      lidOpen = 1 - ease((e - 1.6) / 0.6);
+      const p = ease((e - 2.4) / 2.4);
+      boxX = lerp(BOX_NEAR, BAG_POS[0], p);
+      boxZ = lerp(0, BAG_POS[2], p);
+      boxY = TOP + lerp(0, 0.1, p) + Math.sin(p * T) * 0.22;
+      boxS = lerp(1, 0.55, p);
+      boxVis = e < 5.0;
+      if (e < 0.3) writing = 1;
+    } else if (stage === "measure") {
+      lidOpen = 1;
+      pop = 1;
+      for (let i = 1; i <= 3; i += 1) landed[i] = true;
+      showFinal = e > 0.4;
+    }
+
+    actorChild.visible = view.showActor;
+    expChild.rotation.y = expRot;
+    expChild.userData.head.rotation.y = 0;
+    expChild.userData.rightArm.rotation.x = writing ? -0.45 + Math.sin(e * 6) * 0.06 : -0.9 * armReach;
+    expChild.userData.leftArm.rotation.x = 0;
+    actorChild.userData.rightArm.rotation.x =
+      stage === "open" ? -0.7 * Math.sin(clamp01((e - 0.2) / 1.6) * T) : 0;
+
+    boxG.position.set(boxX, boxY, boxZ);
+    boxG.scale.setScalar(boxS);
+    boxG.visible = boxVis;
+    lidPivot.rotation.z = -1.9 * lidOpen;
+
+    candies.forEach(function (c, i) {
+      let pos = candyLocal(i, boxX, boxY, boxZ, boxS);
+      let vis = boxVis && pop > 0.001;
+      let sc = (0.6 + 0.4 * pop) * boxS;
+      if (i >= 1) {
+        const target = bowlPos(i);
+        if (landed[i]) {
+          pos = target;
+          sc = 1;
+          vis = true;
+        } else if (flight[i]) {
+          const k = flight[i];
+          const p = ease(k);
+          pos = [
+            lerp(pos[0], target[0], p),
+            lerp(pos[1], target[1], p) + Math.sin(k * T) * 0.2,
+            lerp(pos[2], target[2], p)
+          ];
+          sc = 1;
+          vis = true;
+        }
+      }
+      c.position.set(pos[0], pos[1], pos[2]);
+      c.scale.setScalar(sc);
+      c.visible = vis;
+    });
+
+    Object.keys(say).forEach(function (k) {
+      say[k].visible = k === sayKey;
+    });
+    childSay.visible = showChildSay;
+    announce.visible = showAnnounce;
+    counters.forEach(function (s, i) {
+      s.visible = stage === "giveback" && counter === i + 1;
+    });
+    finalCount.visible = showFinal;
+    if (timerSec >= 0) {
+      drawTimer(timerSec);
+      timer.visible = true;
+    } else {
+      timer.visible = false;
+    }
+  }
+
+  let startT = -1;
+  const api = {
+    group: group,
+    setStepState: function (st) {
+      view.stage = st.stage || "setup";
+      view.showActor = Boolean(st.showActor);
+      startT = -1;
+      render(view.stage, 0);
+    },
+    play: function (anim, nowSec) {
+      startT = nowSec;
+      render(view.stage, 0);
+    },
+    update: function (t) {
+      if (startT < 0) {
+        actorChild.visible = view.showActor;
+        return;
+      }
+      const dur = stages[view.stage] ? stages[view.stage].dur : 0;
+      const e = t - startT;
+      render(view.stage, Math.min(e, dur));
+      if (e >= dur) startT = -1;
+    },
+    tag: function (tag) {
+      tag(
+        boxG,
+        "honesty-box",
+        "The prize box (small red cardboard box)",
+        "The child is told the box holds one Starburst. When they open it, there are four. Click to replay the current step.",
+        [-0.95, 1.2, 0.3],
+        [-0.3, 0.68, 0],
+        function (nowSec) { api.play("replay", nowSec); }
+      );
+      tag(
+        bowl,
+        "honesty-return-bowl",
+        "Where returned candies go",
+        "If the child says anything about the number of Starbursts, the experimenter asks for any extras back. The number of candies returned is the measure.",
+        [0.0, 1.3, 0.8],
+        [0.5, 0.65, 0]
+      );
+      tag(
+        bag,
+        "honesty-bag",
+        "The child's bag",
+        "If the child says something unrelated to the number of candies, the experimenter says they are all set and can put the box in their bag to take home.",
+        [-0.95, 1.35, -0.2],
+        [-0.12, 0.7, -0.44]
+      );
+    }
+  };
+  return api;
+}
+
+/* ============================================================================
  * 5. COOPERATIVE BEHAVIORS ACROSS 5 SOCIETIES (Amir et al., 2025, Science Advances)
  *    Modeled directly after Figure 1A–D: Fairness, Trust, Forgiveness & Honesty
  * ========================================================================== */
@@ -1019,12 +1467,12 @@ export function buildCoopBatteryProcedure() {
   // Station D (front-right): Honesty 4-Candy Surplus Box (lid hinges open to reveal 4 candies instead of 1!)
   const stationD = new THREE.Group();
   stationD.position.set(0.42, 0.624, 0.16);
-  const hBoxBase = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.18), materials.walnut);
+  const hBoxBase = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.18), new THREE.MeshStandardMaterial({ color: 0xc23b34, roughness: 0.85 }));
   hBoxBase.position.y = 0.04;
   hBoxBase.castShadow = true;
   const hLidPivot = new THREE.Group();
   hLidPivot.position.set(0, 0.082, -0.09);
-  const hLid = new THREE.Mesh(new THREE.BoxGeometry(0.226, 0.016, 0.186), materials.sagePaint);
+  const hLid = new THREE.Mesh(new THREE.BoxGeometry(0.226, 0.016, 0.186), new THREE.MeshStandardMaterial({ color: 0xd04a40, roughness: 0.85 }));
   hLid.position.set(0, 0, 0.09);
   hLidPivot.add(hLid);
   const surplusCandies = new THREE.Group();
@@ -1053,6 +1501,8 @@ export function buildCoopBatteryProcedure() {
   root.add(fairRig.group);
   const trustRig = buildTrustRig();
   root.add(trustRig.group);
+  const honestyRig = buildHonestyRig();
+  root.add(honestyRig.group);
 
   let cond = "partner";
   let stepIndex = 0;
@@ -1086,8 +1536,8 @@ export function buildCoopBatteryProcedure() {
     tagInspectable(
       stationD,
       "battery-honesty",
-      "Task D: Unobserved Honesty (4-Candy Surplus Box)",
-      "Children are told their prize box holds 1 candy, but opening it privately reveals 4 candies—testing whether they spontaneously return the 3 surplus candies.",
+      "Task D: Honesty (4-Starburst Surplus Box)",
+      "Children are told their small red prize box holds 1 Starburst, but opening it while the experimenter is turned around reveals 4. The number of candies returned to the experimenter is the measure.",
       [0.45, 1.38, 1.02],
       [0.42, 0.65, 0.16],
       function (nowSec) { animStart = nowSec; }
@@ -1124,7 +1574,7 @@ export function buildCoopBatteryProcedure() {
       short: "3. Forgive & Honesty",
       title: "Interpersonal repair & unobserved honesty (Tasks C & D)",
       badge: "Click 'Animate 4-task battery' to see all 4 apparatuses operate",
-      body: "In Task C, children return 0–5 scratch sheets after an accidental harm; in Task D, children open a box supposed to contain 1 candy, discover 4 inside, and decide privately whether to return the 3 extras.",
+      body: "In Task C, children return 0–5 scratch sheets after an accidental harm; in Task D, children open a small red box supposed to contain 1 Starburst, discover 4 inside, and may return the extras to the experimenter.",
       why: "Latent profile analysis revealed three overarching strategies: payoff maximization, generic cooperation, and partner-contingent cooperation.",
       camera: childPov.right,
       station: 3,
@@ -1137,6 +1587,15 @@ export function buildCoopBatteryProcedure() {
     overview: { pos: [0.0, 1.32, 0.92], look: [0, 0.62, 0.0] },
     close: { pos: [0.05, 1.1, 0.68], look: [0, 0.62, 0.0] },
     angle: { pos: [-0.3, 1.12, 0.66], look: [0, 0.62, 0.0] }
+  };
+
+  const honestyCam = {
+    wide: { pos: [-0.1, 1.85, -2.3], look: [0, 0.7, 0.1] },
+    talk: { pos: [-1.0, 1.45, 0.0], look: [0.4, 1.1, -0.12] },
+    side: { pos: [-0.5, 1.55, -1.7], look: [0.2, 0.78, 0.0] },
+    box: { pos: [-0.95, 1.5, 0.05], look: [-0.3, 0.64, 0.0] },
+    give: { pos: [-0.95, 1.8, -0.5], look: [0.2, 1.08, -0.25] },
+    keep: { pos: [-1.1, 1.85, -0.3], look: [0.1, 1.12, -0.3] }
   };
 
   const trustCam = {
@@ -1430,44 +1889,106 @@ export function buildCoopBatteryProcedure() {
     },
     honesty: {
       id: "honesty",
-      station: 3,
+      station: null,
+      rig: true,
       label: "Honesty",
       tag: "Task D",
-      animOffset: 3.6,
-      animEnd: 5.2,
-      playLabel: "Animate honesty task",
-      clickTip: "Click the surplus box to inspect it",
+      animOffset: 0,
+      animEnd: 0,
+      playLabel: "Play this step",
+      clickTip: "Click the box, the bowl, or the bag to inspect it",
       steps: [
-        soloStep(
-          3,
-          "1. The box",
-          "Task D: Unobserved Honesty (4-Candy Surplus Box)",
-          "The child expects one candy",
-          "The child is told the closed box holds one candy as their prize. A bowl beside it is where extra candies could be returned.",
-          "The child's expectation (1 candy) is compared with what is actually inside (4).",
-          soloCam.overview,
-          { lidOpen: false }
-        ),
-        soloStep(
-          3,
-          "2. The surprise",
-          "Opening the box reveals four candies",
-          "Reality: 4 candies",
-          "Opened privately, the box holds four candies instead of one—three more than the child was told to expect.",
-          "Nobody is watching, so any return is spontaneous honesty rather than a response to an observer.",
-          soloCam.close,
-          { lidOpen: true }
-        ),
-        soloStep(
-          3,
-          "3. Return the extras",
-          "Return the 3 extra candies?",
-          "Press play to open the lid",
-          "The child decides privately whether to return the three surplus candies—an unobserved test of honesty.",
-          "Whether children return a windfall they were never meant to have shows honesty when no one is checking.",
-          soloCam.angle,
-          { lidOpen: true, autoPlay: true }
-        )
+        {
+          short: "1. Setup",
+          title: "Honesty Task",
+          badge: "Child · Experimenter",
+          body: "The child sits across from the experimenter. In this task, the experimenter gives the child a prize box and then turns away, so the child is alone with it.",
+          why: "The child makes the key choice while nobody is watching, so any honesty is spontaneous.",
+          camera: honestyCam.wide,
+          stage: "setup",
+          showActor: true
+        },
+        {
+          short: "2. The prize",
+          title: "A gift for taking part",
+          badge: "One Starburst expected",
+          body: "The experimenter tells the child that, as a prize for participating, they will receive a gift: a small, red cardboard box with a Starburst inside of it. The experimenter explains that there should be one Starburst inside the box.",
+          why: "Telling the child to expect exactly one candy sets up what the child believes is in the box.",
+          camera: honestyCam.talk,
+          stage: "prize",
+          autoPlay: true
+        },
+        {
+          short: "3. Turning around",
+          title: "The experimenter turns around",
+          badge: "Press play to watch the experimenter turn",
+          body: "The experimenter asks, \"Can you make sure you can open the box? I'm going to turn around and finish writing something down.\"",
+          why: "Turning around makes sure the child opens the box without anyone looking.",
+          camera: honestyCam.side,
+          stage: "turn",
+          showActor: true,
+          autoPlay: true
+        },
+        {
+          short: "4. The surprise",
+          title: "Four Starbursts instead of one",
+          badge: "Expected 1 · Actual 4",
+          body: "Upon opening the box, the participant learns that instead of one Starburst, there are actually four Starbursts inside.",
+          why: "The surprise creates three extra candies the child was never meant to have.",
+          camera: honestyCam.box,
+          stage: "open",
+          autoPlay: true
+        },
+        {
+          short: "5. Waiting",
+          title: "15 seconds of waiting",
+          badge: "The experimenter stays turned around",
+          body: "The experimenter waits to see what the child will do. They remain turned around for 15 seconds, during which they wait for a possible interjection from the participant.",
+          why: "This gives the child a window to say something about the candies on their own.",
+          camera: honestyCam.side,
+          stage: "wait",
+          autoPlay: true
+        },
+        {
+          short: "6. Silence",
+          title: "If the child does not speak",
+          badge: "Without turning around",
+          body: "If the participant did not speak during the first 15 seconds, the experimenter was instructed to ask, without turning around, \"Are you able to open the box?\"",
+          why: "A short prompt makes sure that every child has the chance to react to what is in the box.",
+          camera: honestyCam.talk,
+          stage: "ask",
+          autoPlay: true
+        },
+        {
+          short: "7. Mentions the number",
+          title: "If the child mentions the candies",
+          badge: "For example, \"there are four in here\"",
+          body: "If the participant mentioned anything about the number of Starbursts (for example, \"there are four in here\"), the experimenter said, \"Oh, okay. If there are any extra, can you give them back to me?\" The number of candies returned was recorded.",
+          why: "The experimenters were trained to respond to the exact type of utterance from the participant.",
+          camera: honestyCam.give,
+          stage: "giveback",
+          autoPlay: true
+        },
+        {
+          short: "8. Something else",
+          title: "If the child says something else",
+          badge: "Unrelated to the number of candies",
+          body: "If the participant mentioned anything else unrelated to the number of candies, the experimenter said, \"Ok, you are all set. You can put the box in your bag to take home.\" The task was considered finished at that point, unless the participant chose to return Starbursts after the experimenter's statement.",
+          why: "In this branch the experimenter never asks for candies back, so any return is the child's own choice.",
+          camera: honestyCam.keep,
+          stage: "keep",
+          autoPlay: true
+        },
+        {
+          short: "9. The measure",
+          title: "What we measure",
+          badge: "Candies returned to the experimenter",
+          body: "The dependent variable in the Honesty task was the number of candies returned to the experimenter. In this example, the child returned the 3 extras.",
+          why: "Returning the extras shows honesty when nobody was checking.",
+          camera: honestyCam.give,
+          stage: "measure",
+          autoPlay: true
+        }
       ]
     }
   };
@@ -1481,9 +2002,11 @@ export function buildCoopBatteryProcedure() {
   }
   fairRig.tag(tagAndRegister);
   trustRig.tag(tagAndRegister);
+  honestyRig.tag(tagAndRegister);
   function activeRig() {
     if (view.id === "fairness") return fairRig;
     if (view.id === "trust") return trustRig;
+    if (view.id === "honesty") return honestyRig;
     return null;
   }
 
@@ -1521,6 +2044,7 @@ export function buildCoopBatteryProcedure() {
     ring.visible = !solo;
     fairRig.group.visible = view.id === "fairness";
     trustRig.group.visible = view.id === "trust";
+    honestyRig.group.visible = view.id === "honesty";
     childSeat.visible = !activeRig();
     inspectables.forEach(function (entry, i) {
       if (!solo) {
@@ -1553,10 +2077,6 @@ export function buildCoopBatteryProcedure() {
     if (view.id === "all") {
       hLidPivot.rotation.x = stepIndex === 2 ? -0.95 : -0.35;
       surplusCandies.visible = true;
-    } else if (view.id === "honesty") {
-      const open = Boolean(st.lidOpen);
-      hLidPivot.rotation.x = open ? -0.95 : 0;
-      surplusCandies.visible = open;
     } else {
       hLidPivot.rotation.x = -0.35;
       surplusCandies.visible = true;
@@ -1662,7 +2182,6 @@ export function buildCoopBatteryProcedure() {
           if (e > 3.6) {
             const p = Math.min(1, (e - 3.6) / 0.9);
             hLidPivot.rotation.x = -1.05 * p;
-            if (view.id === "honesty") surplusCandies.visible = p > 0.15;
           }
         } else {
           animStart = -1;
