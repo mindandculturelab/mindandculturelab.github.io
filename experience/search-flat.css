@@ -69,30 +69,12 @@
   font-family: var(--sans);
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr;
-}
-
-.search-ipad-goal {
-  margin: 0;
-  padding: 0.42rem 0.75rem;
-  text-align: center;
-  font-size: clamp(0.68rem, 1.55vmin, 0.88rem);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: 0.01em;
-  color: #ffd7a8;
-  background: linear-gradient(180deg, #1a120c 0%, #0a0a0a 100%);
-  border-bottom: 1px solid rgba(255, 122, 24, 0.35);
-}
-
-.search-ipad-goal[data-condition="bigger_reward"] {
-  color: #ffe7b0;
-  border-bottom-color: rgba(255, 196, 80, 0.4);
+  grid-template-rows: 1fr;
 }
 
 .search-ipad-play {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) minmax(120px, 22%);
+  grid-template-columns: 36px minmax(0, 1fr) minmax(76px, 12%);
   gap: min(1.5vw, 12px);
   align-items: stretch;
   width: 100%;
@@ -166,15 +148,16 @@
   display: grid;
   place-items: center;
   background: #000;
+  container-type: size;
 }
 
 .search-ipad-grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
-  width: min(100%, 100%);
-  aspect-ratio: 1 / 1;
-  max-height: 100%;
+  /* Square that always fits inside the grid area (never overflows the screen) */
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-sizing: border-box;
   background: #000;
@@ -367,7 +350,7 @@
   }
 
   .search-ipad-play {
-    grid-template-columns: 28px minmax(0, 1fr) minmax(78px, 28%);
+    grid-template-columns: 28px minmax(0, 1fr) minmax(60px, 14%);
     gap: 6px;
     padding: 6px;
   }

@@ -7,7 +7,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 import { STUDY_META_BY_ID } from "./study-meta.js";
 
 const ASSET = "./assets/search/";
-const HORIZON = 25;
+const HORIZON = 15;
 const START_CELL = 18;
 
 const GOAL_COPY = {
@@ -15,16 +15,26 @@ const GOAL_COPY = {
   bigger_reward: "Bigger rocks get you a bigger prize"
 };
 
+// Deterministic pseudo-random value in [0, 1) for a grid cell (stable across reloads)
+function cellNoise(i, j) {
+  const s = Math.sin(i * 127.1 + j * 311.7 + 17.3) * 43758.5453;
+  return s - Math.floor(s);
+}
+
 function rewardAt(i, j) {
   const x = (i - 3.5) / 3.5;
   const y = (j - 3.5) / 3.5;
   const peak = Math.exp(-((x - 0.55) ** 2 + (y - 0.45) ** 2) / 0.55);
   const ridge = Math.exp(-((x + 0.4) ** 2 + (y + 0.5) ** 2) / 0.9) * 0.45;
-  return Math.min(1, peak * 0.95 + ridge);
+  const smooth = Math.min(1, peak * 0.95 + ridge);
+  // Add square-to-square jitter so neighbouring rocks differ more in size
+  const jitter = (cellNoise(i, j) - 0.5) * 0.42;
+  return Math.max(0, Math.min(1, smooth + jitter));
 }
 
 function rockScale(t) {
-  return Math.max(0.18, Math.min(1, 0.18 + t * 0.82));
+  // Wider size range with a curve so small and large rocks are clearly distinct
+  return Math.max(0.1, Math.min(1, 0.1 + Math.pow(t, 1.15) * 0.9));
 }
 
 function sizeWord(t) {
@@ -38,7 +48,7 @@ export function buildSearchProcedure() {
     {
       short: "1. Explore",
       title: "Explore: uncover a new square",
-      badge: "Click an empty cell · 25 clicks",
+      badge: "Click an empty cell",
       body: "The open question: do the goals children are given reshape how they explore new squares versus exploit known rocks? This map holds the search problem fixed while later steps change only the goal. Start by exploring—one square is already revealed; click an empty cell to learn a new rock size (nearby squares tend to be similar).",
       why: "Framing SEARCH as a goals-shape question first keeps the walkthrough methods-forward until results are published.",
       tip: "Click an empty square to explore",
@@ -83,7 +93,6 @@ export function buildSearchProcedure() {
   let prizeWrap = null;
   let clicksFill = null;
   let clicksCount = null;
-  let goalBanner = null;
   let activeIndex = -1;
   let revealed = new Set();
   let exploreCount = 0;
@@ -168,10 +177,6 @@ export function buildSearchProcedure() {
     if (binEl) {
       binEl.classList.toggle("is-escape", condition === "volcano_escape");
       binEl.classList.toggle("is-bigger", condition === "bigger_reward");
-    }
-    if (goalBanner) {
-      goalBanner.textContent = GOAL_COPY[condition] || GOAL_COPY.volcano_escape;
-      goalBanner.dataset.condition = condition;
     }
   }
 
@@ -278,12 +283,11 @@ export function buildSearchProcedure() {
       '<div class="search-ipad" data-search-ipad>',
       '  <div class="search-ipad-bezel">',
       '    <div class="search-ipad-screen">',
-      '      <p class="search-ipad-goal" data-search-goal data-condition="volcano_escape"></p>',
       '      <div class="search-ipad-play">',
       '        <div class="search-ipad-clicks">',
       '          <div class="search-ipad-clicks-track">',
       '            <div class="search-ipad-clicks-fill" data-search-fill></div>',
-      '            <span class="search-ipad-clicks-label" data-search-clicks>25</span>',
+      '            <span class="search-ipad-clicks-label" data-search-clicks>' + HORIZON + "</span>",
       "          </div>",
       "        </div>",
       '        <div class="search-ipad-grid-wrap"><div class="search-ipad-grid" data-search-grid role="grid" aria-label="Search map"></div></div>',
@@ -327,11 +331,9 @@ export function buildSearchProcedure() {
     prizeWrap = mountEl.querySelector("[data-search-prize]");
     clicksFill = mountEl.querySelector("[data-search-fill]");
     clicksCount = mountEl.querySelector("[data-search-clicks]");
-    goalBanner = mountEl.querySelector("[data-search-goal]");
     host = mountEl;
     resetBoard();
     updateChrome();
-    if (goalBanner) goalBanner.textContent = GOAL_COPY[condition];
   }
 
   return {
@@ -351,7 +353,7 @@ export function buildSearchProcedure() {
     defaultCondition: "volcano_escape",
     iv: {
       name: "Instructed goal (within participants)",
-      blurb: "The 8×8 map and 25-click horizon stay fixed. Only the goal children are told changes—SEARCH-App counterbalances these two framings.",
+      blurb: "The 8×8 map and 15-click horizon stay fixed. Only the goal children are told changes—SEARCH-App counterbalances these two framings.",
       mode: "levels",
       levels: [
         {
