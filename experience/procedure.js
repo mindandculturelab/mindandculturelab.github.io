@@ -235,7 +235,9 @@ function captureProcedureThumb(proc) {
   }
   camera.aspect = 16 / 10;
   camera.updateProjectionMatrix();
-  renderer.setSize(360, 225, false);
+  // Width can be raised (window.__thumbWidth) by scripts/generate-procedure-thumbs.py.
+  const thumbW = Number(window.__thumbWidth) || 360;
+  renderer.setSize(thumbW, Math.round((thumbW * 10) / 16), false);
   if (typeof proc.update === "function") {
     proc.update(0);
   }
