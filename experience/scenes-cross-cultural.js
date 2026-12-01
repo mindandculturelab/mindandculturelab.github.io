@@ -60,6 +60,363 @@ function makeScratchSheet(damaged = false) {
 }
 
 /* ============================================================================
+ * Fairness Task (Inequity Game) — full scene used by the battery's Fairness view.
+ * Actor (POV, at the green/red handles) · Recipient across the board · Experimenter at the actor's right.
+ * ========================================================================== */
+const FAIR_TRIALS = {
+  AI: { actor: 4, recip: 1 },
+  EQ: { actor: 1, recip: 1 },
+  XAI: { actor: 4, recip: 0 }
+};
+const FAIR_SLOTS = {
+  0: [],
+  1: [[0, 0]],
+  2: [[-0.02, 0], [0.02, 0]],
+  3: [[-0.02, -0.02], [0.02, -0.02], [0, 0.02]],
+  4: [[-0.02, -0.02], [0.02, -0.02], [-0.02, 0.02], [0.02, 0.02]]
+};
+const BOWL_SLOTS = [
+  [-0.02, -0.02], [0.02, -0.02], [-0.02, 0.02], [0.02, 0.02],
+  [0, 0], [0, -0.034], [0, 0.034], [0.034, 0]
+];
+
+function fairClamp(x) {
+  return Math.max(0, Math.min(1, x));
+}
+function fairEase(x) {
+  return x * x * (3 - 2 * x);
+}
+
+function buildFairnessRig() {
+  const group = new THREE.Group();
+  group.visible = false;
+
+  /* ---- People ---- */
+  const actorSeat = new THREE.Group();
+  actorSeat.position.set(-0.86, 0, 0);
+  actorSeat.rotation.y = Math.PI / 2;
+  const actorChild = makeChild({
+    shirt: 0x568265,
+    pants: 0x3e4c59,
+    skin: 0xc9926a,
+    hair: 0x2a1e17,
+    hairStyle: "parted",
+    blush: 0xc47860
+  }, 0.86);
+  actorSeat.add(makeChair(0.95), actorChild);
+
+  const recipSeat = new THREE.Group();
+  recipSeat.position.set(0.86, 0, 0);
+  recipSeat.rotation.y = -Math.PI / 2;
+  const recipChild = makeChild({
+    gender: "girl",
+    shirt: 0x5c738a,
+    pants: 0xc45b7a,
+    skin: 0x8d5524,
+    hair: 0x1a1210,
+    hairStyle: "puffs",
+    blush: 0xb56b55
+  }, 0.86);
+  recipSeat.add(makeChair(0.95), recipChild);
+
+  // Experimenter sits to the actor's right (actor faces +x, so right is +z)
+  const expSeat = new THREE.Group();
+  expSeat.position.set(-0.42, 0, 0.8);
+  expSeat.rotation.y = Math.PI;
+  const expChild = makeChild({
+    shirt: 0x7a5c8f,
+    pants: 0x333c47,
+    skin: 0xf0cab0,
+    hair: 0x5a3e28,
+    hairStyle: "parted"
+  }, 1.0);
+  expSeat.add(makeChair(1.05), expChild);
+  group.add(actorSeat, recipSeat, expSeat);
+
+  const labels = [
+    ["Actor (POV)", -0.86, 1.42, 0],
+    ["Recipient", 0.86, 1.42, 0],
+    ["Experimenter", -0.42, 1.58, 0.8]
+  ].map(function (spec) {
+    const s = makeSpeechSprite(spec[0]);
+    s.scale.set(0.5, 0.18, 1);
+    s.position.set(spec[1], spec[2], spec[3]);
+    group.add(s);
+    return s;
+  });
+
+  /* ---- Board (origin on the tabletop) ---- */
+  const board = new THREE.Group();
+  board.position.set(0, 0.62, 0);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.02, 0.42), materials.birch);
+  base.position.y = 0.01;
+  base.receiveShadow = true;
+  base.castShadow = true;
+  board.add(base);
+
+  function makeBowl(x, colorHex) {
+    const bowl = new THREE.Mesh(
+      new THREE.SphereGeometry(0.075, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42, side: THREE.DoubleSide })
+    );
+    bowl.scale.y = 0.6;
+    bowl.position.set(x, 0.065, 0);
+    bowl.castShadow = true;
+    bowl.receiveShadow = true;
+    return bowl;
+  }
+  const BOWL_X = { actor: -0.27, trash: 0, recip: 0.27 };
+  const actorBowl = makeBowl(BOWL_X.actor, 0x7a4a2a);
+  const trashBowl = makeBowl(BOWL_X.trash, 0xc94a3d);
+  const recipBowl = makeBowl(BOWL_X.recip, 0x8d949b);
+  board.add(actorBowl, trashBowl, recipBowl);
+
+  // Two see-saw trays on posts, each between a child's bowl and the middle trash bowl
+  const PIVOT_L = { x: -0.135, y: 0.18 };
+  const PIVOT_R = { x: 0.135, y: 0.18 };
+  const TILT = 0.4;
+
+  function makeTray(pivot) {
+    const tray = new THREE.Group();
+    tray.position.set(pivot.x, pivot.y, 0);
+    const plate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.15, 0.008, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0xe9e4d6, roughness: 0.45 })
+    );
+    plate.castShadow = true;
+    [0.06, -0.06].forEach(function (z) {
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.012, 0.004), materials.silver);
+      lip.position.set(0, 0.006, z);
+      tray.add(lip);
+    });
+    tray.add(plate);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, pivot.y - 0.02, 12), materials.silver);
+    post.position.set(pivot.x, 0.02 + (pivot.y - 0.02) / 2, -0.1);
+    post.castShadow = true;
+    const axle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.11), materials.silver);
+    axle.position.set(pivot.x, pivot.y, -0.05);
+    board.add(post, axle);
+    board.add(tray);
+    return tray;
+  }
+  const trayL = makeTray(PIVOT_L);
+  const trayR = makeTray(PIVOT_R);
+
+  // Green (accept) and red (reject) handles at the actor's end of the board
+  function makeHandle(z, colorHex) {
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.04, 0.03, 20), materials.walnut);
+    foot.position.set(-0.45, 0.035, z);
+    foot.castShadow = true;
+    board.add(foot);
+    const h = new THREE.Group();
+    h.position.set(-0.45, 0.05, z);
+    const stick = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.013, 0.013, 0.22, 16),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.38 })
+    );
+    stick.position.y = 0.11;
+    stick.castShadow = true;
+    const knob = new THREE.Mesh(
+      new THREE.SphereGeometry(0.02, 14, 12),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.38 })
+    );
+    knob.position.y = 0.225;
+    h.add(stick, knob);
+    board.add(h);
+    return h;
+  }
+  const greenHandle = makeHandle(-0.075, 0x3b8c58);
+  const redHandle = makeHandle(0.075, 0xc94a3d);
+
+  group.add(board);
+
+  /* ---- Resources (coins) ---- */
+  const coinMat = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.4 });
+  function makeCoin() {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.009, 18), coinMat);
+    c.castShadow = true;
+    c.visible = false;
+    board.add(c);
+    return c;
+  }
+  const coins = [[], []];
+  for (let i = 0; i < 4; i += 1) {
+    coins[0].push(makeCoin());
+    coins[1].push(makeCoin());
+  }
+  const COIN_Y = 0.0085;
+
+  /* ---- State + pose ---- */
+  const state = {
+    trial: "AI",
+    dealt: false,
+    kind: null,
+    startT: -1,
+    showActor: false
+  };
+
+  function durationFor(kind) {
+    const tr = FAIR_TRIALS[state.trial];
+    if (kind === "deal") return 0.5 + (tr.actor + tr.recip) * 0.22 + 0.7;
+    return 3.4;
+  }
+
+  function renderPose(kind, e) {
+    const tr = FAIR_TRIALS[state.trial];
+    const counts = [tr.actor, tr.recip];
+    let dir = 0;
+    let pull = 0;
+    let tiltP = 0;
+    if (kind === "accept" || kind === "reject") {
+      dir = kind === "accept" ? 1 : -1;
+      pull = fairEase(fairClamp(e / 0.5));
+      tiltP = fairEase(fairClamp((e - 0.45) / 0.7));
+    }
+    greenHandle.rotation.z = kind === "accept" ? pull * 0.55 : 0;
+    redHandle.rotation.z = kind === "reject" ? pull * 0.55 : 0;
+    actorChild.userData.leftArm.rotation.x = kind === "accept" ? -0.5 * pull : 0;
+    actorChild.userData.rightArm.rotation.x = kind === "reject" ? -0.5 * pull : 0;
+
+    const angL = dir * TILT * tiltP;
+    const angR = -dir * TILT * tiltP;
+    trayL.rotation.z = angL;
+    trayR.rotation.z = angR;
+
+    // Experimenter reaches toward the trays while dealing
+    const dealP = kind === "deal" ? fairClamp(e / durationFor("deal")) : 0;
+    expChild.userData.rightArm.rotation.x = -0.75 * Math.sin(dealP * Math.PI);
+    expChild.userData.head.rotation.y = -0.35 * Math.sin(dealP * Math.PI);
+
+    let idx = 0;
+    [0, 1].forEach(function (side) {
+      const pivot = side === 0 ? PIVOT_L : PIVOT_R;
+      const ang = side === 0 ? angL : angR;
+      const slots = FAIR_SLOTS[counts[side]];
+      coins[side].forEach(function (coin, i) {
+        if (i >= counts[side]) {
+          coin.visible = false;
+          return;
+        }
+        const sx = slots[i][0];
+        const sz = slots[i][1];
+        let px = pivot.x + sx * Math.cos(ang) - COIN_Y * Math.sin(ang);
+        let py = pivot.y + sx * Math.sin(ang) + COIN_Y * Math.cos(ang);
+        let pz = sz;
+        let vis = state.dealt;
+
+        if (kind === "deal") {
+          const k = fairClamp((e - (0.5 + idx * 0.22)) / 0.3);
+          vis = k > 0;
+          py += (1 - k) * 0.12;
+        } else if (kind === "accept" || kind === "reject") {
+          vis = true;
+          const s = fairEase(fairClamp((e - (1.1 + idx * 0.12)) / 0.6));
+          if (s > 0) {
+            let bowlX = BOWL_X.trash;
+            let slot = BOWL_SLOTS[side * 4 + i];
+            if (kind === "accept") {
+              bowlX = side === 0 ? BOWL_X.actor : BOWL_X.recip;
+              slot = BOWL_SLOTS[i];
+            }
+            const tx = bowlX + slot[0];
+            const tz = slot[1];
+            const ty = 0.03;
+            px += (tx - px) * s;
+            pz += (tz - pz) * s;
+            py = py + (ty - py) * s * s;
+          }
+        }
+        coin.position.set(px, py, pz);
+        coin.visible = vis;
+        idx += 1;
+      });
+    });
+  }
+
+  function applyVisibility() {
+    actorChild.visible = state.showActor;
+    labels.forEach(function (s) {
+      s.visible = state.showActor;
+    });
+  }
+
+  const api = {
+    group: group,
+    setStepState: function (st) {
+      state.trial = st.trial || "AI";
+      state.dealt = Boolean(st.dealt);
+      state.showActor = Boolean(st.showActor);
+      state.kind = null;
+      state.startT = -1;
+      applyVisibility();
+      renderPose(null, 0);
+    },
+    play: function (kind, nowSec) {
+      state.kind = kind;
+      state.dealt = kind !== "deal";
+      state.startT = nowSec;
+      renderPose(kind, 0);
+    },
+    update: function (t) {
+      applyVisibility();
+      if (state.startT < 0) return;
+      const e = t - state.startT;
+      const dur = durationFor(state.kind);
+      renderPose(state.kind, Math.min(e, dur));
+      if (e >= dur) {
+        if (state.kind === "deal") state.dealt = true;
+        state.startT = -1;
+      }
+    },
+    tag: function (tagInspectable) {
+      tagInspectable(
+        greenHandle,
+        "fair-green-handle",
+        "Green handle (accept)",
+        "Pulling the green handle accepts the distribution: the trays tilt toward the outside and each child's resources slide into their own bowl.",
+        [-0.52, 1.0, 0.16],
+        [-0.45, 0.78, -0.02],
+        function (nowSec) { api.play("accept", nowSec); }
+      );
+      tagInspectable(
+        redHandle,
+        "fair-red-handle",
+        "Red handle (reject)",
+        "Pulling the red handle rejects the distribution: the trays tilt toward the middle and all the resources slide into the red trash bowl.",
+        [-0.52, 1.0, 0.16],
+        [-0.45, 0.78, 0.02],
+        function (nowSec) { api.play("reject", nowSec); }
+      );
+      tagInspectable(
+        trayL,
+        "fair-actor-tray",
+        "Actor's resource tray",
+        "The experimenter places the actor's resources here: four in an advantageous-inequity (AI) trial, one in an equal (EQ) trial.",
+        [-0.5, 1.02, 0.34],
+        [-0.14, 0.78, 0]
+      );
+      tagInspectable(
+        trayR,
+        "fair-recipient-tray",
+        "Recipient's resource tray",
+        "The recipient's resources sit here: one in an AI or EQ trial, and zero in the extreme AI (XAI) trial.",
+        [0.5, 1.02, 0.34],
+        [0.14, 0.78, 0]
+      );
+      tagInspectable(
+        trashBowl,
+        "fair-trash-bowl",
+        "Trash bowl (middle)",
+        "If the child rejects, both trays tilt toward the middle and every resource ends up in this bowl, so neither child keeps anything from that trial.",
+        [0, 1.1, 0.5],
+        [0, 0.68, 0]
+      );
+    }
+  };
+  return api;
+}
+
+/* ============================================================================
  * 5. COOPERATIVE BEHAVIORS ACROSS 5 SOCIETIES (Amir et al., 2025, Science Advances)
  *    Modeled directly after Figure 1A–D: Fairness, Trust, Forgiveness & Honesty
  * ========================================================================== */
@@ -196,6 +553,10 @@ export function buildCoopBatteryProcedure() {
   ring.userData.thumbHide = true;
   root.add(ring);
 
+  // Full Fairness Task scene (people, board, trays, handles) for the single-task Fairness view
+  const fairRig = buildFairnessRig();
+  root.add(fairRig.group);
+
   let cond = "partner";
   let stepIndex = 0;
   let animStart = -1;
@@ -246,10 +607,10 @@ export function buildCoopBatteryProcedure() {
   const allSteps = [
     {
       short: "1. Battery Overview",
-      title: "Four-task cross-cultural cooperation battery (Figure 1)",
+      title: "Cooperation Task Battery",
       badge: "N = 413 children · Ecuador, Peru, Uganda, Canada & USA",
-      body: "The finding: fairness, trustworthiness, forgiveness, and honesty vary across five societies yet converge toward local norms in middle childhood—with three strategy profiles. Each child completed all four tasks (counterbalanced) plus peer and adult norm surveys so those patterns can be measured within the same individuals.",
-      why: "Leading with norm convergence and strategy profiles frames why a multi-domain battery beats treating prosociality as one trait.",
+      body: "A battery of four tasks to explore the development of fairness, trustworthiness, forgiveness, and honesty across cultures.",
+      why: "Each child completed all four tasks (counterbalanced) plus peer and adult norm surveys, so the patterns can be measured within the same individuals.",
       camera: { pos: [0.0, 1.74, 1.34], look: [0, 0.6, 0.0] },
       station: 0
     },
@@ -281,6 +642,12 @@ export function buildCoopBatteryProcedure() {
     angle: { pos: [-0.3, 1.12, 0.66], look: [0, 0.62, 0.0] }
   };
 
+  const fairCam = {
+    wide: { pos: [-0.1, 1.85, -2.3], look: [0, 0.7, 0.1] },
+    pov: { pos: [-1.0, 1.2, 0.0], look: [0.05, 0.6, 0.0] },
+    trays: { pos: [-0.95, 1.4, 0.2], look: [0.0, 0.66, 0.0] }
+  };
+
   function soloStep(station, short, title, badge, body, why, camera, extra) {
     return Object.assign(
       { short: short, title: title, badge: badge, body: body, why: why, camera: camera, station: station },
@@ -302,42 +669,117 @@ export function buildCoopBatteryProcedure() {
     },
     fairness: {
       id: "fairness",
-      station: 0,
+      station: null,
+      rig: true,
       label: "Fairness",
       tag: "Task A",
       animOffset: 0,
-      animEnd: 1.8,
-      playLabel: "Animate fairness task",
-      clickTip: "Click the Inequity Game board to inspect it",
+      animEnd: 0,
+      playLabel: "Play this step",
+      clickTip: "Click the green or red handle to try accepting or rejecting",
       steps: [
-        soloStep(
-          0,
-          "1. The board",
-          "Task A: Fairness (Inequity Game)",
-          "Accept or reject the split",
-          "A wooden board holds two trays, one for the actor and one for the recipient. Candies are divided unequally between them, and a green handle (accept) and a red handle (reject) stand at the side.",
-          "Rejecting an advantageous split costs the child their own windfall, so it measures a willingness to pay for fairness.",
-          soloCam.overview
-        ),
-        soloStep(
-          0,
-          "2. The trials",
-          "Five unequal trials and two equal trials",
-          "4–1 and 4–0 splits",
-          "Children see four 4–1 splits (advantageous inequity) and one 4–0 split, plus two equal trials. The actor's tray holds four candies; the recipient's holds one or none.",
-          "A mix of unequal and equal trials shows when children give up their own candies for fairness.",
-          soloCam.close
-        ),
-        soloStep(
-          0,
-          "3. Reject",
-          "Pulling the red handle rejects the split",
-          "Press play to watch a rejection",
-          "Press play and the red handle tips to reject the 4–1 split. Fairness is one of four cooperative behaviors—alongside trust, forgiveness, and honesty—compared across five societies.",
-          "Every child does the same board, so differences in how often they reject can be compared across communities.",
-          soloCam.angle,
-          { autoPlay: true }
-        )
+        {
+          short: "1. Setup",
+          title: "Fairness Task (Inequity Game)",
+          badge: "Actor · Recipient · Experimenter",
+          body: "You see the game from the child on the side with the green and red handles (the actor). Another child sits across the board, and the experimenter sits to the actor's right.",
+          why: "Two children face each other across one board, so the choice about what each child gets is made in front of a peer.",
+          camera: fairCam.wide,
+          station: 0,
+          trial: "AI",
+          dealt: false,
+          showActor: true
+        },
+        {
+          short: "2. Dealing",
+          title: "The experimenter gives each child resources",
+          badge: "4 for the child · 1 for the partner",
+          body: "The experimenter gives resources to each child: 4 to the child at the handles (the point of view you see) and 1 to the child across the board.",
+          why: "Seeing the split on the trays makes the offer concrete before the child decides.",
+          camera: fairCam.pov,
+          station: 0,
+          trial: "AI",
+          dealt: false,
+          anim: "deal",
+          autoPlay: true
+        },
+        {
+          short: "3. AI trial",
+          title: "An advantageous inequity (AI) trial",
+          badge: "Child 4 · Partner 1",
+          body: "Because the participant received more than the anonymous partner, this is an advantageous inequity (AI) trial.",
+          why: "In an AI trial the child is the one who benefits from the unequal split, so choosing to reject costs them.",
+          camera: fairCam.trays,
+          station: 0,
+          trial: "AI",
+          dealt: true,
+          anim: "deal"
+        },
+        {
+          short: "4. Accept",
+          title: "Accept: pull the green handle",
+          badge: "Press play to watch an accept",
+          body: "The child decides whether to accept the distribution by pulling the green handle. The resource trays tilt toward the outside, so each child's resources slide into their own bowl.",
+          why: "Accepting keeps the unequal split exactly as the experimenter dealt it.",
+          camera: fairCam.pov,
+          station: 0,
+          trial: "AI",
+          dealt: true,
+          anim: "accept",
+          autoPlay: true
+        },
+        {
+          short: "5. Reject",
+          title: "Reject: pull the red handle",
+          badge: "Press play to watch a rejection",
+          body: "To reject the distribution, the child pulls the red handle. The trays tilt toward the middle, so all of the resources go into the trash bowl.",
+          why: "Rejecting is costly: the child gives up their own resources, and the partner's resource goes too.",
+          camera: fairCam.pov,
+          station: 0,
+          trial: "AI",
+          dealt: true,
+          anim: "reject",
+          autoPlay: true
+        },
+        {
+          short: "6. Equal trial",
+          title: "An equal (EQ) distribution",
+          badge: "1 for each child",
+          body: "On an equal distribution (EQ), each child receives one resource. Children saw two equal (EQ) trials and four advantageous inequity (AI) trials, in randomized order.",
+          why: "Equal trials are mixed in with the unequal ones, in randomized order.",
+          camera: fairCam.trays,
+          station: 0,
+          trial: "EQ",
+          dealt: false,
+          anim: "deal",
+          autoPlay: true
+        },
+        {
+          short: "7. Extreme AI",
+          title: "The last trial: extreme AI (XAI)",
+          badge: "Actor 4 · Recipient 0",
+          body: "On the last trial, participants always saw an extreme AI trial (XAI), where the actor received four resources and the recipient received zero.",
+          why: "The final trial pushes the inequity to its extreme: all of the resources go to one child and none to the other.",
+          camera: fairCam.trays,
+          station: 0,
+          trial: "XAI",
+          dealt: false,
+          anim: "deal",
+          autoPlay: true
+        },
+        {
+          short: "8. Why AI",
+          title: "Why we focus on rejecting AI",
+          badge: "A costly signal of fairness",
+          body: "We chose to focus on rejections of AI as they show considerable variability across age and societies and represent a costly signal of fairness.",
+          why: "Rejections of advantageous inequity are the measure compared across ages and societies.",
+          camera: fairCam.pov,
+          station: 0,
+          trial: "AI",
+          dealt: true,
+          anim: "reject",
+          autoPlay: true
+        }
       ]
     },
     trust: {
@@ -466,6 +908,8 @@ export function buildCoopBatteryProcedure() {
   const viewOrder = ["all", "fairness", "trust", "forgiveness", "honesty"];
   let view = views.all;
 
+  fairRig.tag(tagInspectable);
+
   const stationList = [stationA, stationB, stationC, stationD];
   const baseLayout = stationList.map(function (g) {
     return { pos: g.position.clone(), scale: g.scale.x };
@@ -498,6 +942,8 @@ export function buildCoopBatteryProcedure() {
     });
     binC.visible = view.id === "forgiveness";
     ring.visible = !solo;
+    fairRig.group.visible = view.id === "fairness";
+    childSeat.visible = view.id !== "fairness";
     inspectables.forEach(function (entry, i) {
       if (!solo) {
         entry.focusPos = inspBase[i].p;
@@ -520,6 +966,10 @@ export function buildCoopBatteryProcedure() {
 
   function applyPose() {
     const st = api.steps[stepIndex] || api.steps[0];
+    if (view.id === "fairness") {
+      fairRig.setStepState(st);
+      return;
+    }
     const tgt = stationTargets[st.station || 0];
     ring.position.set(tgt[0], 0.625, tgt[1]);
     if (view.id === "all") {
@@ -585,9 +1035,18 @@ export function buildCoopBatteryProcedure() {
       animStart = -1;
       resetPieces();
       applyPose();
-      if (api.steps[idx] && api.steps[idx].autoPlay) animStart = nowSec;
+      const cur = api.steps[idx];
+      if (cur && cur.autoPlay) {
+        if (view.id === "fairness") fairRig.play(cur.anim || "deal", nowSec);
+        else animStart = nowSec;
+      }
     },
     playAction: function (nowSec) {
+      if (view.id === "fairness") {
+        const cur = api.steps[stepIndex];
+        fairRig.play((cur && cur.anim) || "deal", nowSec);
+        return;
+      }
       animStart = nowSec;
     },
     resetAction: function () {
@@ -599,6 +1058,11 @@ export function buildCoopBatteryProcedure() {
       const pulse = 1 + Math.sin(t * 3.2) * 0.04;
       ring.scale.set(pulse, pulse, 1);
       ring.visible = view.id === "all";
+
+      if (view.id === "fairness") {
+        fairRig.update(t);
+        return;
+      }
 
       if (animStart >= 0) {
         // Single-task views start partway into the shared timeline so each task animates on its own

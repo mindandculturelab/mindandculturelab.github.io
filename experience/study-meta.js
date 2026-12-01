@@ -32,7 +32,7 @@ export const STUDY_META = [
   {
     id: "cooperative-behaviors",
     category: "in-person",
-    tabName: "Cooperation Battery",
+    tabName: "Cooperation Task Battery",
     studyTitle: "The emergence of cooperative behaviors, norms, and strategies across five diverse societies",
     studyHref: "../studies/cooperative-behaviors/"
   },
