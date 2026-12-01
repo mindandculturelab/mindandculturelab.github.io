@@ -231,20 +231,19 @@ function buildFairnessRig() {
   group.add(board);
 
   /* ---- Resources (coins) ---- */
-  const coinMat = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.4 });
-  function makeCoin() {
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.009, 18), coinMat);
-    c.castShadow = true;
+  const CANDY_COLORS = [0xe85d75, 0xf2a93b, 0xf4d348, 0xe85d75];
+  function makeFairCandy(i) {
+    const c = makeCandy(CANDY_COLORS[i % CANDY_COLORS.length], 0.017);
     c.visible = false;
     board.add(c);
     return c;
   }
   const coins = [[], []];
   for (let i = 0; i < 4; i += 1) {
-    coins[0].push(makeCoin());
-    coins[1].push(makeCoin());
+    coins[0].push(makeFairCandy(i));
+    coins[1].push(makeFairCandy(i + 1));
   }
-  const COIN_Y = 0.0085;
+  const COIN_Y = 0.011;
 
   /* ---- State + pose ---- */
   const state = {
@@ -307,7 +306,10 @@ function buildFairnessRig() {
         if (kind === "deal") {
           const k = fairClamp((e - (0.5 + idx * 0.22)) / 0.3);
           vis = k > 0;
-          py += (1 - k) * 0.12;
+          // Candies travel in from the experimenter's side of the board
+          const fall = 1 - k;
+          pz += fall * (0.75 - sz);
+          py += fall * 0.14 + Math.sin(k * Math.PI) * 0.04;
         } else if (kind === "accept" || kind === "reject") {
           vis = true;
           const s = fairEase(fairClamp((e - (1.1 + idx * 0.12)) / 0.6));
@@ -327,6 +329,7 @@ function buildFairnessRig() {
           }
         }
         coin.position.set(px, py, pz);
+        coin.rotation.z = kind === "deal" || kind === null ? ang : ang * (1 - fairClamp((e - 1.1) / 0.6));
         coin.visible = vis;
         idx += 1;
       });
@@ -373,7 +376,7 @@ function buildFairnessRig() {
         greenHandle,
         "fair-green-handle",
         "Green handle (accept)",
-        "Pulling the green handle accepts the distribution: the trays tilt toward the outside and each child's resources slide into their own bowl.",
+        "Pulling the green handle accepts the distribution: the trays tilt toward the outside and each child's candies slide into their own bowl.",
         [-0.52, 1.0, 0.16],
         [-0.45, 0.78, -0.02],
         function (nowSec) { api.play("accept", nowSec); }
@@ -382,7 +385,7 @@ function buildFairnessRig() {
         redHandle,
         "fair-red-handle",
         "Red handle (reject)",
-        "Pulling the red handle rejects the distribution: the trays tilt toward the middle and all the resources slide into the red trash bowl.",
+        "Pulling the red handle rejects the distribution: the trays tilt toward the middle and all the candies slide into the red trash bowl.",
         [-0.52, 1.0, 0.16],
         [-0.45, 0.78, 0.02],
         function (nowSec) { api.play("reject", nowSec); }
@@ -390,16 +393,16 @@ function buildFairnessRig() {
       tagInspectable(
         trayL,
         "fair-actor-tray",
-        "Actor's resource tray",
-        "The experimenter places the actor's resources here: four in an advantageous-inequity (AI) trial, one in an equal (EQ) trial.",
+        "Actor's candy tray",
+        "The experimenter places the actor's candies here: four in an advantageous-inequity (AI) trial, one in an equal (EQ) trial.",
         [-0.5, 1.02, 0.34],
         [-0.14, 0.78, 0]
       );
       tagInspectable(
         trayR,
         "fair-recipient-tray",
-        "Recipient's resource tray",
-        "The recipient's resources sit here: one in an AI or EQ trial, and zero in the extreme AI (XAI) trial.",
+        "Recipient's candy tray",
+        "The recipient's candies sit here: one in an AI or EQ trial, and zero in the extreme AI (XAI) trial.",
         [0.5, 1.02, 0.34],
         [0.14, 0.78, 0]
       );
@@ -407,9 +410,501 @@ function buildFairnessRig() {
         trashBowl,
         "fair-trash-bowl",
         "Trash bowl (middle)",
-        "If the child rejects, both trays tilt toward the middle and every resource ends up in this bowl, so neither child keeps anything from that trial.",
+        "If the child rejects, both trays tilt toward the middle and every candy ends up in this bowl, so neither child keeps anything from that trial.",
         [0, 1.1, 0.5],
         [0, 0.68, 0]
+      );
+    }
+  };
+  return api;
+}
+
+/* ============================================================================
+ * Trustworthiness Task — full scene used by the battery's Trust view.
+ * Child (POV) at the open, yellow-dish end · Experimenter in front, across the apparatus.
+ * All positions are in table space (origin = table centre, y = 0.62 is the tabletop).
+ * ========================================================================== */
+function trustRamp(x) {
+  return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+}
+
+function buildTrustRig() {
+  const group = new THREE.Group();
+  group.visible = false;
+
+  const TOP = 0.62;
+  const X0 = -0.3; // open end of the apparatus (child's side)
+  const X1 = 0.2; // closed far end
+  const CX = (X0 + X1) / 2;
+  const LANE_NEAR = 0.09;
+  const LANE_FAR = -0.09;
+  const NEAR_DISH_X = -0.2;
+  const FAR_DISH_X = 0.07;
+  const REST_HANDLE = -0.34; // handle end of the short tool when resting in the far lane
+  const SHORT = 0.22;
+  const SLEEVE = 0.06;
+
+  /* ---- People ---- */
+  const actorSeat = new THREE.Group();
+  actorSeat.position.set(-0.86, 0, 0);
+  actorSeat.rotation.y = Math.PI / 2;
+  const actorChild = makeChild({
+    gender: "girl",
+    shirt: 0xe08c3c,
+    pants: 0x6b4a8a,
+    skin: 0xf2ccb0,
+    hair: 0xc4a05a,
+    hairStyle: "ponytail",
+    hairTie: 0x568265
+  }, 0.86);
+  actorSeat.add(makeChair(0.95), actorChild);
+
+  // Experimenter sits in front of the child, across the apparatus
+  const expSeat = new THREE.Group();
+  expSeat.position.set(0.86, 0, 0);
+  expSeat.rotation.y = -Math.PI / 2;
+  const expChild = makeChild({
+    shirt: 0x7a5c8f,
+    pants: 0x333c47,
+    skin: 0xf0cab0,
+    hair: 0x5a3e28,
+    hairStyle: "parted"
+  }, 1.0);
+  expSeat.add(makeChair(1.05), expChild);
+  group.add(actorSeat, expSeat);
+
+  /* ---- Apparatus (two lanes, plexiglass top, open at the child's end) ---- */
+  const app = new THREE.Group();
+  app.position.set(0, TOP, 0);
+  const W = X1 - X0;
+  const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(W, 0.014, 0.38), materials.birch);
+  baseMesh.position.set(CX, 0.007, 0);
+  baseMesh.receiveShadow = true;
+  baseMesh.castShadow = true;
+  app.add(baseMesh);
+  [
+    [CX, 0.059, -0.185, W, 0.09, 0.014],
+    [CX, 0.059, 0.185, W, 0.09, 0.014],
+    [X1, 0.059, 0, 0.014, 0.09, 0.38],
+    [CX, 0.059, 0, W, 0.09, 0.012],
+    [-0.02, 0.059, 0.09, 0.014, 0.09, 0.17]
+  ].forEach(function (w) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w[3], w[4], w[5]), materials.walnut);
+    m.position.set(w[0], w[1], w[2]);
+    m.castShadow = true;
+    app.add(m);
+  });
+  const plexi = new THREE.Mesh(new THREE.BoxGeometry(W, 0.006, 0.38), materials.glass);
+  plexi.position.set(CX, 0.108, 0);
+  app.add(plexi);
+  group.add(app);
+
+  /* ---- Dishes + candies ---- */
+  const nearDish = new THREE.Group();
+  const ndBox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.1, 0.022, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0xd8c948, roughness: 0.45 })
+  );
+  ndBox.castShadow = true;
+  nearDish.add(ndBox);
+  const nearCandies = [];
+  [[-0.024, 0], [0.024, 0]].forEach(function (pt, i) {
+    const c = makeCandy(i === 0 ? 0xe85d75 : 0xf2a93b, 0.016);
+    c.position.set(pt[0], 0.02, pt[1]);
+    nearDish.add(c);
+    nearCandies.push(c);
+  });
+  group.add(nearDish);
+
+  const farDish = new THREE.Group();
+  const fdBox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.11, 0.022, 0.11),
+    new THREE.MeshStandardMaterial({ color: 0x3f74b8, roughness: 0.45 })
+  );
+  fdBox.castShadow = true;
+  farDish.add(fdBox);
+  group.add(farDish);
+
+  const CANDY_COLS = [0xe85d75, 0xf2a93b, 0xf4d348, 0xe85d75, 0xf2a93b, 0xf4d348];
+  const farCandies = CANDY_COLS.map(function (col) {
+    const c = makeCandy(col, 0.016);
+    group.add(c);
+    return c;
+  });
+  function farSlot(i) {
+    return [((i % 3) - 1) * 0.032, (Math.floor(i / 3) - 0.5) * 0.034];
+  }
+  const STAGE = farCandies.map(function (_, i) {
+    return [-0.56 + Math.floor(i / 3) * 0.045, ((i % 3) - 1) * 0.045];
+  });
+
+  /* ---- Tools ---- */
+  const rodMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.38 });
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xd63b2f, roughness: 0.35 });
+  function makeRod(len, withHook) {
+    const g = new THREE.Group();
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, len, 14), rodMat);
+    r.rotation.z = Math.PI / 2;
+    r.position.x = len / 2;
+    r.castShadow = true;
+    g.add(r);
+    if (withHook) {
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.005, 8, 18, Math.PI * 1.3), materials.silver);
+      hook.rotation.x = Math.PI / 2;
+      hook.position.set(len, 0, 0.012);
+      g.add(hook);
+    }
+    return g;
+  }
+  const rodB = makeRod(SHORT, true); // the child's short tool (with the hook)
+  const rodA = makeRod(SHORT, false); // the other child's short tool
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.0165, 0.0165, SLEEVE, 18), redMat);
+  sleeve.rotation.z = Math.PI / 2;
+  sleeve.castShadow = true;
+  group.add(rodB, rodA, sleeve);
+
+  /* ---- Bags (brown sticker = the child's; black sticker = the other child's) ---- */
+  function makeBag(z, stickerHex) {
+    const b = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.075, 0.14, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0xd8be96, roughness: 0.85 })
+    );
+    body.position.y = 0.07;
+    body.castShadow = true;
+    const dot = new THREE.Mesh(
+      new THREE.CircleGeometry(0.024, 24),
+      new THREE.MeshStandardMaterial({ color: stickerHex, roughness: 0.6 })
+    );
+    dot.rotation.y = -Math.PI / 2;
+    dot.position.set(-0.0385, 0.075, 0);
+    b.add(body, dot);
+    b.position.set(-0.12, TOP, z);
+    return b;
+  }
+  const BAG_OWN_Z = 0.38;
+  const BAG_OTHER_Z = -0.38;
+  const bagOwn = makeBag(BAG_OWN_Z, 0x6b3f22);
+  const bagOther = makeBag(BAG_OTHER_Z, 0x141414);
+  group.add(bagOwn, bagOther);
+
+  function label(text, x, y, z, w) {
+    const s = makeSpeechSprite(text);
+    s.scale.set(w || 0.42, (w || 0.42) * 0.36, 1);
+    s.position.set(x, y, z);
+    s.visible = false;
+    group.add(s);
+    return s;
+  }
+  const lblNear = label("2 candies", NEAR_DISH_X, TOP + 0.2, LANE_NEAR + 0.1, 0.28);
+  const lblFar = label("6 candies", FAR_DISH_X, TOP + 0.2, LANE_FAR - 0.1, 0.28);
+  const lblShort = label("Too short!", -0.02, TOP + 0.24, LANE_FAR, 0.34);
+  const lblOwn = label("Your bag", -0.12, TOP + 0.27, BAG_OWN_Z, 0.34);
+  const lblOther = label("Their bag", -0.12, TOP + 0.27, BAG_OTHER_Z, 0.34);
+  const lblOwnN = label("4 candies", -0.12, TOP + 0.27, BAG_OWN_Z, 0.34);
+  const lblOtherN = label("2 candies", -0.12, TOP + 0.27, BAG_OTHER_Z, 0.34);
+
+  /* ---- Poses ---- */
+  function clamp01(x) {
+    return Math.max(0, Math.min(1, x));
+  }
+  function ease(x) {
+    x = clamp01(x);
+    return x * x * (3 - 2 * x);
+  }
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+  function rodY(centerX) {
+    return TOP + 0.03 + 0.034 * trustRamp((centerX - (X0 - 0.12)) / 0.1);
+  }
+  function placeRod(rod, handleX, z, len, lift) {
+    rod.position.set(handleX, rodY(handleX + len / 2) + (lift || 0), z);
+    rod.rotation.set(0, 0, 0);
+  }
+  function placeLong(handleX, z) {
+    placeRod(rodA, handleX, z, SHORT);
+    sleeve.position.set(handleX + SHORT + SLEEVE / 2, rodY(handleX + SHORT), z);
+    placeRod(rodB, handleX + SHORT + SLEEVE, z, SHORT);
+  }
+  function placeDish(d, x, z) {
+    d.position.set(x, TOP + 0.025, z);
+  }
+  function placeFarCandies(dishX) {
+    farCandies.forEach(function (c, i) {
+      const sl = farSlot(i);
+      c.position.set(dishX + sl[0], TOP + 0.042, LANE_FAR + sl[1]);
+      c.rotation.set(0, 0, 0);
+      c.visible = true;
+    });
+  }
+
+  // Each stage returns the pose at time e (seconds) within the stage; `dur` is the stage length.
+  const stages = {
+    setup: { dur: 0 },
+    dishes: { dur: 0 },
+    hold: { dur: 0 },
+    short: { dur: 5.2 },
+    bags: { dur: 0 },
+    gift: { dur: 3.2 },
+    retrieve: { dur: 5.2 },
+    turn: { dur: 1.6 },
+    share: { dur: 4.6 }
+  };
+
+  const view = { stage: "setup", showActor: false };
+
+  function baseVisibility(stage) {
+    const order = Object.keys(stages);
+    const idx = order.indexOf(stage);
+    return {
+      bags: idx >= order.indexOf("bags"),
+      showOther: idx >= order.indexOf("gift"),
+      labels12: stage === "dishes"
+    };
+  }
+
+  function render(stage, e) {
+    const vis = baseVisibility(stage);
+    actorChild.visible = view.showActor;
+
+    // Defaults
+    placeDish(nearDish, NEAR_DISH_X, LANE_NEAR);
+    placeDish(farDish, FAR_DISH_X, LANE_FAR);
+    nearCandies.forEach(function (c) {
+      c.visible = true;
+    });
+    placeFarCandies(FAR_DISH_X);
+    rodB.visible = stage !== "setup" && stage !== "dishes";
+    rodA.visible = false;
+    sleeve.visible = false;
+    bagOwn.visible = vis.bags;
+    bagOther.visible = vis.bags;
+    lblNear.visible = vis.labels12;
+    lblFar.visible = vis.labels12;
+    lblShort.visible = false;
+    lblOwn.visible = false;
+    lblOther.visible = false;
+    lblOwnN.visible = false;
+    lblOtherN.visible = false;
+    expChild.userData.rightArm.rotation.x = 0;
+    expChild.userData.leftArm.rotation.x = 0;
+    expChild.userData.head.rotation.y = 0;
+    expChild.rotation.y = 0;
+    actorChild.userData.rightArm.rotation.x = 0;
+    actorChild.userData.leftArm.rotation.x = 0;
+    placeRod(rodB, REST_HANDLE, LANE_FAR, SHORT);
+
+    if (stage === "hold") {
+      // The experimenter holds one short tool up for the child to see
+      expChild.userData.rightArm.rotation.x = -1.35;
+      rodB.position.set(0.52, TOP + 0.5, 0.2);
+      rodB.rotation.set(0, 0, 1.15);
+      rodB.visible = true;
+    }
+
+    if (stage === "short") {
+      // 0-1.4 reach the near dish · 1.4-2.4 pull it back · 2.4-3.0 swap lanes · 3.0-4.4 try the far dish
+      const NEAR_OUT = -0.5;
+      const NEAR_IN = -0.34;
+      const SWAP = -0.56;
+      let handle = NEAR_OUT;
+      let z = LANE_NEAR;
+      let nearX = NEAR_DISH_X;
+      if (e < 1.4) {
+        handle = lerp(NEAR_OUT, NEAR_IN, ease(e / 1.4));
+      } else if (e < 2.4) {
+        const p = ease((e - 1.4) / 1.0);
+        handle = lerp(NEAR_IN, SWAP, p);
+        nearX = handle + SHORT - 0.08;
+      } else if (e < 3.0) {
+        const p = ease((e - 2.4) / 0.6);
+        handle = SWAP;
+        z = lerp(LANE_NEAR, LANE_FAR, p);
+        nearX = lerp(SWAP + SHORT - 0.08, NEAR_DISH_X, p);
+      } else {
+        const p = ease((e - 3.0) / 1.4);
+        z = LANE_FAR;
+        handle = lerp(SWAP, REST_HANDLE, p) + Math.sin(clamp01((e - 4.4) / 0.8) * Math.PI * 4) * 0.004;
+      }
+      placeRod(rodB, handle, z, SHORT);
+      placeDish(nearDish, Math.max(nearX, NEAR_DISH_X - 0.3), LANE_NEAR);
+      nearCandies.forEach(function (c, i) {
+        c.visible = true;
+      });
+      lblShort.visible = e > 4.2;
+      lblNear.visible = e < 1.4;
+      lblFar.visible = e > 3.0 && e <= 4.2;
+    }
+
+    if (stage === "bags") {
+      lblOwn.visible = true;
+      lblOther.visible = true;
+    }
+
+    if (stage === "gift") {
+      // The other child's short tool joins the child's tool with the red sleeve
+      rodA.visible = true;
+      lblOther.visible = e < 1.6;
+      const A_X = -0.62;
+      const lift = Math.sin(clamp01(e / 1.6) * Math.PI) * 0.06;
+      const zA = lerp(-0.34, LANE_FAR, ease(e / 1.6));
+      placeRod(rodA, A_X, zA, SHORT, lift);
+      if (e >= 1.8) {
+        sleeve.visible = true;
+        const s = ease((e - 1.8) / 0.6);
+        sleeve.scale.setScalar(Math.max(0.01, s));
+        sleeve.position.set(A_X + SHORT + SLEEVE / 2, rodY(A_X + SHORT), LANE_FAR);
+        const jolt = clamp01((e - 2.4) / 0.8);
+        // Both pieces nudge together as they lock into the sleeve
+        rodB.position.x = REST_HANDLE - 0.012 * Math.sin(jolt * Math.PI);
+      }
+    }
+
+    if (stage === "retrieve" || stage === "turn" || stage === "share") {
+      const IN_HANDLE = -0.36; // tool fully reaching the far dish
+      const OUT_HANDLE = -0.65; // tool pulled back
+      const LONG = SHORT * 2 + SLEEVE;
+      let handle;
+      let dishX;
+      const retrieving = stage === "retrieve";
+      if (!retrieving) {
+        handle = OUT_HANDLE;
+      } else if (e < 0.5) {
+        handle = -0.62;
+      } else if (e < 1.6) {
+        handle = lerp(-0.62, IN_HANDLE, ease((e - 0.5) / 1.1));
+      } else if (e < 2.8) {
+        handle = lerp(IN_HANDLE, OUT_HANDLE, ease((e - 1.6) / 1.2));
+      } else {
+        handle = OUT_HANDLE;
+      }
+      // The dish rides on the hook once the tool has reached it
+      dishX = FAR_DISH_X;
+      if (!retrieving) dishX = FAR_DISH_X + (OUT_HANDLE - IN_HANDLE);
+      else if (e >= 1.6) dishX = FAR_DISH_X + (handle - IN_HANDLE);
+      rodA.visible = true;
+      sleeve.visible = true;
+      sleeve.scale.set(1, 1, 1);
+      placeLong(handle, LANE_FAR);
+      placeDish(farDish, dishX, LANE_FAR);
+
+      farCandies.forEach(function (c, i) {
+        const sl = farSlot(i);
+        const dishPos = [dishX + sl[0], TOP + 0.042, LANE_FAR + sl[1]];
+        const stagePos = [STAGE[i][0], TOP + 0.012, STAGE[i][1]];
+        if (!retrieving) {
+          // Rest after retrieval: all six candies sit in front of the child (until shared)
+          c.position.set(stagePos[0], stagePos[1], stagePos[2]);
+          return;
+        }
+        const t0 = 3.0 + i * 0.2;
+        const p = ease((e - t0) / 0.55);
+        const arc = Math.sin(clamp01((e - t0) / 0.55) * Math.PI) * 0.13;
+        c.position.set(
+          lerp(dishPos[0], stagePos[0], p),
+          lerp(dishPos[1], stagePos[1], p) + arc,
+          lerp(dishPos[2], stagePos[2], p)
+        );
+      });
+
+      if (retrieving && e >= 2.8) {
+        const reach = Math.sin(clamp01((e - 2.9) / 2.2) * Math.PI);
+        actorChild.userData.rightArm.rotation.x = -0.8 * reach;
+      }
+    }
+
+    if (stage === "turn") {
+      expChild.rotation.y = Math.PI * ease(e / 1.5);
+      lblOwn.visible = e > 1.4;
+      lblOther.visible = e > 1.4;
+    }
+
+    if (stage === "share") {
+      expChild.rotation.y = Math.PI;
+      const OWN = 4;
+      farCandies.forEach(function (c, i) {
+        const toOwn = i < OWN;
+        const bagZ = toOwn ? BAG_OWN_Z : BAG_OTHER_Z;
+        const t0 = 0.5 + i * 0.5;
+        const k = clamp01((e - t0) / 0.6);
+        const p = ease(k);
+        const arc = Math.sin(k * Math.PI) * 0.16;
+        c.position.set(
+          lerp(STAGE[i][0], -0.12, p),
+          lerp(TOP + 0.012, TOP + 0.16, p) + arc,
+          lerp(STAGE[i][1], bagZ, p)
+        );
+        c.visible = k < 1;
+      });
+      actorChild.userData.rightArm.rotation.x = -0.6 * Math.sin(clamp01(e / 3.6) * Math.PI);
+      lblOwn.visible = e < 3.9;
+      lblOther.visible = e < 3.9;
+      lblOwnN.visible = e >= 3.9;
+      lblOtherN.visible = e >= 3.9;
+    }
+  }
+
+  let kind = null;
+  let startT = -1;
+
+  const api = {
+    group: group,
+    setStepState: function (st) {
+      view.stage = st.stage || "setup";
+      view.showActor = Boolean(st.showActor);
+      kind = null;
+      startT = -1;
+      render(view.stage, 0);
+    },
+    play: function (anim, nowSec) {
+      kind = view.stage;
+      startT = nowSec;
+      render(view.stage, 0);
+    },
+    update: function (t) {
+      if (startT < 0) {
+        actorChild.visible = view.showActor;
+        return;
+      }
+      const dur = stages[view.stage] ? stages[view.stage].dur : 0;
+      const e = t - startT;
+      render(view.stage, Math.min(e, dur));
+      if (e >= dur) startT = -1;
+    },
+    tag: function (tag) {
+      tag(
+        app,
+        "trust-apparatus",
+        "Two-lane apparatus",
+        "A covered wooden tray with two lanes. The closer (yellow) dish holds 2 candies and the farther (blue) dish holds 6. The top is closed, so the only way to get the candies is with a tool.",
+        [-1.0, 1.35, 0.4],
+        [-0.05, 0.66, 0]
+      );
+      tag(
+        rodB,
+        "trust-tool",
+        "The short tool",
+        "A short hooked tool reaches the near dish with 2 candies but is too short to reach the far dish with 6.",
+        [-0.9, 1.15, 0.5],
+        [-0.34, 0.66, -0.09],
+        function (nowSec) { api.play("short", nowSec); }
+      );
+      tag(
+        bagOwn,
+        "trust-bag-own",
+        "The child's own bag (brown sticker)",
+        "The child puts the candies they keep into this bag.",
+        [-0.9, 1.25, 0.8],
+        [-0.12, 0.7, 0.38]
+      );
+      tag(
+        bagOther,
+        "trust-bag-other",
+        "The other child's bag (black sticker)",
+        "A gender-matched child who played before is represented by this bag. Any candies put in here are for that child.",
+        [-0.9, 1.25, -0.8],
+        [-0.12, 0.7, -0.38]
       );
     }
   };
@@ -556,6 +1051,8 @@ export function buildCoopBatteryProcedure() {
   // Full Fairness Task scene (people, board, trays, handles) for the single-task Fairness view
   const fairRig = buildFairnessRig();
   root.add(fairRig.group);
+  const trustRig = buildTrustRig();
+  root.add(trustRig.group);
 
   let cond = "partner";
   let stepIndex = 0;
@@ -642,6 +1139,15 @@ export function buildCoopBatteryProcedure() {
     angle: { pos: [-0.3, 1.12, 0.66], look: [0, 0.62, 0.0] }
   };
 
+  const trustCam = {
+    wide: { pos: [-0.1, 1.85, -2.3], look: [0, 0.7, 0.1] },
+    pov: { pos: [-0.9, 1.1, 0.0], look: [0.0, 0.6, 0.0] },
+    hold: { pos: [-1.0, 1.3, 0.0], look: [0.4, 0.98, 0.08] },
+    bags: { pos: [-1.2, 1.5, 0.0], look: [-0.1, 0.62, 0.0] },
+    work: { pos: [-1.15, 1.5, 0.0], look: [-0.3, 0.62, 0.0] },
+    turn: { pos: [-0.5, 1.55, -1.7], look: [0.2, 0.78, 0.0] }
+  };
+
   const fairCam = {
     wide: { pos: [-0.1, 1.85, -2.3], look: [0, 0.7, 0.1] },
     pov: { pos: [-1.0, 1.2, 0.0], look: [0.05, 0.6, 0.0] },
@@ -692,9 +1198,9 @@ export function buildCoopBatteryProcedure() {
         },
         {
           short: "2. Dealing",
-          title: "The experimenter gives each child resources",
+          title: "The experimenter gives each child candies",
           badge: "4 for the child · 1 for the partner",
-          body: "The experimenter gives resources to each child: 4 to the child at the handles (the point of view you see) and 1 to the child across the board.",
+          body: "The experimenter gives candies to each child: 4 to the child at the handles (the point of view you see) and 1 to the child across the board.",
           why: "Seeing the split on the trays makes the offer concrete before the child decides.",
           camera: fairCam.pov,
           station: 0,
@@ -719,7 +1225,7 @@ export function buildCoopBatteryProcedure() {
           short: "4. Accept",
           title: "Accept: pull the green handle",
           badge: "Press play to watch an accept",
-          body: "The child decides whether to accept the distribution by pulling the green handle. The resource trays tilt toward the outside, so each child's resources slide into their own bowl.",
+          body: "The child decides whether to accept the distribution by pulling the green handle. The resource trays tilt toward the outside, so each child's candies slide into their own bowl.",
           why: "Accepting keeps the unequal split exactly as the experimenter dealt it.",
           camera: fairCam.pov,
           station: 0,
@@ -732,8 +1238,8 @@ export function buildCoopBatteryProcedure() {
           short: "5. Reject",
           title: "Reject: pull the red handle",
           badge: "Press play to watch a rejection",
-          body: "To reject the distribution, the child pulls the red handle. The trays tilt toward the middle, so all of the resources go into the trash bowl.",
-          why: "Rejecting is costly: the child gives up their own resources, and the partner's resource goes too.",
+          body: "To reject the distribution, the child pulls the red handle. The trays tilt toward the middle, so all of the candies go into the trash bowl.",
+          why: "Rejecting is costly: the child gives up their own candies, and the partner's candy goes too.",
           camera: fairCam.pov,
           station: 0,
           trial: "AI",
@@ -745,7 +1251,7 @@ export function buildCoopBatteryProcedure() {
           short: "6. Equal trial",
           title: "An equal (EQ) distribution",
           badge: "1 for each child",
-          body: "On an equal distribution (EQ), each child receives one resource. Children saw two equal (EQ) trials and four advantageous inequity (AI) trials, in randomized order.",
+          body: "On an equal distribution (EQ), each child receives one candy. Children saw two equal (EQ) trials and four advantageous inequity (AI) trials, in randomized order.",
           why: "Equal trials are mixed in with the unequal ones, in randomized order.",
           camera: fairCam.trays,
           station: 0,
@@ -758,8 +1264,8 @@ export function buildCoopBatteryProcedure() {
           short: "7. Extreme AI",
           title: "The last trial: extreme AI (XAI)",
           badge: "Actor 4 · Recipient 0",
-          body: "On the last trial, participants always saw an extreme AI trial (XAI), where the actor received four resources and the recipient received zero.",
-          why: "The final trial pushes the inequity to its extreme: all of the resources go to one child and none to the other.",
+          body: "On the last trial, participants always saw an extreme AI trial (XAI), where the actor received four candies and the recipient received zero.",
+          why: "The final trial pushes the inequity to its extreme: all of the candies go to one child and none to the other.",
           camera: fairCam.trays,
           station: 0,
           trial: "XAI",
@@ -784,42 +1290,102 @@ export function buildCoopBatteryProcedure() {
     },
     trust: {
       id: "trust",
-      station: 1,
+      station: null,
+      rig: true,
       label: "Trust",
       tag: "Task B",
-      animOffset: 1.2,
-      animEnd: 3.0,
-      playLabel: "Animate trust task",
-      clickTip: "Click the Trust Apparatus to inspect it",
+      animOffset: 0,
+      animEnd: 0,
+      playLabel: "Play this step",
+      clickTip: "Click the tool, the apparatus, or a bag to inspect it",
       steps: [
-        soloStep(
-          1,
-          "1. Two channels",
-          "Task B: Trustworthiness (Two-Channel Apparatus)",
-          "A shared tool, two dishes",
-          "A wooden tray has two channels. A yellow dish with 2 candies sits close by, and a blue dish with 6 candies sits at the far end, out of reach without a long hooked rod.",
-          "The far dish can only be reached if two partners combine their tool pieces.",
-          soloCam.overview
-        ),
-        soloStep(
-          1,
-          "2. The long tool",
-          "A partner gives up their short tool",
-          "Assemble the long hooked rod",
-          "A partner forfeits their short tool piece so the actor can join it to their own and assemble the long hooked rod (white with a red joint), then use it to retrieve the 6-candy dish.",
-          "The partner pays a cost to help, which sets up the child's choice about how much to give back.",
-          soloCam.close
-        ),
-        soloStep(
-          1,
-          "3. Return candies",
-          "How many of the 6 candies come back?",
-          "Press play to see the dish pulled in",
-          "After the actor retrieves the blue dish, the child decides how many of the 6 candies (0–6) to return to the partner who gave up their tool.",
-          "Giving back after being helped is a behavioral measure of trustworthiness.",
-          soloCam.angle,
-          { autoPlay: true }
-        )
+        {
+          short: "1. Setup",
+          title: "Trustworthiness Task",
+          badge: "Child · Experimenter",
+          body: "You see the game from the child on the side with the yellow dish. The experimenter sits in front of the child, on the other side of the apparatus.",
+          why: "The child makes every choice in this task privately, after the experimenter has explained the game.",
+          camera: trustCam.wide,
+          stage: "setup",
+          showActor: true
+        },
+        {
+          short: "2. Two dishes",
+          title: "Two dishes inside the apparatus",
+          badge: "Closer dish: 2 candies · Further dish: 6 candies",
+          body: "The experimenter explains that inside there are two dishes. The closer one has 2 candies, while the further one has 6.",
+          why: "The larger prize is placed out of easy reach, so getting it takes more than the child's own tool.",
+          camera: trustCam.pov,
+          stage: "dishes"
+        },
+        {
+          short: "3. The tool",
+          title: "The only way to get the Starbursts",
+          badge: "The experimenter holds up one short tool",
+          body: "In this game we can't reach in from the top, so the only way to get the Starbursts is to use this tool.",
+          why: "Because the top is closed, the tool is the only way to reach the candies.",
+          camera: trustCam.hold,
+          stage: "hold"
+        },
+        {
+          short: "4. Too short",
+          title: "Reach 2 candies, but not 6",
+          badge: "Press play to watch the short tool",
+          body: "With this tool, you can reach the dish with two candies, but it's too short to reach the dish with six candies.",
+          why: "On their own, children can only ever get the smaller prize.",
+          camera: trustCam.pov,
+          stage: "short",
+          autoPlay: true
+        },
+        {
+          short: "5. Another child",
+          title: "A child who played before",
+          badge: "Black sticker = their bag",
+          body: "Another child (gender-matched) who really likes candies played this game before them. The paper bag with the black sticker is theirs.",
+          why: "Matching the other child's gender makes them a realistic partner to share with, even though they are not in the room.",
+          camera: trustCam.bags,
+          stage: "bags"
+        },
+        {
+          short: "6. The gift",
+          title: "They gave you their tool",
+          badge: "Two short tools become one long tool",
+          body: "That child decided to give their short tool to you so that you could get 6 candies, because they knew that you could share those candies with them.",
+          why: "Giving up their own tool is a costly act of trust: they cannot get any candies themselves, and they rely on you to share.",
+          camera: trustCam.work,
+          stage: "gift",
+          autoPlay: true
+        },
+        {
+          short: "7. Six candies",
+          title: "Getting the six candies out",
+          badge: "Press play to watch the hook pull the dish",
+          body: "With the joined tool, the child hooks the dish with six candies, pulls it close, and takes the six candies out.",
+          why: "The child now holds all six candies, and the other child's bag is waiting.",
+          camera: trustCam.work,
+          stage: "retrieve",
+          autoPlay: true
+        },
+        {
+          short: "8. Experimenter turns",
+          title: "The experimenter turns around",
+          badge: "A private choice",
+          body: "The experimenter turns around so the child can make the next choice in private.",
+          why: "Nobody is watching, so the choice is not about looking generous.",
+          camera: trustCam.turn,
+          stage: "turn",
+          autoPlay: true
+        },
+        {
+          short: "9. The choice",
+          title: "How many candies for each bag?",
+          badge: "Brown sticker = the child's · Black sticker = the other child's",
+          body: "The child decides how many candies to put in their own bag (brown sticker) versus the other child's bag (black sticker). Here the child keeps 4 and shares 2; any number from 0 to 6 could be shared.",
+          why: "How many candies a child returns after being trusted is the measure of trustworthiness.",
+          camera: trustCam.work,
+          stage: "share",
+          autoPlay: true
+        }
       ]
     },
     forgiveness: {
@@ -908,7 +1474,18 @@ export function buildCoopBatteryProcedure() {
   const viewOrder = ["all", "fairness", "trust", "forgiveness", "honesty"];
   let view = views.all;
 
-  fairRig.tag(tagInspectable);
+  function tagAndRegister() {
+    const entry = tagInspectable.apply(null, arguments);
+    inspectables.push(entry);
+    return entry;
+  }
+  fairRig.tag(tagAndRegister);
+  trustRig.tag(tagAndRegister);
+  function activeRig() {
+    if (view.id === "fairness") return fairRig;
+    if (view.id === "trust") return trustRig;
+    return null;
+  }
 
   const stationList = [stationA, stationB, stationC, stationD];
   const baseLayout = stationList.map(function (g) {
@@ -943,7 +1520,8 @@ export function buildCoopBatteryProcedure() {
     binC.visible = view.id === "forgiveness";
     ring.visible = !solo;
     fairRig.group.visible = view.id === "fairness";
-    childSeat.visible = view.id !== "fairness";
+    trustRig.group.visible = view.id === "trust";
+    childSeat.visible = !activeRig();
     inspectables.forEach(function (entry, i) {
       if (!solo) {
         entry.focusPos = inspBase[i].p;
@@ -966,8 +1544,8 @@ export function buildCoopBatteryProcedure() {
 
   function applyPose() {
     const st = api.steps[stepIndex] || api.steps[0];
-    if (view.id === "fairness") {
-      fairRig.setStepState(st);
+    if (activeRig()) {
+      activeRig().setStepState(st);
       return;
     }
     const tgt = stationTargets[st.station || 0];
@@ -1037,14 +1615,14 @@ export function buildCoopBatteryProcedure() {
       applyPose();
       const cur = api.steps[idx];
       if (cur && cur.autoPlay) {
-        if (view.id === "fairness") fairRig.play(cur.anim || "deal", nowSec);
+        if (activeRig()) activeRig().play(cur.anim || "deal", nowSec);
         else animStart = nowSec;
       }
     },
     playAction: function (nowSec) {
-      if (view.id === "fairness") {
+      if (activeRig()) {
         const cur = api.steps[stepIndex];
-        fairRig.play((cur && cur.anim) || "deal", nowSec);
+        activeRig().play((cur && cur.anim) || "deal", nowSec);
         return;
       }
       animStart = nowSec;
@@ -1059,8 +1637,8 @@ export function buildCoopBatteryProcedure() {
       ring.scale.set(pulse, pulse, 1);
       ring.visible = view.id === "all";
 
-      if (view.id === "fairness") {
-        fairRig.update(t);
+      if (activeRig()) {
+        activeRig().update(t);
         return;
       }
 
