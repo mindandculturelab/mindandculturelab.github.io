@@ -319,21 +319,24 @@
   justify-content: flex-end;
 }
 
+/* Slots are short so rocks in the path sit close together;
+   each rock image keeps its full-size box, centred on the slot, so rock size is unchanged */
 .search-ipad-bin-slot {
   flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
   width: 100%;
-  aspect-ratio: 2 / 1;
-  max-height: 11%;
+  height: 16px;
   line-height: 0;
   box-sizing: border-box;
 }
 
 .search-ipad-bin-slot img {
+  position: absolute;
+  left: 0;
+  top: 50%;
   width: 100%;
-  height: 100%;
+  height: 38px;
+  margin-top: -19px;
   object-fit: contain;
   transform-origin: center center;
 }

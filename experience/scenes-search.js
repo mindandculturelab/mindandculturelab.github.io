@@ -127,7 +127,8 @@ export function buildSearchProcedure() {
     } else {
       binEl.appendChild(slot);
     }
-    while (binEl.children.length > 14) {
+    // Keep every rock collected in this run (starter rock + one per click)
+    while (binEl.children.length > HORIZON + 1) {
       if (condition === "bigger_reward") {
         binEl.removeChild(binEl.lastChild);
       } else {
