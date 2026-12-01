@@ -2339,6 +2339,17 @@ main > .section + .contact-band {
   border-color: rgba(255, 255, 255, 0.42);
 }
 
+.contact-band .links a.links-primary,
+.contact-band .links a.links-primary:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--sage-deep);
+}
+
+.contact-band .links a.links-primary:hover {
+  background: var(--sage-soft);
+}
+
 .section .links a,
 .keyword-results .links a,
 .hero-aside .links a {
