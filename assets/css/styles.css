@@ -1201,6 +1201,18 @@ h2 {
   margin-bottom: 0.2rem;
 }
 
+.study-intro-questions .study-intro-sub {
+  margin-top: 1.8rem;
+}
+
+.study-top .study-lede {
+  margin-bottom: 1.8rem;
+}
+
+#data .actions {
+  margin: 0.2rem 0 1rem;
+}
+
 .procedure-card {
   display: flex;
   flex-direction: column;
