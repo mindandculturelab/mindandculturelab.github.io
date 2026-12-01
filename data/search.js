@@ -202,8 +202,8 @@
         img.className = "data-pick-photo";
         img.src = photos[name];
         img.alt = "";
-        img.width = 64;
-        img.height = 64;
+        img.width = 112;
+        img.height = 112;
         btn.appendChild(img);
       } else {
         var initial = document.createElement("span");

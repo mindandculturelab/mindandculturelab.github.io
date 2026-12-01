@@ -1889,8 +1889,8 @@ h2 {
 
 .data-picker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 0.55rem;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.75rem;
 }
 
 .data-pick {
@@ -1923,8 +1923,8 @@ h2 {
 
 .data-pick-photo,
 .data-pick-initial {
-  width: 3.4rem;
-  height: 3.4rem;
+  width: 7rem;
+  height: 7rem;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid #fff;
@@ -1937,12 +1937,12 @@ h2 {
   background: var(--sage-soft);
   color: var(--sage-ink);
   font-family: var(--sans);
-  font-size: 1.25rem;
+  font-size: 2.4rem;
   font-weight: 700;
 }
 
 .data-pick-name {
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -3661,6 +3661,16 @@ main > .section + .contact-band {
 }
 
 @media (max-width: 580px) {
+  .data-picker-grid:has(.data-pick-person) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .data-pick-photo,
+  .data-pick-initial {
+    width: 5.25rem;
+    height: 5.25rem;
+  }
+
   .procedure-tabs {
     grid-template-columns: 1fr;
   }
