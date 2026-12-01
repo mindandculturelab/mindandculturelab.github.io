@@ -3110,6 +3110,74 @@ main > .section + .contact-band {
   padding-bottom: 2.4rem;
 }
 
+/* Task switcher (e.g. four-task battery vs. each task on its own) */
+.experience-taskviews {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin: 0 0 0.95rem;
+}
+
+.experience-taskviews[hidden] {
+  display: none;
+}
+
+.experience-taskviews .panel-kicker {
+  margin: 0;
+}
+
+.experience-taskviews-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.experience-taskview {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.5rem 0.9rem 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.experience-taskview:hover {
+  border-color: var(--sage);
+  box-shadow: var(--shadow);
+}
+
+.experience-taskview[aria-pressed="true"] {
+  border-color: var(--sage-ink);
+  background: var(--sage-soft);
+  box-shadow: 0 0 0 1px var(--sage-ink);
+}
+
+.experience-taskview-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.experience-taskview[aria-pressed="true"] .experience-taskview-tag {
+  color: var(--sage-ink);
+}
+
+.experience-taskview-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .experience-controls {
   display: flex;
   flex-wrap: wrap;

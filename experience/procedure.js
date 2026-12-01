@@ -43,6 +43,8 @@ const dataLink = document.querySelector("[data-data-link]");
 const paperLink = document.querySelector("[data-paper-link]");
 const repoLink = document.querySelector("[data-repo-link]");
 const searchFlatHost = document.querySelector("[data-search-flat-host]");
+const taskViewsHost = document.querySelector("[data-task-views]");
+const taskViewButtonsHost = document.querySelector("[data-task-view-buttons]");
 
 // WebGL Studio Setup
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -175,7 +177,16 @@ const simBand = document.getElementById("task-simulation");
 function setThumbExtrasVisible(root, visible) {
   root.traverse(function (obj) {
     if (obj.userData && (obj.userData.thumbHide || obj.userData.isActor)) {
-      obj.visible = visible;
+      if (!visible) {
+        // Remember prior visibility (e.g. the participant model is hidden in first-person views)
+        obj.userData.thumbPrevVisible = obj.visible;
+        obj.visible = false;
+      } else if (obj.userData.thumbPrevVisible !== undefined) {
+        obj.visible = obj.userData.thumbPrevVisible;
+        delete obj.userData.thumbPrevVisible;
+      } else {
+        obj.visible = true;
+      }
     }
   });
 }
@@ -217,6 +228,12 @@ function captureProcedureThumb(proc) {
     p.root.visible = false;
   });
   proc.root.visible = true;
+  // Tab thumbnails always show a procedure's default (all-tasks) view
+  const prevTaskView =
+    proc.taskViews && typeof proc.getTaskView === "function" ? proc.getTaskView() : null;
+  if (prevTaskView && prevTaskView !== proc.defaultTaskView) {
+    proc.setTaskView(proc.defaultTaskView, 0);
+  }
   if (typeof proc.setCondition === "function") {
     proc.setCondition(proc.defaultCondition, 0);
   }
@@ -271,6 +288,9 @@ function captureProcedureThumb(proc) {
   }
   if (typeof proc.setStep === "function") {
     proc.setStep(0, 0);
+  }
+  if (prevTaskView && prevTaskView !== proc.defaultTaskView) {
+    proc.setTaskView(prevTaskView, 0);
   }
   return dataUrl;
 }
@@ -451,6 +471,94 @@ function renderIndependentVariable(proc) {
   });
 }
 
+function buildStepPills() {
+  stepsNav.replaceChildren();
+  stepButtons = activeProc.steps.map(function (st, idx) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "experience-step";
+    b.textContent = st.short;
+    b.addEventListener("click", function () {
+      applyStep(idx);
+    });
+    stepsNav.appendChild(b);
+    return b;
+  });
+}
+
+// ?task=<id> deep-links to one task of a procedure that has several (read once on load)
+let pendingTaskParam = new URLSearchParams(window.location.search).get("task");
+let taskButtons = {};
+
+function syncUrl() {
+  if (!(window.history && window.history.replaceState)) return;
+  const url = new URL(window.location.href);
+  url.searchParams.set("study", activeProc.id);
+  const taskId =
+    activeProc.taskViews && typeof activeProc.getTaskView === "function"
+      ? activeProc.getTaskView()
+      : null;
+  if (taskId && taskId !== activeProc.defaultTaskView) {
+    url.searchParams.set("task", taskId);
+  } else {
+    url.searchParams.delete("task");
+  }
+  window.history.replaceState({}, "", url.toString());
+}
+
+function markTaskView(id) {
+  Object.keys(taskButtons).forEach(function (key) {
+    taskButtons[key].setAttribute("aria-pressed", key === id ? "true" : "false");
+  });
+}
+
+function renderTaskViews(proc, wantedId) {
+  if (!taskViewsHost || !taskViewButtonsHost) return;
+  taskButtons = {};
+  taskViewButtonsHost.replaceChildren();
+  if (!proc.taskViews || !proc.taskViews.length || typeof proc.setTaskView !== "function") {
+    taskViewsHost.hidden = true;
+    return;
+  }
+  taskViewsHost.hidden = false;
+  proc.taskViews.forEach(function (tv) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "experience-taskview";
+    b.dataset.taskId = tv.id;
+    const tag = document.createElement("span");
+    tag.className = "experience-taskview-tag";
+    tag.textContent = tv.tag;
+    const label = document.createElement("span");
+    label.className = "experience-taskview-label";
+    label.textContent = tv.label;
+    b.append(tag, label);
+    b.addEventListener("click", function () {
+      selectTaskView(tv.id);
+    });
+    taskViewButtonsHost.appendChild(b);
+    taskButtons[tv.id] = b;
+  });
+  const valid = proc.taskViews.some(function (tv) {
+    return tv.id === wantedId;
+  })
+    ? wantedId
+    : proc.defaultTaskView;
+  proc.setTaskView(valid, nowSeconds);
+  markTaskView(valid);
+}
+
+function selectTaskView(id) {
+  if (typeof activeProc.setTaskView !== "function") return;
+  activeProc.setTaskView(id, nowSeconds);
+  markTaskView(id);
+  playLabelEl.textContent = activeProc.playLabel;
+  clickTipEl.textContent = activeProc.clickTip;
+  buildStepPills();
+  applyStep(0);
+  syncUrl();
+}
+
 function selectProcedure(studyId, updateUrl) {
   const nextProc = procMap[studyId] || procedures[0];
   activeProc.root.visible = false;
@@ -494,31 +602,23 @@ function selectProcedure(studyId, updateUrl) {
     activeProc.setCondition(activeProc.defaultCondition, nowSeconds);
   }
 
+  // Task switcher (only for procedures that bundle several tasks)
+  const wantedTask = pendingTaskParam;
+  pendingTaskParam = null;
+  renderTaskViews(activeProc, wantedTask);
+
   // Update Play button & click tip
   playLabelEl.textContent = activeProc.playLabel;
   clickTipEl.textContent = activeProc.clickTip;
 
   // Rebuild step pills
-  stepsNav.replaceChildren();
-  stepButtons = activeProc.steps.map(function (st, idx) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "experience-step";
-    b.textContent = st.short;
-    b.addEventListener("click", function () {
-      applyStep(idx);
-    });
-    stepsNav.appendChild(b);
-    return b;
-  });
+  buildStepPills();
 
   applyStep(0);
   bindActiveGuide();
 
-  if (updateUrl && window.history && window.history.replaceState) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("study", activeProc.id);
-    window.history.replaceState({}, "", url.toString());
+  if (updateUrl) {
+    syncUrl();
   }
 }
 

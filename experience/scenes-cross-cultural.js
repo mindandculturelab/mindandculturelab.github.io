@@ -145,6 +145,23 @@ export function buildCoopBatteryProcedure() {
   const envC = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.012, 0.17), new THREE.MeshStandardMaterial({ color: 0xdfc496, roughness: 0.8 }));
   envC.position.set(0.14, 0.01, 0);
   stationC.add(envC);
+  // Discard bin (shown only in the single-task Forgiveness view)
+  const binC = new THREE.Group();
+  binC.position.set(0.28, 0, 0.0);
+  const binShell = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.052, 0.042, 0.1, 22, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x8d9399, roughness: 0.45, metalness: 0.45, side: THREE.DoubleSide })
+  );
+  binShell.position.y = 0.05;
+  binShell.castShadow = true;
+  const binFloorC = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.006, 22), materials.charcoal);
+  binFloorC.position.y = 0.004;
+  const binRimC = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.004, 8, 22), materials.silver);
+  binRimC.rotation.x = Math.PI / 2;
+  binRimC.position.y = 0.1;
+  binC.add(binShell, binFloorC, binRimC);
+  binC.visible = false;
+  stationC.add(binC);
   root.add(stationC);
 
   // Station D (front-right): Honesty 4-Candy Surplus Box (lid hinges open to reveal 4 candies instead of 1!)
@@ -226,14 +243,14 @@ export function buildCoopBatteryProcedure() {
     [0.42, 0.16]
   ];
 
-  const steps = [
+  const allSteps = [
     {
       short: "1. Battery Overview",
       title: "Four-task cross-cultural cooperation battery (Figure 1)",
       badge: "N = 413 children · Ecuador, Peru, Uganda, Canada & USA",
       body: "The finding: fairness, trustworthiness, forgiveness, and honesty vary across five societies yet converge toward local norms in middle childhood—with three strategy profiles. Each child completed all four tasks (counterbalanced) plus peer and adult norm surveys so those patterns can be measured within the same individuals.",
       why: "Leading with norm convergence and strategy profiles frames why a multi-domain battery beats treating prosociality as one trait.",
-      camera: childPov.overview,
+      camera: { pos: [0.0, 1.74, 1.34], look: [0, 0.6, 0.0] },
       station: 0
     },
     {
@@ -257,7 +274,268 @@ export function buildCoopBatteryProcedure() {
     }
   ];
 
-  return {
+  /* ---- Single-task views: one apparatus at a time, centered on the table ---- */
+  const soloCam = {
+    overview: { pos: [0.0, 1.32, 0.92], look: [0, 0.62, 0.0] },
+    close: { pos: [0.05, 1.1, 0.68], look: [0, 0.62, 0.0] },
+    angle: { pos: [-0.3, 1.12, 0.66], look: [0, 0.62, 0.0] }
+  };
+
+  function soloStep(station, short, title, badge, body, why, camera, extra) {
+    return Object.assign(
+      { short: short, title: title, badge: badge, body: body, why: why, camera: camera, station: station },
+      extra || {}
+    );
+  }
+
+  const views = {
+    all: {
+      id: "all",
+      station: null,
+      label: "Four-task battery",
+      tag: "All four tasks",
+      steps: allSteps,
+      animOffset: 0,
+      animEnd: 5.2,
+      playLabel: "Animate 4-task battery",
+      clickTip: "Click any of the 4 apparatuses on the table to inspect"
+    },
+    fairness: {
+      id: "fairness",
+      station: 0,
+      label: "Fairness",
+      tag: "Task A",
+      animOffset: 0,
+      animEnd: 1.8,
+      playLabel: "Animate fairness task",
+      clickTip: "Click the Inequity Game board to inspect it",
+      steps: [
+        soloStep(
+          0,
+          "1. The board",
+          "Task A: Fairness (Inequity Game)",
+          "Accept or reject the split",
+          "A wooden board holds two trays, one for the actor and one for the recipient. Candies are divided unequally between them, and a green handle (accept) and a red handle (reject) stand at the side.",
+          "Rejecting an advantageous split costs the child their own windfall, so it measures a willingness to pay for fairness.",
+          soloCam.overview
+        ),
+        soloStep(
+          0,
+          "2. The trials",
+          "Five unequal trials and two equal trials",
+          "4–1 and 4–0 splits",
+          "Children see four 4–1 splits (advantageous inequity) and one 4–0 split, plus two equal trials. The actor's tray holds four candies; the recipient's holds one or none.",
+          "A mix of unequal and equal trials shows when children give up their own candies for fairness.",
+          soloCam.close
+        ),
+        soloStep(
+          0,
+          "3. Reject",
+          "Pulling the red handle rejects the split",
+          "Press play to watch a rejection",
+          "Press play and the red handle tips to reject the 4–1 split. Fairness is one of four cooperative behaviors—alongside trust, forgiveness, and honesty—compared across five societies.",
+          "Every child does the same board, so differences in how often they reject can be compared across communities.",
+          soloCam.angle,
+          { autoPlay: true }
+        )
+      ]
+    },
+    trust: {
+      id: "trust",
+      station: 1,
+      label: "Trust",
+      tag: "Task B",
+      animOffset: 1.2,
+      animEnd: 3.0,
+      playLabel: "Animate trust task",
+      clickTip: "Click the Trust Apparatus to inspect it",
+      steps: [
+        soloStep(
+          1,
+          "1. Two channels",
+          "Task B: Trustworthiness (Two-Channel Apparatus)",
+          "A shared tool, two dishes",
+          "A wooden tray has two channels. A yellow dish with 2 candies sits close by, and a blue dish with 6 candies sits at the far end, out of reach without a long hooked rod.",
+          "The far dish can only be reached if two partners combine their tool pieces.",
+          soloCam.overview
+        ),
+        soloStep(
+          1,
+          "2. The long tool",
+          "A partner gives up their short tool",
+          "Assemble the long hooked rod",
+          "A partner forfeits their short tool piece so the actor can join it to their own and assemble the long hooked rod (white with a red joint), then use it to retrieve the 6-candy dish.",
+          "The partner pays a cost to help, which sets up the child's choice about how much to give back.",
+          soloCam.close
+        ),
+        soloStep(
+          1,
+          "3. Return candies",
+          "How many of the 6 candies come back?",
+          "Press play to see the dish pulled in",
+          "After the actor retrieves the blue dish, the child decides how many of the 6 candies (0–6) to return to the partner who gave up their tool.",
+          "Giving back after being helped is a behavioral measure of trustworthiness.",
+          soloCam.angle,
+          { autoPlay: true }
+        )
+      ]
+    },
+    forgiveness: {
+      id: "forgiveness",
+      station: 2,
+      label: "Forgiveness",
+      tag: "Task C",
+      animOffset: 2.5,
+      animEnd: 4.7,
+      playLabel: "Animate forgiveness task",
+      clickTip: "Click the scratch-art sheets, envelope, or bin to inspect",
+      steps: [
+        soloStep(
+          2,
+          "1. The sheets",
+          "Task C: Forgiveness (5 Scratch-Art Sheets)",
+          "Return or discard each drawing",
+          "Five scratch-art sheets from a peer sit beside a return envelope and a discard bin. Earlier, that peer accidentally ruined the child's own drawing.",
+          "Because the harm was an accident, how many sheets the child returns shows how forgiving they are.",
+          soloCam.overview
+        ),
+        soloStep(
+          2,
+          "2. A private choice",
+          "Return in the envelope or discard",
+          "0–5 sheets returned",
+          "The child decides privately how many of the five sheets to return in the envelope and how many to discard in the bin.",
+          "Deciding in private removes pressure to look forgiving for an audience.",
+          soloCam.close
+        ),
+        soloStep(
+          2,
+          "3. Return",
+          "Sheets slide into the return envelope",
+          "Press play to watch sheets returned",
+          "Press play to see sheets slide toward the envelope (four in this example). Returning more sheets means being more forgiving.",
+          "Returning sheets repairs the relationship after an accident instead of punishing it.",
+          soloCam.angle,
+          { autoPlay: true }
+        )
+      ]
+    },
+    honesty: {
+      id: "honesty",
+      station: 3,
+      label: "Honesty",
+      tag: "Task D",
+      animOffset: 3.6,
+      animEnd: 5.2,
+      playLabel: "Animate honesty task",
+      clickTip: "Click the surplus box to inspect it",
+      steps: [
+        soloStep(
+          3,
+          "1. The box",
+          "Task D: Unobserved Honesty (4-Candy Surplus Box)",
+          "The child expects one candy",
+          "The child is told the closed box holds one candy as their prize. A bowl beside it is where extra candies could be returned.",
+          "The child's expectation (1 candy) is compared with what is actually inside (4).",
+          soloCam.overview,
+          { lidOpen: false }
+        ),
+        soloStep(
+          3,
+          "2. The surprise",
+          "Opening the box reveals four candies",
+          "Reality: 4 candies",
+          "Opened privately, the box holds four candies instead of one—three more than the child was told to expect.",
+          "Nobody is watching, so any return is spontaneous honesty rather than a response to an observer.",
+          soloCam.close,
+          { lidOpen: true }
+        ),
+        soloStep(
+          3,
+          "3. Return the extras",
+          "Return the 3 extra candies?",
+          "Press play to open the lid",
+          "The child decides privately whether to return the three surplus candies—an unobserved test of honesty.",
+          "Whether children return a windfall they were never meant to have shows honesty when no one is checking.",
+          soloCam.angle,
+          { lidOpen: true, autoPlay: true }
+        )
+      ]
+    }
+  };
+  const viewOrder = ["all", "fairness", "trust", "forgiveness", "honesty"];
+  let view = views.all;
+
+  const stationList = [stationA, stationB, stationC, stationD];
+  const baseLayout = stationList.map(function (g) {
+    return { pos: g.position.clone(), scale: g.scale.x };
+  });
+  // Where each apparatus sits (and how large it is) when shown alone
+  const soloLayout = [
+    { pos: [0.0, 0.624, 0.0], scale: 1.35 },
+    { pos: [0.0, 0.624, 0.0], scale: 1.3 },
+    { pos: [-0.11, 0.624, 0.0], scale: 1.4 },
+    { pos: [0.09, 0.624, 0.0], scale: 1.4 }
+  ];
+  const inspBase = inspectables.map(function (entry) {
+    return { p: entry.focusPos, l: entry.focusLook };
+  });
+
+  function layoutView() {
+    const solo = view.id !== "all";
+    stationList.forEach(function (g, i) {
+      if (!solo) {
+        g.visible = true;
+        g.position.copy(baseLayout[i].pos);
+        g.scale.setScalar(baseLayout[i].scale);
+      } else if (i === view.station) {
+        g.visible = true;
+        g.position.set(soloLayout[i].pos[0], soloLayout[i].pos[1], soloLayout[i].pos[2]);
+        g.scale.setScalar(soloLayout[i].scale);
+      } else {
+        g.visible = false;
+      }
+    });
+    binC.visible = view.id === "forgiveness";
+    ring.visible = !solo;
+    inspectables.forEach(function (entry, i) {
+      if (!solo) {
+        entry.focusPos = inspBase[i].p;
+        entry.focusLook = inspBase[i].l;
+      } else if (i === view.station) {
+        entry.focusPos = [0.05, 1.1, 0.68];
+        entry.focusLook = [0, 0.62, 0.0];
+      }
+    });
+  }
+
+  function resetPieces() {
+    hRed.rotation.z = 0;
+    hGreen.rotation.z = 0;
+    bDish.position.x = 0.14;
+    sheetsC.forEach(function (sh, idx) {
+      sh.position.x = -0.12 + idx * 0.04;
+    });
+  }
+
+  function applyPose() {
+    const st = api.steps[stepIndex] || api.steps[0];
+    const tgt = stationTargets[st.station || 0];
+    ring.position.set(tgt[0], 0.625, tgt[1]);
+    if (view.id === "all") {
+      hLidPivot.rotation.x = stepIndex === 2 ? -0.95 : -0.35;
+      surplusCandies.visible = true;
+    } else if (view.id === "honesty") {
+      const open = Boolean(st.lidOpen);
+      hLidPivot.rotation.x = open ? -0.95 : 0;
+      surplusCandies.visible = open;
+    } else {
+      hLidPivot.rotation.x = -0.35;
+      surplusCandies.visible = true;
+    }
+  }
+
+  const api = {
     ...STUDY_META_BY_ID["cooperative-behaviors"],
     tabTag: "Amir et al. (2025 · Sci Adv)",
     eyebrow: "Tasks · Amir, Ahl, Jordan, … & McAuliffe (2025)",
@@ -271,15 +549,33 @@ export function buildCoopBatteryProcedure() {
     defaultCondition: "partner",
     iv: {
       name: "Society and age (between participants)",
-      blurb: "The four apparatuses on the table are held constant. The paper’s design compares children and adults across five diverse societies; latent strategy profiles (e.g., partner-contingent vs. payoff-maximizing) are measured outcomes, not toggled task conditions.",
+      blurb: "The four apparatuses—shown together on one table or one task at a time—are held constant. The paper’s design compares children and adults across five diverse societies; latent strategy profiles (e.g., partner-contingent vs. payoff-maximizing) are measured outcomes, not toggled task conditions.",
       mode: "note",
       note: "<strong>Independent variables:</strong> society (India, Uganda, U.S., and two Shuar communities) and age. <strong>Held constant:</strong> the inequity, trust, dictator, and resource-sharing apparatuses shown here. Strategy labels in the paper describe emergent choice patterns—not alternate versions of this battery."
     },
-    playLabel: "Animate 4-task battery",
-    clickTip: "Click any of the 4 apparatuses on the table to inspect",
-    steps: steps,
+    playLabel: views.all.playLabel,
+    clickTip: views.all.clickTip,
+    steps: allSteps,
+    taskViews: viewOrder.map(function (id) {
+      return { id: id, label: views[id].label, tag: views[id].tag };
+    }),
+    defaultTaskView: "all",
     root: root,
     inspectables: inspectables,
+    getTaskView: function () {
+      return view.id;
+    },
+    setTaskView: function (id) {
+      view = views[id] || views.all;
+      api.steps = view.steps;
+      api.playLabel = view.playLabel;
+      api.clickTip = view.clickTip;
+      stepIndex = 0;
+      animStart = -1;
+      layoutView();
+      resetPieces();
+      applyPose();
+    },
     setCondition: function (val, nowSec) {
       cond = val;
       animStart = nowSec;
@@ -287,35 +583,31 @@ export function buildCoopBatteryProcedure() {
     setStep: function (idx, nowSec) {
       stepIndex = idx;
       animStart = -1;
-      const tgt = stationTargets[steps[idx].station];
-      ring.position.set(tgt[0], 0.625, tgt[1]);
-      hLidPivot.rotation.x = idx === 2 ? -0.95 : -0.35;
-      if (steps[idx].autoPlay) animStart = nowSec;
+      resetPieces();
+      applyPose();
+      if (api.steps[idx] && api.steps[idx].autoPlay) animStart = nowSec;
     },
     playAction: function (nowSec) {
       animStart = nowSec;
     },
     resetAction: function () {
       animStart = -1;
-      const tgt = stationTargets[steps[stepIndex].station];
-      ring.position.set(tgt[0], 0.625, tgt[1]);
-      hLidPivot.rotation.x = stepIndex === 2 ? -0.95 : -0.35;
-      hRed.rotation.z = 0;
-      hGreen.rotation.z = 0;
-      bDish.position.x = 0.14;
-      sheetsC.forEach(function (sh, idx) {
-        sh.position.x = -0.12 + idx * 0.04;
-      });
+      resetPieces();
+      applyPose();
     },
     update: function (t) {
       const pulse = 1 + Math.sin(t * 3.2) * 0.04;
       ring.scale.set(pulse, pulse, 1);
+      ring.visible = view.id === "all";
 
       if (animStart >= 0) {
-        const e = t - animStart;
-        if (e <= 5.2) {
-          const stIdx = Math.min(3, Math.floor((e / 5.2) * 4));
-          ring.position.set(stationTargets[stIdx][0], 0.625, stationTargets[stIdx][1]);
+        // Single-task views start partway into the shared timeline so each task animates on its own
+        const e = t - animStart + view.animOffset;
+        if (e <= view.animEnd) {
+          if (view.id === "all") {
+            const stIdx = Math.min(3, Math.floor((e / 5.2) * 4));
+            ring.position.set(stationTargets[stIdx][0], 0.625, stationTargets[stIdx][1]);
+          }
           hRed.rotation.z = cond === "partner" ? Math.sin(Math.min(1, e / 1.2) * Math.PI) * 0.35 : 0;
           hGreen.rotation.z = cond === "maximizer" ? Math.sin(Math.min(1, e / 1.2) * Math.PI) * 0.35 : 0;
           bDish.position.x = 0.14 - Math.sin(Math.min(1, Math.max(0, (e - 1.2) / 1.3)) * Math.PI) * 0.2;
@@ -328,6 +620,7 @@ export function buildCoopBatteryProcedure() {
           if (e > 3.6) {
             const p = Math.min(1, (e - 3.6) / 0.9);
             hLidPivot.rotation.x = -1.05 * p;
+            if (view.id === "honesty") surplusCandies.visible = p > 0.15;
           }
         } else {
           animStart = -1;
@@ -339,6 +632,7 @@ export function buildCoopBatteryProcedure() {
       }
     }
   };
+  return api;
 }
 
 /* ============================================================================
