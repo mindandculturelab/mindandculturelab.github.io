@@ -37,6 +37,15 @@ function rockScale(t) {
   return Math.max(0.1, Math.min(1, 0.1 + Math.pow(t, 1.15) * 0.9));
 }
 
+// The rock artwork fills ~35% of its image width (rock.svg has transparent padding),
+// so grid cells scale it up: the largest rock covers ~85% of the square.
+const ROCK_ART_WIDTH_FRACTION = 500 / 1440;
+const CELL_ROCK_SCALE = 0.85 / ROCK_ART_WIDTH_FRACTION;
+
+function cellRockScale(t) {
+  return rockScale(t) * CELL_ROCK_SCALE;
+}
+
 function sizeWord(t) {
   if (t >= 0.72) return "large";
   if (t >= 0.4) return "medium";
@@ -147,7 +156,7 @@ export function buildSearchProcedure() {
     if (!img) return;
     if (isRevealed) {
       img.hidden = false;
-      img.style.transform = "scale(" + rockScale(rewards[index]) + ")";
+      img.style.transform = "scale(" + cellRockScale(rewards[index]) + ")";
     } else {
       img.hidden = true;
       img.style.transform = "";
