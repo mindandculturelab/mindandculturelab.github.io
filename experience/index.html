@@ -58,9 +58,13 @@
       <section class="experience-sim-band is-loading" id="task-simulation" aria-label="Full 3D task simulation">
         <div class="wrap section experience-sim-inner">
           <div class="experience-sim-header">
-            <p class="experience-sim-study">
-              <a data-study-link href="../studies/">Study</a>
-            </p>
+            <div class="experience-sim-heading">
+              <p class="panel-kicker experience-sim-kicker" data-sim-kicker hidden></p>
+              <h2 class="experience-sim-title" data-sim-title>Task</h2>
+              <p class="experience-sim-study">
+                <a data-study-link href="../studies/">Study</a>
+              </p>
+            </div>
             <p class="links" data-study-links>
               <a data-data-link href="../data/">Explore the data</a>
               <a data-paper-link href="../data/" hidden>Read the paper (PDF)</a>
@@ -68,8 +72,14 @@
             </p>
           </div>
           <div class="experience-taskviews" data-task-views hidden>
-            <p class="panel-kicker">Choose a task</p>
+            <div class="experience-taskviews-head">
+              <button class="button" type="button" data-walk-start>
+                <span aria-hidden="true">▶</span> Walk through the procedure
+              </button>
+              <p class="experience-taskviews-or">or click a card to see just that task</p>
+            </div>
             <div class="experience-taskviews-buttons" role="group" aria-label="Choose a task" data-task-view-buttons></div>
+            <p class="experience-walk-note" data-walk-note hidden></p>
           </div>
           <div class="experience-controls">
             <div class="experience-iv" data-iv-panel>

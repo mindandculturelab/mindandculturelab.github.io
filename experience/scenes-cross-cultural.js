@@ -1993,6 +1993,31 @@ export function buildCoopBatteryProcedure() {
     }
   };
   const viewOrder = ["all", "fairness", "trust", "forgiveness", "honesty"];
+  // Copy for the task cards and the page title shown above the 3D scene
+  const taskCardInfo = {
+    all: {
+      tag: "Start here",
+      label: "Study overview",
+      heading: "Cooperation Task Battery",
+      blurb: "The five-society study and how the four tasks fit together"
+    },
+    fairness: {
+      heading: "Fairness Task (Inequity Game)",
+      blurb: "Accept or reject an unequal split of candies"
+    },
+    trust: {
+      heading: "Trustworthiness Task",
+      blurb: "Share six candies after a partner gave up their tool"
+    },
+    forgiveness: {
+      heading: "Forgiveness Task",
+      blurb: "Return or discard a peer's drawings after an accident"
+    },
+    honesty: {
+      heading: "Honesty Task",
+      blurb: "Return extra candies from a surprise box"
+    }
+  };
   let view = views.all;
 
   function tagAndRegister() {
@@ -2105,7 +2130,15 @@ export function buildCoopBatteryProcedure() {
     clickTip: views.all.clickTip,
     steps: allSteps,
     taskViews: viewOrder.map(function (id) {
-      return { id: id, label: views[id].label, tag: views[id].tag };
+      const info = taskCardInfo[id] || {};
+      return {
+        id: id,
+        label: info.label || views[id].label,
+        tag: info.tag || views[id].tag,
+        heading: info.heading || views[id].label,
+        blurb: info.blurb || "",
+        stepCount: views[id].steps.length
+      };
     }),
     defaultTaskView: "all",
     root: root,

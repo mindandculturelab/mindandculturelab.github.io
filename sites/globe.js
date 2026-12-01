@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import { STUDY_META_BY_ID } from "../experience/study-meta.js";
 
 const stage = document.querySelector("[data-globe-stage]");
 const badgeEl = document.querySelector("[data-globe-badge]");
@@ -6,9 +7,6 @@ const kickerEl = document.querySelector("[data-site-kicker]");
 const titleEl = document.querySelector("[data-site-title]");
 const regionEl = document.querySelector("[data-site-region]");
 const bodyEl = document.querySelector("[data-site-body]");
-const metaEl = document.querySelector("[data-site-meta]");
-const statEl = document.querySelector("[data-site-stat]");
-const venuesEl = document.querySelector("[data-site-venues]");
 const studiesEl = document.querySelector("[data-site-studies]");
 const chipsHost = document.querySelector("[data-site-chips]");
 
@@ -249,6 +247,11 @@ function buildPin(site, index) {
   return g;
 }
 
+const STUDY_TASK_NOTES = {
+  "cooperative-behaviors": "Fairness, trust, forgiveness, and honesty tasks",
+  "inequity-aversion": "With reaction-time recording"
+};
+
 function shortStudyName(study) {
   if (!study) return "";
   const n = study.name;
@@ -260,46 +263,6 @@ function formatCoord(site) {
   const latHem = site.lat >= 0 ? "N" : "S";
   const lngHem = site.lng >= 0 ? "E" : "W";
   return Math.abs(site.lat).toFixed(2) + "°" + latHem + " · " + Math.abs(site.lng).toFixed(2) + "°" + lngHem;
-}
-
-function renderVenues(site) {
-  venuesEl.replaceChildren();
-  const venues = site.venues || [];
-  if (!venues.length) {
-    venuesEl.hidden = true;
-    return;
-  }
-  venuesEl.hidden = false;
-  const heading = document.createElement("p");
-  heading.className = "sites-venues-label";
-  heading.textContent = "Testing venues";
-  venuesEl.appendChild(heading);
-
-  const ul = document.createElement("ul");
-  ul.className = "sites-venue-list";
-  venues.forEach(function (v) {
-    const name = typeof v === "string" ? v : v.name;
-    const n = typeof v === "object" && v.n != null ? v.n : null;
-    const note = typeof v === "object" ? v.note : null;
-    const li = document.createElement("li");
-    const strong = document.createElement("strong");
-    strong.textContent = name;
-    li.appendChild(strong);
-    if (n != null) {
-      const count = document.createElement("span");
-      count.className = "sites-venue-n";
-      count.textContent = "n ≈ " + Number(n).toLocaleString();
-      li.appendChild(count);
-    }
-    if (note) {
-      const noteEl = document.createElement("span");
-      noteEl.className = "sites-venue-note";
-      noteEl.textContent = note;
-      li.appendChild(noteEl);
-    }
-    ul.appendChild(li);
-  });
-  venuesEl.appendChild(ul);
 }
 
 function selectSite(id, fromUser) {
@@ -326,11 +289,8 @@ function selectSite(id, fromUser) {
     kickerEl.hidden = true;
     titleEl.textContent = "Testing sites";
     regionEl.textContent = "";
-    metaEl.hidden = true;
-    bodyEl.textContent = "Click a pin or name to learn more.";
-    statEl.hidden = true;
-    venuesEl.hidden = true;
-    venuesEl.replaceChildren();
+    bodyEl.hidden = false;
+    bodyEl.textContent = "Click a pin or name to see which tasks children completed there.";
     studiesEl.replaceChildren();
     return;
   }
@@ -339,65 +299,44 @@ function selectSite(id, fromUser) {
   kickerEl.textContent = "Field site";
   titleEl.textContent = site.name;
   regionEl.textContent = site.region + " · " + formatCoord(site);
-
-  const metaBits = [];
-  if (site.society) metaBits.push(site.society);
-  if (site.ages) metaBits.push("Ages " + site.ages);
-  if (site.tasks && site.tasks.length) metaBits.push(site.tasks.join(" · "));
-  if (metaBits.length) {
-    metaEl.textContent = metaBits.join(" · ");
-    metaEl.hidden = false;
-  } else {
-    metaEl.hidden = true;
-  }
-
-  bodyEl.textContent = site.blurb;
-
-  let stat = "About " + site.sampleN.toLocaleString() + " participants in open datasets";
-  if (site.sampleNote) stat += " · " + site.sampleNote;
-  statEl.textContent = stat;
-  statEl.hidden = false;
-
-  renderVenues(site);
+  bodyEl.hidden = true;
 
   studiesEl.replaceChildren();
   const listLabel = document.createElement("p");
   listLabel.className = "sites-venues-label";
-  listLabel.textContent = "Studies from this site";
+  listLabel.textContent = "Tasks completed";
   studiesEl.appendChild(listLabel);
 
   const list = document.createElement("ul");
   list.className = "sites-study-list";
   (site.studyIds || []).forEach(function (sid) {
     const study = studiesById[sid];
+    const meta = STUDY_META_BY_ID[sid];
     const li = document.createElement("li");
     const link = document.createElement("a");
-    link.href = "../studies/" + sid + "/";
-    link.textContent = shortStudyName(study) || sid;
+    link.className = "sites-task-name";
+    link.href = "../experience/?study=" + sid;
+    link.textContent = (meta && meta.tabName) || shortStudyName(study) || sid;
     li.appendChild(link);
-    if (study && study.ageLabel) {
-      const age = document.createElement("span");
-      age.className = "sites-venue-note";
-      age.textContent = "Ages " + study.ageLabel;
-      li.appendChild(age);
+    if (STUDY_TASK_NOTES[sid]) {
+      const note = document.createElement("span");
+      note.className = "sites-venue-note";
+      note.textContent = STUDY_TASK_NOTES[sid];
+      li.appendChild(note);
     }
-    if (study && (study.explorer || study.procedure)) {
-      const extras = document.createElement("span");
-      extras.className = "sites-study-links";
-      if (study.explorer) {
-        const d = document.createElement("a");
-        d.href = "../studies/" + sid + "/" + study.explorer;
-        d.textContent = "Data";
-        extras.appendChild(d);
-      }
-      if (study.procedure) {
-        const p = document.createElement("a");
-        p.href = "../experience/?study=" + sid;
-        p.textContent = "3D procedure";
-        extras.appendChild(p);
-      }
-      li.appendChild(extras);
+    const extras = document.createElement("span");
+    extras.className = "sites-study-links";
+    const p = document.createElement("a");
+    p.href = "../experience/?study=" + sid;
+    p.textContent = "3D procedure →";
+    extras.appendChild(p);
+    if (study && study.explorer) {
+      const d = document.createElement("a");
+      d.href = "../studies/" + sid + "/" + study.explorer;
+      d.textContent = "Data";
+      extras.appendChild(d);
     }
+    li.appendChild(extras);
     list.appendChild(li);
   });
   studiesEl.appendChild(list);

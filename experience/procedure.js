@@ -45,6 +45,10 @@ const repoLink = document.querySelector("[data-repo-link]");
 const searchFlatHost = document.querySelector("[data-search-flat-host]");
 const taskViewsHost = document.querySelector("[data-task-views]");
 const taskViewButtonsHost = document.querySelector("[data-task-view-buttons]");
+const simTitleEl = document.querySelector("[data-sim-title]");
+const simKickerEl = document.querySelector("[data-sim-kicker]");
+const walkStartBtn = document.querySelector("[data-walk-start]");
+const walkNoteEl = document.querySelector("[data-walk-note]");
 
 // WebGL Studio Setup
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -361,6 +365,65 @@ function bindActiveGuide() {
   });
 }
 
+// Guided walkthrough across the tasks of a multi-task procedure (e.g. the cooperation battery)
+let walkMode = false;
+
+function walkNeighbors() {
+  if (!walkMode || !activeProc.taskViews || typeof activeProc.getTaskView !== "function") return null;
+  const ids = activeProc.taskViews.map(function (tv) {
+    return tv.id;
+  });
+  const at = ids.indexOf(activeProc.getTaskView());
+  if (at < 0) return null;
+  return {
+    index: at,
+    total: ids.length,
+    prev: at > 0 ? ids[at - 1] : null,
+    next: at < ids.length - 1 ? ids[at + 1] : null
+  };
+}
+
+function updateNavForWalk() {
+  const last = stepIndex === activeProc.steps.length - 1;
+  const walk = walkNeighbors();
+  prevBtn.disabled = stepIndex === 0 && !(walk && walk.prev);
+  nextBtn.disabled = last && !(walk && walk.next);
+  prevBtn.textContent = stepIndex === 0 && walk && walk.prev ? "← Previous task" : "Previous";
+  nextBtn.textContent = last && walk && walk.next ? "Next task →" : "Next";
+  if (walkNoteEl) {
+    if (walk) {
+      const tv = activeProc.taskViews[walk.index];
+      walkNoteEl.hidden = false;
+      walkNoteEl.textContent =
+        "Walkthrough · " + tv.label + " (" + (walk.index + 1) + " of " + walk.total +
+        "). Keep pressing Next, or click a card to see just one task.";
+    } else {
+      walkNoteEl.hidden = true;
+    }
+  }
+  if (walkStartBtn) walkStartBtn.setAttribute("aria-pressed", walk ? "true" : "false");
+}
+
+function updateSimTitle() {
+  if (!simTitleEl) return;
+  const tvId =
+    activeProc.taskViews && typeof activeProc.getTaskView === "function" ? activeProc.getTaskView() : null;
+  const tv = tvId
+    ? activeProc.taskViews.find(function (t) {
+        return t.id === tvId;
+      })
+    : null;
+  const base = activeProc.tabName || activeProc.studyTitle || "";
+  if (tv && tv.heading && tvId !== activeProc.defaultTaskView) {
+    simTitleEl.textContent = tv.heading;
+    simKickerEl.textContent = base;
+    simKickerEl.hidden = false;
+  } else {
+    simTitleEl.textContent = tv && tv.heading ? tv.heading : base;
+    simKickerEl.hidden = true;
+  }
+}
+
 function applyStep(idx) {
   stepIndex = idx;
   hideInspectCard(false);
@@ -372,8 +435,7 @@ function applyStep(idx) {
   whyEl.textContent = st.why;
   badge.textContent = st.badge;
   if (st.tip) clickTipEl.textContent = st.tip;
-  prevBtn.disabled = stepIndex === 0;
-  nextBtn.disabled = stepIndex === activeProc.steps.length - 1;
+  updateNavForWalk();
 
   stepButtons.forEach(function (b, i) {
     if (i === stepIndex) b.setAttribute("aria-current", "step");
@@ -510,6 +572,7 @@ function markTaskView(id) {
   Object.keys(taskButtons).forEach(function (key) {
     taskButtons[key].setAttribute("aria-pressed", key === id ? "true" : "false");
   });
+  updateSimTitle();
 }
 
 function renderTaskViews(proc, wantedId) {
@@ -533,7 +596,20 @@ function renderTaskViews(proc, wantedId) {
     label.className = "experience-taskview-label";
     label.textContent = tv.label;
     b.append(tag, label);
+    if (tv.blurb) {
+      const blurb = document.createElement("span");
+      blurb.className = "experience-taskview-blurb";
+      blurb.textContent = tv.blurb;
+      b.appendChild(blurb);
+    }
+    if (tv.stepCount) {
+      const count = document.createElement("span");
+      count.className = "experience-taskview-count";
+      count.textContent = tv.stepCount + " steps";
+      b.appendChild(count);
+    }
     b.addEventListener("click", function () {
+      walkMode = false;
       selectTaskView(tv.id);
     });
     taskViewButtonsHost.appendChild(b);
@@ -548,19 +624,28 @@ function renderTaskViews(proc, wantedId) {
   markTaskView(valid);
 }
 
-function selectTaskView(id) {
+function selectTaskView(id, atLastStep) {
   if (typeof activeProc.setTaskView !== "function") return;
   activeProc.setTaskView(id, nowSeconds);
   markTaskView(id);
   playLabelEl.textContent = activeProc.playLabel;
   clickTipEl.textContent = activeProc.clickTip;
   buildStepPills();
-  applyStep(0);
+  applyStep(atLastStep ? activeProc.steps.length - 1 : 0);
   syncUrl();
+}
+
+if (walkStartBtn) {
+  walkStartBtn.addEventListener("click", function () {
+    if (!activeProc.taskViews || !activeProc.taskViews.length) return;
+    walkMode = true;
+    selectTaskView(activeProc.taskViews[0].id);
+  });
 }
 
 function selectProcedure(studyId, updateUrl) {
   const nextProc = procMap[studyId] || procedures[0];
+  walkMode = false;
   activeProc.root.visible = false;
   if (typeof activeProc.unmount === "function") {
     activeProc.unmount();
@@ -606,6 +691,7 @@ function selectProcedure(studyId, updateUrl) {
   const wantedTask = pendingTaskParam;
   pendingTaskParam = null;
   renderTaskViews(activeProc, wantedTask);
+  updateSimTitle();
 
   // Update Play button & click tip
   playLabelEl.textContent = activeProc.playLabel;
@@ -649,11 +735,21 @@ if (resetAnimBtn) {
 }
 
 prevBtn.addEventListener("click", function () {
-  if (stepIndex > 0) applyStep(stepIndex - 1);
+  if (stepIndex > 0) {
+    applyStep(stepIndex - 1);
+    return;
+  }
+  const walk = walkNeighbors();
+  if (walk && walk.prev) selectTaskView(walk.prev, true);
 });
 
 nextBtn.addEventListener("click", function () {
-  if (stepIndex < activeProc.steps.length - 1) applyStep(stepIndex + 1);
+  if (stepIndex < activeProc.steps.length - 1) {
+    applyStep(stepIndex + 1);
+    return;
+  }
+  const walk = walkNeighbors();
+  if (walk && walk.next) selectTaskView(walk.next);
 });
 
 document.addEventListener("keydown", function (event) {
