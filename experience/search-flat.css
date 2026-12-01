@@ -217,23 +217,29 @@
   gap: 0;
   width: 100%;
   justify-self: end;
+  container-type: inline-size;
 }
 
+/* The volcano artwork fills only ~46% of its image width, so the image is drawn wider than
+   the column (transparent margins overflow) to make the volcano itself ~130% of the bin width.
+   Sizes use cqw = 1% of the side column width. */
 .search-ipad-volcano {
   flex: 0 0 auto;
-  height: min(22%, 120px);
-  min-height: 64px;
-  display: grid;
-  place-items: end center;
+  position: relative;
+  height: 124cqw;
   width: 100%;
 }
 
 .search-ipad-volcano img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: bottom center;
-  filter: drop-shadow(0 6px 16px rgba(255, 90, 0, 0.12));
+  position: absolute;
+  left: calc(50% - 7cqw);
+  bottom: -15.9cqw;
+  width: 280cqw;
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 16px rgba(255, 90, 0, 0.18));
 }
 
 .search-ipad-volcano.is-hidden {
@@ -242,8 +248,7 @@
 
 .search-ipad-prize {
   flex: 0 0 auto;
-  height: min(22%, 120px);
-  min-height: 64px;
+  height: 124cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -259,7 +264,7 @@
 }
 
 .search-ipad-prize-mark {
-  width: min(72%, 88px);
+  width: 88cqw;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   background:
