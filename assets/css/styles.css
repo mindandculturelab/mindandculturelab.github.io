@@ -24,7 +24,7 @@
   --shadow-hover: 0 4px 10px rgba(26, 26, 26, 0.06), 0 18px 38px rgba(26, 26, 26, 0.09);
   --display: "Fraunces", "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: "Source Sans 3", "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
-  --max: 1120px;
+  --max: clamp(70rem, 78vw, 100rem);
   --radius: 18px;
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -47,6 +47,7 @@
 }
 
 html {
+  font-size: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: 5.4rem;
   -webkit-font-smoothing: antialiased;
@@ -1118,6 +1119,11 @@ h2 {
   font-weight: 600;
 }
 
+/* Keep long prose readable inside the wider large-monitor container */
+.section > p {
+  max-width: 68rem;
+}
+
 .study-lede {
   margin: 0 0 1.35rem;
   max-width: 42rem;
@@ -1423,8 +1429,8 @@ h2 {
   border: 0;
   border-radius: 0;
   /* Fixed stage height — avoids resize thrash when the panel expands */
-  height: min(68vh, 640px);
-  min-height: 380px;
+  height: min(68vh, 40rem);
+  min-height: 23.75rem;
   overflow: hidden;
   box-shadow: none;
   cursor: grab;
@@ -2973,6 +2979,30 @@ main > .section + .contact-band {
   color: var(--muted);
 }
 
+.experience-loading {
+  display: none;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.experience-sim-band.is-loading .experience-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.experience-sim-band.is-loading .experience-sim-header,
+.experience-sim-band.is-loading .experience-controls,
+.experience-sim-band.is-loading .experience-actions-bar,
+.experience-sim-band.is-loading .stage-badge,
+.experience-sim-band.is-loading .experience-hint,
+.experience-sim-band.is-loading .experience-panel > * {
+  visibility: hidden;
+}
+
 .experience-sim-band {
   background: #ffffff;
   border-top: 1px solid var(--line);
@@ -3154,8 +3184,8 @@ main > .section + .contact-band {
   background: radial-gradient(circle at 50% 42%, #faf7f1 0%, #ede6d8 100%);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  min-height: 460px;
-  height: min(70vh, 650px);
+  min-height: 28.75rem;
+  height: min(70vh, 40.625rem);
   overflow: hidden;
   box-shadow: var(--shadow);
   cursor: grab;
@@ -3391,6 +3421,25 @@ main > .section + .contact-band {
 }
 
 /* Responsive Breakpoints */
+/* Large monitors: scale type, spacing, and container together */
+@media (min-width: 1600px) {
+  html {
+    font-size: 106.25%;
+  }
+}
+
+@media (min-width: 2000px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+@media (min-width: 2560px) {
+  html {
+    font-size: 125%;
+  }
+}
+
 @media (max-width: 960px) {
   .procedure-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));

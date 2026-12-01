@@ -160,88 +160,17 @@ const offsetVec = new THREE.Vector3();
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
 
-// Build procedure tabs grouped by subcategory (in-person vs online)
-const tabButtons = {};
-const tabThumbs = {};
+// Study picker buttons are rendered immediately by picker.js; adopt them here.
+const picker = window.experiencePicker || {
+  buttons: {},
+  thumbs: {},
+  initialId: null,
+  pendingId: null,
+  setSelected: function () {}
+};
+const tabButtons = picker.buttons;
+const tabThumbs = picker.thumbs;
 const simBand = document.getElementById("task-simulation");
-
-const procedureCategories = [
-  {
-    id: "in-person",
-    label: "In-person tasks",
-    match: function (proc) {
-      return (proc.category || "in-person") !== "online";
-    }
-  },
-  {
-    id: "online",
-    label: "Online tasks",
-    match: function (proc) {
-      return proc.category === "online";
-    }
-  }
-];
-
-function makeProcedureTab(proc) {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "procedure-tab";
-  btn.setAttribute("role", "tab");
-  btn.setAttribute("aria-selected", "false");
-
-  const thumb = document.createElement("span");
-  thumb.className = "procedure-tab-thumb";
-  thumb.setAttribute("aria-hidden", "true");
-  const thumbImg = document.createElement("img");
-  thumbImg.alt = "";
-  thumbImg.decoding = "async";
-  thumb.appendChild(thumbImg);
-  tabThumbs[proc.id] = thumbImg;
-
-  const name = document.createElement("span");
-  name.className = "procedure-tab-name";
-  name.textContent = proc.tabName;
-
-  const study = document.createElement("span");
-  study.className = "procedure-tab-study";
-  study.textContent = proc.studyTitle;
-
-  btn.append(thumb, name, study);
-  btn.addEventListener("click", function () {
-    selectProcedure(proc.id, true);
-    if (simBand) {
-      simBand.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  });
-  tabButtons[proc.id] = btn;
-  return btn;
-}
-
-procedureCategories.forEach(function (category) {
-  const members = procedures.filter(category.match);
-  if (!members.length) return;
-
-  const group = document.createElement("section");
-  group.className = "procedure-group";
-  group.dataset.category = category.id;
-
-  const heading = document.createElement("h2");
-  heading.className = "procedure-group-title";
-  heading.id = "procedure-group-" + category.id;
-  heading.textContent = category.label;
-
-  const tabs = document.createElement("div");
-  tabs.className = "procedure-tabs";
-  tabs.setAttribute("role", "tablist");
-  tabs.setAttribute("aria-labelledby", heading.id);
-
-  members.forEach(function (proc) {
-    tabs.appendChild(makeProcedureTab(proc));
-  });
-
-  group.append(heading, tabs);
-  studyTabsHost.appendChild(group);
-});
 
 function setThumbExtrasVisible(root, visible) {
   root.traverse(function (obj) {
@@ -759,12 +688,21 @@ function renderFrame(snapCamera) {
   renderer.render(scene, camera);
 }
 
-// Initialize from ?study=<id> query parameter if provided
+// Initialize from a click made before this module loaded, else ?study=<id>
 const initialParam = new URLSearchParams(window.location.search).get("study");
-selectProcedure(initialParam || "tsa", false);
+const startId = picker.pendingId || picker.initialId || initialParam || "tsa";
+selectProcedure(startId, Boolean(picker.pendingId));
+picker.pendingId = null;
+picker.onSelect = function (id) {
+  selectProcedure(id, true);
+};
 resize();
 renderFrame(true);
-populateTabThumbs();
+if (simBand) simBand.classList.remove("is-loading");
+// Thumbnails render after the first paint so the stage and picker show first.
+requestAnimationFrame(function () {
+  setTimeout(populateTabThumbs, 0);
+});
 window.__dbg = { scene, camera, renderer, procMap, getActive: () => activeProc };
 
 if (typeof ResizeObserver === "function") {

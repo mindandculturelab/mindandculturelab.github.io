@@ -1,0 +1,108 @@
+// Renders the study picker immediately, without waiting for three.js or the
+// 3D scene modules. procedure.js adopts these buttons and registers onSelect.
+import {
+  STUDY_META,
+  STUDY_CATEGORIES,
+  DEFAULT_STUDY_ID
+} from "./study-meta.js";
+
+const host = document.querySelector("[data-study-tabs]");
+const simBand = document.getElementById("task-simulation");
+
+const validIds = STUDY_META.map(function (m) {
+  return m.id;
+});
+const param = new URLSearchParams(window.location.search).get("study");
+const initialId = validIds.indexOf(param) !== -1 ? param : DEFAULT_STUDY_ID;
+
+const buttons = {};
+const thumbs = {};
+
+const picker = {
+  initialId: initialId,
+  selectedId: initialId,
+  pendingId: null,
+  buttons: buttons,
+  thumbs: thumbs,
+  onSelect: null,
+  setSelected: function (id) {
+    picker.selectedId = id;
+    Object.keys(buttons).forEach(function (key) {
+      buttons[key].setAttribute("aria-selected", key === id ? "true" : "false");
+    });
+  }
+};
+
+function makeTab(meta) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "procedure-tab";
+  btn.dataset.studyId = meta.id;
+  btn.setAttribute("role", "tab");
+  btn.setAttribute("aria-selected", meta.id === initialId ? "true" : "false");
+
+  const thumb = document.createElement("span");
+  thumb.className = "procedure-tab-thumb";
+  thumb.setAttribute("aria-hidden", "true");
+  const img = document.createElement("img");
+  img.alt = "";
+  img.decoding = "async";
+  if (meta.thumbSrc) img.src = meta.thumbSrc;
+  thumb.appendChild(img);
+  thumbs[meta.id] = img;
+
+  const name = document.createElement("span");
+  name.className = "procedure-tab-name";
+  name.textContent = meta.tabName;
+
+  const study = document.createElement("span");
+  study.className = "procedure-tab-study";
+  study.textContent = meta.studyTitle;
+
+  btn.append(thumb, name, study);
+  btn.addEventListener("click", function () {
+    picker.setSelected(meta.id);
+    if (typeof picker.onSelect === "function") {
+      picker.onSelect(meta.id);
+    } else {
+      picker.pendingId = meta.id;
+    }
+    if (simBand) {
+      simBand.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+  buttons[meta.id] = btn;
+  return btn;
+}
+
+if (host) {
+  STUDY_CATEGORIES.forEach(function (category) {
+    const members = STUDY_META.filter(function (m) {
+      return m.category === category.id;
+    });
+    if (!members.length) return;
+
+    const group = document.createElement("section");
+    group.className = "procedure-group";
+    group.dataset.category = category.id;
+
+    const heading = document.createElement("h2");
+    heading.className = "procedure-group-title";
+    heading.id = "procedure-group-" + category.id;
+    heading.textContent = category.label;
+
+    const tabs = document.createElement("div");
+    tabs.className = "procedure-tabs";
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-labelledby", heading.id);
+
+    members.forEach(function (meta) {
+      tabs.appendChild(makeTab(meta));
+    });
+
+    group.append(heading, tabs);
+    host.appendChild(group);
+  });
+}
+
+window.experiencePicker = picker;

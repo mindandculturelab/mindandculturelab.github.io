@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import { STUDY_META_BY_ID } from "./study-meta.js";
 import {
   materials,
   palette,
@@ -257,12 +258,9 @@ export function buildCoopBatteryProcedure() {
   ];
 
   return {
-    id: "cooperative-behaviors",
+    ...STUDY_META_BY_ID["cooperative-behaviors"],
     tabTag: "Amir et al. (2025 · Sci Adv)",
-    tabName: "Cooperation Battery",
     eyebrow: "Tasks · Amir, Ahl, Jordan, … & McAuliffe (2025)",
-    studyTitle: "The emergence of cooperative behaviors, norms, and strategies across five diverse societies",
-    studyHref: "../studies/cooperative-behaviors/",
     dataHref: "../studies/cooperative-behaviors/data/",
     paperHref: "../studies/cooperative-behaviors/files/Amir-et-al-cooperative-behaviors.pdf",
     condLabel: "Societies & age",
@@ -527,12 +525,9 @@ export function buildForgivenessProcedure() {
   }
 
   return {
-    id: "accidental-harms",
+    ...STUDY_META_BY_ID["accidental-harms"],
     tabTag: "Amir et al. (2021 · JECP)",
-    tabName: "Forgiveness Task",
     eyebrow: "Tasks · Amir, Ahl, Parsons, & McAuliffe (2021)",
-    studyTitle: "Children are more forgiving of accidental harms across development",
-    studyHref: "../studies/accidental-harms/",
     dataHref: "../studies/accidental-harms/data/",
     paperHref: "../studies/accidental-harms/files/Amir-et-al-2021-accidental-harms-preprint.pdf",
     condLabel: "Transgression type",
@@ -781,12 +776,9 @@ export function buildRiskTimeProcedure() {
   ];
 
   return {
-    id: "risk-time-preferences",
+    ...STUDY_META_BY_ID["risk-time-preferences"],
     tabTag: "Amir et al. (2020 · JEP:G)",
-    tabName: "Marble-Draw Risk & Intertemporal Choice",
     eyebrow: "Tasks · Amir, Jordan, McAuliffe, … & Dunham (2020)",
-    studyTitle: "The developmental origins of risk and time preferences across diverse societies",
-    studyHref: "../studies/risk-time-preferences/",
     dataHref: "../studies/risk-time-preferences/data/",
     paperHref: null,
     condLabel: "Market integration",
@@ -1061,12 +1053,9 @@ export function buildLadderProcedure() {
   }
 
   return {
-    id: "subjective-social-status",
+    ...STUDY_META_BY_ID["subjective-social-status"],
     tabTag: "Amir et al. (2019 · PLOS ONE)",
-    tabName: "MacArthur Ladder",
     eyebrow: "Tasks · Amir, Valeggia, Srinivasan, Sugiyama, & Dunham (2019)",
-    studyTitle: "Measuring subjective social status in children of diverse societies",
-    studyHref: "../studies/subjective-social-status/",
     dataHref: "../studies/subjective-social-status/data/",
     paperHref: "../studies/subjective-social-status/files/Amir-et-al-2019-subjective-social-status.pdf",
     condLabel: "Age group",

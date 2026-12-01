@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import { STUDY_META_BY_ID } from "./study-meta.js";
 import {
   materials,
   palette,
@@ -521,12 +522,9 @@ export function buildTsaProcedure() {
   }
 
   return {
-    id: "tsa",
+    ...STUDY_META_BY_ID["tsa"],
     tabTag: "Ages 2–3 · Dyads & Triads",
-    tabName: "Pure Coordination Task",
     eyebrow: "Tasks · Rivero, Vasil, & Tomasello (2026)",
-    studyTitle: "Two- and three-year-olds coordinate decisions in dyads and triads",
-    studyHref: "../studies/tsa/",
     dataHref: "../studies/tsa/data/",
     paperHref: "../studies/tsa/files/Rivero-et-al-2026-dyad-triad.pdf",
     condLabel: "Peer group size",
@@ -1105,12 +1103,9 @@ export function buildEpistemicProcedure() {
   }
 
   return {
-    id: "epistemic-uncertainty",
+    ...STUDY_META_BY_ID["epistemic-uncertainty"],
     tabTag: "Julia Smith & Dorsa Amir (2025)",
-    tabName: "Epistemic vs. Physical Uncertainty",
     eyebrow: "Tasks · Smith, Mohamadpour, Engelmann, … & Amir (2025)",
-    studyTitle: "No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures",
-    studyHref: "../studies/epistemic-uncertainty/",
     dataHref: "../studies/epistemic-uncertainty/data/",
     paperHref: "../studies/epistemic-uncertainty/files/Smith-et-al-2025-epistemic-uncertainty.pdf",
     condLabel: "Uncertainty type",
@@ -1453,12 +1448,9 @@ export function buildTrustProcedure() {
   }
 
   return {
-    id: "trustworthiness-generosity",
+    ...STUDY_META_BY_ID["trustworthiness-generosity"],
     tabTag: "Amir et al. (2021 · Dev Psych)",
-    tabName: "Trust Apparatus",
     eyebrow: "Tasks · Amir, Parsons, Ahl, & McAuliffe (2021)",
-    studyTitle: "Trustworthiness is distinct from generosity in children",
-    studyHref: "../studies/trustworthiness-generosity/",
     dataHref: "../studies/trustworthiness-generosity/data/",
     paperHref: "../studies/trustworthiness-generosity/files/Amir-et-al-2021-trustworthiness-generosity.pdf",
     condLabel: "Social condition",
@@ -1838,12 +1830,9 @@ export function buildInequityProcedure() {
   }
 
   return {
-    id: "inequity-aversion",
+    ...STUDY_META_BY_ID["inequity-aversion"],
     tabTag: "Amir et al. (2023 · JEP:G)",
-    tabName: "Inequity Game",
     eyebrow: "Tasks · Amir, Melnikoff, Warneken, … & McAuliffe (2023)",
-    studyTitle: "Computational signatures of inequity aversion in children across seven societies",
-    studyHref: "../studies/inequity-aversion/",
     dataHref: "../studies/inequity-aversion/data/",
     paperHref: "../studies/inequity-aversion/files/Amir-et-al-2023-inequity-aversion.pdf",
     condLabel: "Offer type",

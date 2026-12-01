@@ -4,6 +4,7 @@
  * https://github.com/alissarivero/SEARCH-App
  */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import { STUDY_META_BY_ID } from "./study-meta.js";
 
 const ASSET = "./assets/search/";
 const HORIZON = 25;
@@ -334,19 +335,14 @@ export function buildSearchProcedure() {
   }
 
   return {
-    id: "search",
+    ...STUDY_META_BY_ID["search"],
     mode: "flat2d",
-    category: "online",
     interactive: true,
     tabTag: "Rivero, Pitt, & Amir · Explore–Exploit",
-    tabName: "Volcano Escape Game",
     eyebrow: "Tasks · Goals shape children's explore-exploit tendencies",
-    studyTitle: "Goals shape children's explore-exploit tendencies",
-    studyHref: "../studies/search/",
     dataHref: "../studies/search/",
     paperHref: null,
     repoHref: "https://github.com/alissarivero/SEARCH-App",
-    thumbSrc: ASSET + "thumb.jpg",
     condLabel: "Instructed goal",
     conditions: [
       { value: "volcano_escape", label: "Volcano Escape" },
