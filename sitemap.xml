@@ -50,7 +50,11 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://mindandculturelab.github.io/studies/play-with-toys/</loc>
+    <loc>https://mindandculturelab.github.io/studies/peers-double-edged-sword/</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mindandculturelab.github.io/studies/directive-adults/</loc>
     <priority>0.6</priority>
   </url>
   <url>

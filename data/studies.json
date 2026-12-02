@@ -2,8 +2,12 @@
   "studies": [
     {
       "id": "has",
-      "name": "Hide-and-seek (HAS)",
+      "name": "The development of randomization and strategic behavior",
       "leads": [
+        "Julia Bainbridge",
+        "Gita Paladugu"
+      ],
+      "authors": [
         "Julia Bainbridge",
         "Gita Paladugu"
       ],
@@ -34,6 +38,11 @@
       "name": "Goals shape children's explore-exploit tendencies",
       "leads": [
         "Alissa Rivero",
+        "Dorsa Amir"
+      ],
+      "authors": [
+        "Alissa Rivero",
+        "Benjamin Pitt",
         "Dorsa Amir"
       ],
       "topic": "Exploration & Innovation",
@@ -67,6 +76,9 @@
       "leads": [
         "Julia Smith"
       ],
+      "authors": [
+        "Julia Smith"
+      ],
       "topic": "Moral Development & Cooperation",
       "keywords": [
         "morality"
@@ -87,8 +99,11 @@
     },
     {
       "id": "create",
-      "name": "CREATE",
+      "name": "Children 'reset' more than adults in creative tasks",
       "leads": [
+        "Alissa Rivero"
+      ],
+      "authors": [
         "Alissa Rivero"
       ],
       "topic": "Exploration & Innovation",
@@ -119,6 +134,9 @@
       "leads": [
         "Serena Spada"
       ],
+      "authors": [
+        "Serena Spada"
+      ],
       "topic": "Moral Development & Cooperation",
       "keywords": [
         "morality",
@@ -143,9 +161,39 @@
       "citation": null
     },
     {
-      "id": "play-with-toys",
-      "name": "Play with toys",
+      "id": "peers-double-edged-sword",
+      "name": "Do peers wield the double-edged sword?",
       "leads": [
+        "Alissa Rivero"
+      ],
+      "authors": [
+        "Alissa Rivero"
+      ],
+      "topic": "Exploration & Innovation",
+      "keywords": [
+        "exploration"
+      ],
+      "ageLabel": "5–6",
+      "ageMin": 5,
+      "ageMax": 6,
+      "ranges": [
+        {
+          "min": 5,
+          "max": 6
+        }
+      ],
+      "stats": null,
+      "figures": [],
+      "downloads": [],
+      "citation": null
+    },
+    {
+      "id": "directive-adults",
+      "name": "Do directive adults lead children to persist less after instruction goes away?",
+      "leads": [
+        "Alissa Rivero"
+      ],
+      "authors": [
         "Alissa Rivero"
       ],
       "topic": "Exploration & Innovation",
@@ -171,6 +219,11 @@
       "name": "Two- and three-year-olds coordinate decisions in dyads and triads",
       "leads": [
         "Alissa Rivero"
+      ],
+      "authors": [
+        "Alissa Rivero",
+        "Jared Vasil",
+        "Michael Tomasello"
       ],
       "topic": "Cooperation",
       "keywords": [
@@ -223,6 +276,17 @@
       "name": "No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures",
       "leads": [
         "Julia Smith",
+        "Dorsa Amir"
+      ],
+      "authors": [
+        "Julia M. Smith",
+        "Hadi Mohamadpour",
+        "Jan Engelmann",
+        "Helen Elizabeth Davis",
+        "Justine Krieger",
+        "Bettina Gro Sørensen",
+        "Jeremy Koster",
+        "Soomaayeh Heysieattalab",
         "Dorsa Amir"
       ],
       "topic": "Exploration & Innovation",
@@ -280,6 +344,22 @@
       "name": "The emergence of cooperative behaviors, norms, and strategies across five diverse societies",
       "leads": [
         "Dorsa Amir"
+      ],
+      "authors": [
+        "Dorsa Amir",
+        "Richard E. Ahl",
+        "Matthew R. Jordan",
+        "Hannah Bolotin",
+        "Michael Bogese",
+        "Gabriela T. González",
+        "Tara Callaghan",
+        "Lawrence S. Sugiyama",
+        "Joshua Kabatabazi",
+        "Emily Otali",
+        "Patrick Tusiime",
+        "Samantha Bangayan",
+        "J. Josh Snodgrass",
+        "Katherine McAuliffe"
       ],
       "topic": "Moral Development & Cooperation",
       "keywords": [
@@ -339,6 +419,12 @@
       "leads": [
         "Dorsa Amir"
       ],
+      "authors": [
+        "Dorsa Amir",
+        "Winter S. Parsons",
+        "Richard E. Ahl",
+        "Katherine McAuliffe"
+      ],
       "topic": "Moral Development & Cooperation",
       "keywords": [
         "generosity",
@@ -380,6 +466,12 @@
       "leads": [
         "Dorsa Amir"
       ],
+      "authors": [
+        "Dorsa Amir",
+        "Richard E. Ahl",
+        "Winter S. Parsons",
+        "Katherine McAuliffe"
+      ],
       "topic": "Moral Development & Cooperation",
       "keywords": [
         "morality",
@@ -419,6 +511,22 @@
       "name": "Computational signatures of inequity aversion in children across seven societies",
       "leads": [
         "Dorsa Amir"
+      ],
+      "authors": [
+        "Dorsa Amir",
+        "David Melnikoff",
+        "Felix Warneken",
+        "Peter R. Blake",
+        "John Corbit",
+        "Tara C. Callaghan",
+        "Oumar Barry",
+        "Aleah Bowie",
+        "Lauren Kleutsch",
+        "Karen L. Kramer",
+        "Elizabeth Ross",
+        "Hina Vongsachang",
+        "Richard Wrangham",
+        "Katherine McAuliffe"
       ],
       "topic": "Moral Development & Cooperation",
       "keywords": [
@@ -464,6 +572,16 @@
       "name": "The developmental origins of risk and time preferences across diverse societies",
       "leads": [
         "Dorsa Amir"
+      ],
+      "authors": [
+        "Dorsa Amir",
+        "Matthew R. Jordan",
+        "Katherine McAuliffe",
+        "Claudia R. Valeggia",
+        "Lawrence S. Sugiyama",
+        "Richard G. Bribiescas",
+        "J. Josh Snodgrass",
+        "Yarrow Dunham"
       ],
       "topic": "Decision Making",
       "keywords": [
@@ -520,6 +638,13 @@
       "name": "Measuring subjective social status in children of diverse societies",
       "leads": [
         "Dorsa Amir"
+      ],
+      "authors": [
+        "Dorsa Amir",
+        "Claudia R. Valeggia",
+        "Mahesh Srinivasan",
+        "Lawrence S. Sugiyama",
+        "Yarrow Dunham"
       ],
       "topic": "Social Cognition",
       "keywords": [

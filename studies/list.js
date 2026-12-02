@@ -23,10 +23,18 @@
       return true;
     }
     var haystack = [study.name, study.topic]
+      .concat(study.authors || [])
       .concat(study.leads || [])
       .join(" ")
       .toLowerCase();
     return haystack.indexOf(query) !== -1;
+  }
+
+  function authorLine(study) {
+    var names = study.authors && study.authors.length ? study.authors : study.leads || [];
+    if (names.length < 2) return names.join("");
+    if (names.length === 2) return names[0] + " & " + names[1];
+    return names.slice(0, -1).join(", ") + ", & " + names[names.length - 1];
   }
 
   function journalOf(study) {
@@ -79,7 +87,7 @@
       }
       addText(card, "p", "meta", metaParts.join(" · "));
       addText(card, "h3", "", study.name);
-      addText(card, "p", "", study.leads.join(", "));
+      addText(card, "p", "card-authors", authorLine(study));
       root.appendChild(card);
     });
   }

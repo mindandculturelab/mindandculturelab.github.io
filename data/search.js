@@ -78,9 +78,17 @@
     return "";
   }
 
+  function authorLine(study) {
+    var names = study.authors && study.authors.length ? study.authors : study.leads || [];
+    if (names.length < 2) return names.join("");
+    if (names.length === 2) return names[0] + " & " + names[1];
+    return names.slice(0, -1).join(", ") + ", & " + names[names.length - 1];
+  }
+
   function matchesQuery(study, query) {
     if (!query) return true;
     var haystack = [study.name, study.topic, study.ageLabel]
+      .concat(study.authors || [])
       .concat(study.leads || [])
       .concat(study.keywords || [])
       .join(" ")
@@ -116,7 +124,7 @@
     if (journal) metaParts.push(journal);
     addText(card, "p", "meta", metaParts.join(" · "));
     addText(card, "h3", "", study.name);
-    addText(card, "p", "", (study.leads || []).join(", "));
+    addText(card, "p", "card-authors", authorLine(study));
     return card;
   }
 
