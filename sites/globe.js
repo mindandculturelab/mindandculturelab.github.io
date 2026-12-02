@@ -7,6 +7,7 @@ const titleEl = document.querySelector("[data-site-title]");
 const regionEl = document.querySelector("[data-site-region]");
 const bodyEl = document.querySelector("[data-site-body]");
 const studiesEl = document.querySelector("[data-site-studies]");
+const pinHintEl = document.querySelector("[data-pin-hint]");
 const chipsHost = document.querySelector("[data-site-chips]");
 
 const GLOBE_R = 1.55;
@@ -229,9 +230,9 @@ function buildPin(site, index) {
   const halo = new THREE.Mesh(
     new THREE.RingGeometry(0.07 * scale, 0.115 * scale, 24),
     new THREE.MeshBasicMaterial({
-      color: 0xd85f27,
+      color: 0xd3e8d7,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.3,
       side: THREE.DoubleSide,
       depthWrite: false
     })
@@ -271,6 +272,7 @@ function selectSite(id, fromUser) {
   const site = sites.find(function (s) {
     return s.id === id;
   });
+  if (pinHintEl) pinHintEl.hidden = Boolean(site);
 
   Object.keys(chipButtons).forEach(function (cid) {
     chipButtons[cid].setAttribute("aria-pressed", cid === id ? "true" : "false");
@@ -464,11 +466,11 @@ function frame(ms) {
   if (!reduceMotion) {
     atmosphere.rotation.y = t * 0.02;
   }
-  const pulse = reduceMotion ? 0.55 : 0.4 + 0.35 * Math.sin(t * 2.6);
+  const pulse = reduceMotion ? 0.3 : 0.18 + 0.14 * Math.sin(t * 2.6);
   pinEntries.forEach(function (entry) {
     const on = entry.site.id === selectedId;
-    entry.pin.userData.halo.material.opacity = on ? 0.95 : pulse;
-    entry.pin.userData.halo.material.color.setHex(on ? 0xd85f27 : 0xe08c3c);
+    entry.pin.userData.halo.material.opacity = on ? 0.6 : pulse;
+    entry.pin.userData.halo.material.color.setHex(on ? 0xbcdcc3 : 0xd3e8d7);
   });
   renderer.render(scene, camera);
 }
