@@ -353,9 +353,6 @@ if (!stage) {
         pinEntries.push({ site: site, pin: pin });
       });
 
-      const badge = stage.querySelector("[data-hero-globe-badge]");
-      if (badge) badge.textContent = sites.length + " sites";
-
       resize();
       requestAnimationFrame(frame);
     })

@@ -2,7 +2,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 import { STUDY_META_BY_ID } from "../tasks/study-meta.js";
 
 const stage = document.querySelector("[data-globe-stage]");
-const badgeEl = document.querySelector("[data-globe-badge]");
 const kickerEl = document.querySelector("[data-site-kicker]");
 const titleEl = document.querySelector("[data-site-title]");
 const regionEl = document.querySelector("[data-site-region]");
@@ -11,7 +10,7 @@ const studiesEl = document.querySelector("[data-site-studies]");
 const chipsHost = document.querySelector("[data-site-chips]");
 
 const GLOBE_R = 1.55;
-const PIN_BASE = 0.045;
+const PIN_BASE = 0.062;
 const EARTH_URL = "../assets/images/globe/earth-2k.jpg";
 
 function latLngToVec3(lat, lng, radius) {
@@ -202,10 +201,10 @@ function buildPin(site, index) {
   const scale = pinScaleForN(site.sampleN);
   const style = pinStyleForIndex(index || 0);
   const stem = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.012 * scale, 0.018 * scale, 0.14 * scale, 10),
+    new THREE.CylinderGeometry(0.014 * scale, 0.02 * scale, 0.18 * scale, 10),
     new THREE.MeshStandardMaterial({ color: style.stem, roughness: 0.55 })
   );
-  stem.position.y = 0.07 * scale;
+  stem.position.y = 0.09 * scale;
   g.add(stem);
 
   const head = new THREE.Mesh(
@@ -213,19 +212,26 @@ function buildPin(site, index) {
     new THREE.MeshStandardMaterial({
       color: style.head,
       emissive: style.emissive,
-      emissiveIntensity: 0.28,
+      emissiveIntensity: 0.35,
       roughness: 0.4
     })
   );
-  head.position.y = 0.15 * scale;
+  head.position.y = 0.2 * scale;
   g.add(head);
 
+  const hit = new THREE.Mesh(
+    new THREE.SphereGeometry(0.13 * scale, 10, 8),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  hit.position.y = 0.16 * scale;
+  g.add(hit);
+
   const halo = new THREE.Mesh(
-    new THREE.RingGeometry(0.05 * scale, 0.08 * scale, 24),
+    new THREE.RingGeometry(0.07 * scale, 0.115 * scale, 24),
     new THREE.MeshBasicMaterial({
       color: 0xd85f27,
       transparent: true,
-      opacity: 0,
+      opacity: 0.45,
       side: THREE.DoubleSide,
       depthWrite: false
     })
@@ -247,16 +253,26 @@ function buildPin(site, index) {
   return g;
 }
 
-const STUDY_TASK_NOTES = {
-  "cooperative-behaviors": "Fairness, trust, forgiveness, and honesty tasks",
-  "inequity-aversion": "With reaction-time recording"
+const STUDY_SHORT = {
+  "cooperative-behaviors": "Cooperative behaviors",
+  "inequity-aversion": "Inequity aversion",
+  "trustworthiness-generosity": "Trustworthiness and generosity",
+  "accidental-harms": "Accidental harms",
+  tsa: "Pure coordination",
+  "epistemic-uncertainty": "Epistemic uncertainty",
+  "risk-time-preferences": "Risk and time preferences",
+  "subjective-social-status": "Subjective social status"
 };
 
-function shortStudyName(study) {
-  if (!study) return "";
-  const n = study.name;
-  if (n.length <= 64) return n;
-  return n.slice(0, 61) + "…";
+function studyLabel(study, sid) {
+  const meta = STUDY_META_BY_ID[sid];
+  if (meta && meta.studyTitle) return meta.studyTitle;
+  if (study && study.name) return study.name;
+  return sid;
+}
+
+function studyShort(study, sid) {
+  return STUDY_SHORT[sid] || studyLabel(study, sid);
 }
 
 function formatCoord(site) {
@@ -279,9 +295,8 @@ function selectSite(id, fromUser) {
     const on = entry.site.id === id;
     entry.pin.userData.head.material.color.setHex(on ? 0xd85f27 : entry.pin.userData.baseColor);
     entry.pin.userData.head.material.emissive.setHex(on ? 0xa84618 : entry.pin.userData.baseEmissive);
-    entry.pin.userData.head.material.emissiveIntensity = on ? 0.55 : 0.28;
-    entry.pin.userData.halo.material.opacity = on ? 0.85 : 0;
-    entry.pin.scale.setScalar(on ? 1.18 : 1);
+    entry.pin.userData.head.material.emissiveIntensity = on ? 0.7 : 0.35;
+    entry.pin.scale.setScalar(on ? 1.35 : 1);
   });
 
   if (!site) {
@@ -290,7 +305,7 @@ function selectSite(id, fromUser) {
     titleEl.textContent = "Testing sites";
     regionEl.textContent = "";
     bodyEl.hidden = false;
-    bodyEl.textContent = "Click a pin or name to see which tasks children completed there.";
+    bodyEl.textContent = "Click a pin or a site name. The studies from that site are listed here.";
     studiesEl.replaceChildren();
     return;
   }
@@ -304,7 +319,7 @@ function selectSite(id, fromUser) {
   studiesEl.replaceChildren();
   const listLabel = document.createElement("p");
   listLabel.className = "sites-venues-label";
-  listLabel.textContent = "Tasks completed";
+  listLabel.textContent = "Studies";
   studiesEl.appendChild(listLabel);
 
   const list = document.createElement("ul");
@@ -314,29 +329,24 @@ function selectSite(id, fromUser) {
     const meta = STUDY_META_BY_ID[sid];
     const li = document.createElement("li");
     const link = document.createElement("a");
-    link.className = "sites-task-name";
-    link.href = "../tasks/?study=" + sid;
-    link.textContent = (meta && meta.tabName) || shortStudyName(study) || sid;
+    link.href = (meta && meta.studyHref) || "../studies/" + sid + "/";
+    link.textContent = studyLabel(study, sid);
     li.appendChild(link);
-    if (STUDY_TASK_NOTES[sid]) {
-      const note = document.createElement("span");
-      note.className = "sites-venue-note";
-      note.textContent = STUDY_TASK_NOTES[sid];
-      li.appendChild(note);
-    }
     const extras = document.createElement("span");
     extras.className = "sites-study-links";
-    const p = document.createElement("a");
-    p.href = "../tasks/?study=" + sid;
-    p.textContent = "3D procedure →";
-    extras.appendChild(p);
     if (study && study.explorer) {
       const d = document.createElement("a");
       d.href = "../studies/" + sid + "/" + study.explorer;
       d.textContent = "Data";
       extras.appendChild(d);
     }
-    li.appendChild(extras);
+    if ((study && study.procedure) || meta) {
+      const p = document.createElement("a");
+      p.href = "../tasks/?study=" + sid;
+      p.textContent = "3D procedure";
+      extras.appendChild(p);
+    }
+    if (extras.childNodes.length) li.appendChild(extras);
     list.appendChild(li);
   });
   studiesEl.appendChild(list);
@@ -469,6 +479,12 @@ function frame(ms) {
   if (!reduceMotion) {
     atmosphere.rotation.y = t * 0.02;
   }
+  const pulse = reduceMotion ? 0.55 : 0.4 + 0.35 * Math.sin(t * 2.6);
+  pinEntries.forEach(function (entry) {
+    const on = entry.site.id === selectedId;
+    entry.pin.userData.halo.material.opacity = on ? 0.95 : pulse;
+    entry.pin.userData.halo.material.color.setHex(on ? 0xd85f27 : 0xe08c3c);
+  });
   renderer.render(scene, camera);
 }
 
@@ -501,24 +517,41 @@ Promise.all([
       studiesById[s.id] = s;
     });
 
-    badgeEl.textContent = sites.length + " sites";
-
     sites.forEach(function (site, index) {
       const pin = buildPin(site, index);
       pinsRoot.add(pin);
       pinEntries.push({ site: site, pin: pin });
 
+      const item = document.createElement("div");
+      item.className = "site-chip-item";
+      item.setAttribute("role", "listitem");
+
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "site-chip";
-      chip.setAttribute("role", "listitem");
       chip.setAttribute("aria-pressed", "false");
       chip.textContent = site.name;
       chip.title = site.region;
       chip.addEventListener("click", function () {
         selectSite(site.id, true);
       });
-      chipsHost.appendChild(chip);
+      item.appendChild(chip);
+
+      const studyList = document.createElement("ul");
+      studyList.className = "site-chip-studies";
+      (site.studyIds || []).forEach(function (sid) {
+        const study = studiesById[sid];
+        const meta = STUDY_META_BY_ID[sid];
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = (meta && meta.studyHref) || "../studies/" + sid + "/";
+        link.textContent = studyShort(study, sid);
+        li.appendChild(link);
+        studyList.appendChild(li);
+      });
+      item.appendChild(studyList);
+
+      chipsHost.appendChild(item);
       chipButtons[site.id] = chip;
     });
 

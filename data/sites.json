@@ -2,7 +2,7 @@
   "sites": [
     {
       "id": "greater-boston",
-      "name": "USA (Greater Boston)",
+      "name": "USA | Greater Boston, MA",
       "region": "Massachusetts, USA",
       "lat": 42.36,
       "lng": -71.06,
@@ -16,7 +16,7 @@
     },
     {
       "id": "new-haven",
-      "name": "USA (New Haven)",
+      "name": "USA | New Haven, CT",
       "region": "Connecticut, USA",
       "lat": 41.3083,
       "lng": -72.9279,
@@ -28,7 +28,7 @@
     },
     {
       "id": "durham",
-      "name": "USA (Durham)",
+      "name": "USA | Durham, NC",
       "region": "North Carolina, USA",
       "lat": 35.994,
       "lng": -78.8986,
@@ -39,7 +39,7 @@
     },
     {
       "id": "usa-urban-epistemic",
-      "name": "USA (urban sample)",
+      "name": "USA | urban sample",
       "region": "United States",
       "lat": 41.55,
       "lng": -72.65,
@@ -50,7 +50,7 @@
     },
     {
       "id": "antigonish",
-      "name": "Canada (Antigonish / StFX)",
+      "name": "Canada | Antigonish, NS",
       "region": "Nova Scotia, Canada",
       "lat": 45.6226,
       "lng": -61.993,
@@ -62,7 +62,7 @@
     },
     {
       "id": "vadodara",
-      "name": "India (Vadodara)",
+      "name": "India | Vadodara",
       "region": "Gujarat, India",
       "lat": 22.3072,
       "lng": 73.1812,
@@ -74,7 +74,7 @@
     },
     {
       "id": "srikakulam",
-      "name": "India (Srikakulam)",
+      "name": "India | Srikakulam",
       "region": "Andhra Pradesh, India",
       "lat": 18.2969,
       "lng": 83.8967,
@@ -85,7 +85,7 @@
     },
     {
       "id": "iran-urban",
-      "name": "Iran (urban communities)",
+      "name": "Iran | urban communities",
       "region": "Iran",
       "lat": 35.6892,
       "lng": 51.389,
@@ -118,7 +118,7 @@
     },
     {
       "id": "shuar-upano",
-      "name": "Ecuador (Shuar, Upano Valley)",
+      "name": "Ecuador (Shuar) | Upano Valley",
       "region": "Morona-Santiago, Amazonian Ecuador",
       "lat": -2.31,
       "lng": -78.12,
@@ -131,7 +131,7 @@
     },
     {
       "id": "shuar-cross-cutucu",
-      "name": "Ecuador (Shuar, Cross-Cutucú)",
+      "name": "Ecuador (Shuar) | Cross-Cutucú",
       "region": "Remote Amazonian Ecuador (east of the Cutucú range)",
       "lat": -2.55,
       "lng": -77.45,
@@ -143,7 +143,7 @@
     },
     {
       "id": "san-pedro",
-      "name": "Peru (San Pedro de Saño)",
+      "name": "Peru | San Pedro de Saño",
       "region": "Junín Region, Peru",
       "lat": -11.95,
       "lng": -75.22,
@@ -167,7 +167,7 @@
     },
     {
       "id": "maya-mexico",
-      "name": "Mexico (Maya communities)",
+      "name": "Mexico (Maya)",
       "region": "Yucatán Peninsula, Mexico",
       "lat": 20.4,
       "lng": -89.5,
@@ -178,7 +178,7 @@
     },
     {
       "id": "tooro-uganda",
-      "name": "Uganda (Tooro / Kasiisi)",
+      "name": "Uganda (Tooro) | Kasiisi",
       "region": "Western Uganda (near Fort Portal)",
       "lat": 0.66,
       "lng": 30.28,
@@ -190,7 +190,7 @@
     },
     {
       "id": "senegal-dakar",
-      "name": "Senegal (Dakar area)",
+      "name": "Senegal | Dakar",
       "region": "Dakar Region, Senegal",
       "lat": 14.72,
       "lng": -16.9,
