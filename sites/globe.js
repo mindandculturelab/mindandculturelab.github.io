@@ -1,5 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-import { STUDY_META_BY_ID } from "../experience/study-meta.js";
+import { STUDY_META_BY_ID } from "../tasks/study-meta.js";
 
 const stage = document.querySelector("[data-globe-stage]");
 const badgeEl = document.querySelector("[data-globe-badge]");
@@ -315,7 +315,7 @@ function selectSite(id, fromUser) {
     const li = document.createElement("li");
     const link = document.createElement("a");
     link.className = "sites-task-name";
-    link.href = "../experience/?study=" + sid;
+    link.href = "../tasks/?study=" + sid;
     link.textContent = (meta && meta.tabName) || shortStudyName(study) || sid;
     li.appendChild(link);
     if (STUDY_TASK_NOTES[sid]) {
@@ -327,7 +327,7 @@ function selectSite(id, fromUser) {
     const extras = document.createElement("span");
     extras.className = "sites-study-links";
     const p = document.createElement("a");
-    p.href = "../experience/?study=" + sid;
+    p.href = "../tasks/?study=" + sid;
     p.textContent = "3D procedure →";
     extras.appendChild(p);
     if (study && study.explorer) {

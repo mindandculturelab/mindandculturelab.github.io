@@ -43,7 +43,7 @@ def active_section(path: Path) -> str | None:
     rel = path.relative_to(ROOT).as_posix()
     if rel.startswith("data/") or "/data/" in rel:
         return "data"
-    if rel.startswith("experience/"):
+    if rel.startswith("tasks/"):
         return "experience"
     if rel.startswith("sites/"):
         return "sites"
@@ -57,7 +57,7 @@ def build_header(path: Path) -> str:
     if depth < 0:
         home = "/"
         data = "/data/"
-        tasks = "/experience/"
+        tasks = "/tasks/"
         sites = "/sites/"
         about = "/#about"
         contact = "/#contact"
@@ -66,7 +66,7 @@ def build_header(path: Path) -> str:
         p = prefix_for(depth)
         home = "#top" if path.name == "index.html" and depth == 0 else f"{p}index.html"
         data = f"{p}data/"
-        tasks = f"{p}experience/"
+        tasks = f"{p}tasks/"
         sites = f"{p}sites/"
         about = f"{p}index.html#about" if depth else "#about"
         contact = f"{p}index.html#contact" if depth else "#contact"
@@ -79,7 +79,7 @@ def build_header(path: Path) -> str:
             rel = path.relative_to(ROOT).as_posix()
             if section == "data" and (rel == "data/index.html" or rel.startswith("data/")):
                 href = "./" if rel == "data/index.html" else "../" if rel.count("/") == 2 else href
-            if section == "experience" and rel == "experience/index.html":
+            if section == "experience" and rel == "tasks/index.html":
                 href = "./"
             if section == "sites" and rel == "sites/index.html":
                 href = "./"
@@ -125,14 +125,14 @@ def build_footer(path: Path) -> str:
     depth = depth_of(path)
     if depth < 0:
         data = "/data/"
-        tasks = "/experience/"
+        tasks = "/tasks/"
         sites = "/sites/"
         researchers = "/data/researchers/"
         contact = "/#contact"
     else:
         p = prefix_for(depth)
         data = f"{p}data/" if depth else "data/"
-        tasks = f"{p}experience/" if depth else "experience/"
+        tasks = f"{p}tasks/" if depth else "tasks/"
         sites = f"{p}sites/" if depth else "sites/"
         researchers = f"{p}data/researchers/" if depth else "data/researchers/"
         contact = f"{p}index.html#contact" if depth else "#contact"

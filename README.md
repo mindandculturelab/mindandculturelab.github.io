@@ -18,7 +18,7 @@ Open `http://localhost:8765/`.
 |---|---|
 | `/` | Homepage — brand, featured studies, about, contact |
 | `/data/` | Browse open data by researcher, topic, or study |
-| `/experience/` | Interactive 3D task procedures |
+| `/tasks/` | Interactive 3D task procedures |
 | `/sites/` | Field-site globe |
 | `/studies/` | Study index and individual study pages |
 

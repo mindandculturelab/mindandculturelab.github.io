@@ -27,7 +27,7 @@ def main():
         browser = p.chromium.launch(channel="chrome")
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         page.add_init_script(f"window.__thumbWidth = {THUMB_WIDTH};")
-        page.goto(f"{BASE}/experience/", wait_until="networkidle")
+        page.goto(f"{BASE}/tasks/", wait_until="networkidle")
         page.wait_for_function(
             """() => {
               const tabs = [...document.querySelectorAll('.procedure-tab')];

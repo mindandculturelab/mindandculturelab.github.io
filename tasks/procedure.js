@@ -478,6 +478,9 @@ function getIvConfig(proc) {
 }
 
 function renderIndependentVariable(proc) {
+  // Procedures with no manipulated variable (e.g. the battery) hide the whole panel
+  if (ivPanelEl) ivPanelEl.hidden = Boolean(proc.hideIv);
+  if (proc.hideIv) return;
   const iv = getIvConfig(proc);
   if (condLabelEl) condLabelEl.textContent = iv.name || "Independent variable";
   if (ivBlurbEl) {

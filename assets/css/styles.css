@@ -3267,6 +3267,10 @@ main > .section + .contact-band {
   margin-bottom: 0.9rem;
 }
 
+.experience-iv[hidden] {
+  display: none;
+}
+
 .experience-iv {
   display: flex;
   flex-direction: column;

@@ -1504,7 +1504,6 @@ export function buildCoopBatteryProcedure() {
   const honestyRig = buildHonestyRig();
   root.add(honestyRig.group);
 
-  let cond = "partner";
   let stepIndex = 0;
   let animStart = -1;
 
@@ -2114,18 +2113,7 @@ export function buildCoopBatteryProcedure() {
     eyebrow: "Tasks · Amir, Ahl, Jordan, … & McAuliffe (2025)",
     dataHref: "../studies/cooperative-behaviors/data/",
     paperHref: "../studies/cooperative-behaviors/files/Amir-et-al-cooperative-behaviors.pdf",
-    condLabel: "Societies & age",
-    conditions: [
-      { value: "partner", label: "Partner-Contingent / Norm-Aligned" },
-      { value: "maximizer", label: "Payoff-Maximizing Strategy" }
-    ],
-    defaultCondition: "partner",
-    iv: {
-      name: "Society and age (between participants)",
-      blurb: "The four apparatuses—shown together on one table or one task at a time—are held constant. The paper’s design compares children and adults across five diverse societies; latent strategy profiles (e.g., partner-contingent vs. payoff-maximizing) are measured outcomes, not toggled task conditions.",
-      mode: "note",
-      note: "<strong>Independent variables:</strong> society (India, Uganda, U.S., and two Shuar communities) and age. <strong>Held constant:</strong> the inequity, trust, dictator, and resource-sharing apparatuses shown here. Strategy labels in the paper describe emergent choice patterns—not alternate versions of this battery."
-    },
+    hideIv: true,
     playLabel: views.all.playLabel,
     clickTip: views.all.clickTip,
     steps: allSteps,
@@ -2156,10 +2144,6 @@ export function buildCoopBatteryProcedure() {
       layoutView();
       resetPieces();
       applyPose();
-    },
-    setCondition: function (val, nowSec) {
-      cond = val;
-      animStart = nowSec;
     },
     setStep: function (idx, nowSec) {
       stepIndex = idx;
@@ -2203,11 +2187,10 @@ export function buildCoopBatteryProcedure() {
             const stIdx = Math.min(3, Math.floor((e / 5.2) * 4));
             ring.position.set(stationTargets[stIdx][0], 0.625, stationTargets[stIdx][1]);
           }
-          hRed.rotation.z = cond === "partner" ? Math.sin(Math.min(1, e / 1.2) * Math.PI) * 0.35 : 0;
-          hGreen.rotation.z = cond === "maximizer" ? Math.sin(Math.min(1, e / 1.2) * Math.PI) * 0.35 : 0;
+          hRed.rotation.z = Math.sin(Math.min(1, e / 1.2) * Math.PI) * 0.35;
           bDish.position.x = 0.14 - Math.sin(Math.min(1, Math.max(0, (e - 1.2) / 1.3)) * Math.PI) * 0.2;
           sheetsC.forEach(function (sh, idx) {
-            if (e > 2.5 && idx < (cond === "partner" ? 4 : 2)) {
+            if (e > 2.5 && idx < 4) {
               const p = Math.min(1, (e - 2.5) / 1.1);
               sh.position.x = (-0.12 + idx * 0.04) * (1 - p) + 0.14 * p;
             }
