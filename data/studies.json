@@ -42,7 +42,8 @@
       ],
       "authors": [
         "Alissa Rivero",
-        "Benjamin Pitt",
+        "Carolina Deus",
+        "Ben Pitt",
         "Dorsa Amir"
       ],
       "topic": "Exploration & Innovation",
@@ -68,7 +69,7 @@
         }
       ],
       "procedure": "../../tasks/?study=search",
-      "citation": "Rivero, A., Pitt, B., & Amir, D. Goals shape children's explore-exploit tendencies."
+      "citation": "Rivero, A., Deus, C., Pitt, B., & Amir, D. Goals shape children's explore-exploit tendencies."
     },
     {
       "id": "true-self",
@@ -104,7 +105,8 @@
         "Alissa Rivero"
       ],
       "authors": [
-        "Alissa Rivero"
+        "Alissa Rivero",
+        "Dorsa Amir"
       ],
       "topic": "Exploration & Innovation",
       "keywords": [
@@ -135,7 +137,8 @@
         "Serena Spada"
       ],
       "authors": [
-        "Serena Spada"
+        "Serena Spada",
+        "Dorsa Amir"
       ],
       "topic": "Moral Development & Cooperation",
       "keywords": [
@@ -162,12 +165,13 @@
     },
     {
       "id": "peers-double-edged-sword",
-      "name": "Do peers wield the double-edged sword?",
+      "name": "Do peers wield the double-edged sword of pedagogy?",
       "leads": [
         "Alissa Rivero"
       ],
       "authors": [
-        "Alissa Rivero"
+        "Alissa Rivero",
+        "Michael Tomasello"
       ],
       "topic": "Exploration & Innovation",
       "keywords": [
@@ -194,7 +198,10 @@
         "Alissa Rivero"
       ],
       "authors": [
-        "Alissa Rivero"
+        "Alissa Rivero",
+        "Julia Leonard",
+        "Michael Tomasello",
+        "Dorsa Amir"
       ],
       "topic": "Exploration & Innovation",
       "keywords": [
