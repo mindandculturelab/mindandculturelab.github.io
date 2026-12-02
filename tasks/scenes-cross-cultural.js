@@ -1752,7 +1752,7 @@ export function buildCoopBatteryProcedure() {
       stationC,
       "battery-forgiveness",
       "Task C: Forgiveness (5 Scratch-Art Sheets)",
-      "After an accidental drawing mishap, children decide privately how many of 5 peer scratch-art sheets to return in the envelope versus discard.",
+      "A previous child already drew on the five scratch sheets this child was about to use. The note says they did not know the sheets were for this child, drew on them accidentally, and are really sorry. The child privately puts sheets in that child's white-sticker bag or throws them away.",
       [0.45, 1.38, 0.68],
       [0.42, 0.65, -0.22]
     ),
@@ -2104,33 +2104,33 @@ export function buildCoopBatteryProcedure() {
       animOffset: 2.5,
       animEnd: 4.7,
       playLabel: "Animate forgiveness task",
-      clickTip: "Click the scratch-art sheets, envelope, or bin to inspect",
+      clickTip: "Click the scratch-art sheets, the return envelope, or the bin to inspect",
       steps: [
         soloStep(
           2,
-          "1. The sheets",
-          "Task C: Forgiveness (5 Scratch-Art Sheets)",
-          "Return or discard each drawing",
-          "Five scratch-art sheets from a peer sit beside a return envelope and a discard bin. Earlier, that peer accidentally ruined the child's own drawing.",
-          "Because the harm was an accident, how many sheets the child returns shows how forgiving they are.",
+          "1. Already drawn on",
+          "The five sheets were already used",
+          "Promised five more, after a practice sheet",
+          "The child practices on one magic color scratch sheet, then is told there are five more to draw on. The experimenter opens the box and finds those five already drawn on: \"Oh no, it looks like someone before you already drew on them and you won't get to complete this activity. We don't have any more of these.\"",
+          "The harm is that this child cannot do the activity, because a previous child used the sheets.",
           soloCam.overview
         ),
         soloStep(
           2,
-          "2. A private choice",
-          "Return in the envelope or discard",
-          "0–5 sheets returned",
-          "The child decides privately how many of the five sheets to return in the envelope and how many to discard in the bin.",
-          "Deciding in private removes pressure to look forgiving for an audience.",
+          "2. The note",
+          "An accident, and they are sorry",
+          "Note from another experimenter",
+          "The note says: \"A kid that was here before you did not know these were for you, and they drew on them, accidentally. They are really sorry that they used the scratch sheets.\"",
+          "This battery uses only that version: the previous child did not know the sheets were meant for this child, drew on them by accident, and is sorry.",
           soloCam.close
         ),
         soloStep(
           2,
-          "3. Return",
-          "Sheets slide into the return envelope",
-          "Press play to watch sheets returned",
-          "Press play to see sheets slide toward the envelope (four in this example). Returning more sheets means being more forgiving.",
-          "Returning sheets repairs the relationship after an accident instead of punishing it.",
+          "3. The choice",
+          "White-sticker bag or the bin",
+          "The child cannot keep any sheets",
+          "The child decides privately how many of the five already-drawn sheets to put in the other child's white-sticker bag and how many to throw away. The envelope on the table stands for that bag. Press play to see four sheets returned in this example.",
+          "Returning sheets to the child who used them is forgiveness. Throwing them away withholds them, and this child gets nothing either way.",
           soloCam.angle,
           { autoPlay: true }
         )
@@ -2263,7 +2263,7 @@ export function buildCoopBatteryProcedure() {
     forgiveness: {
       label: "Forgiveness task",
       heading: "Forgiveness Task",
-      blurb: "Return or discard a peer's drawings after an accident"
+      blurb: "A previous child already drew on the five sheets, by accident, and is sorry"
     },
     honesty: {
       label: "Honesty task",
@@ -2508,13 +2508,7 @@ export function buildForgivenessProcedure() {
   expGroup.add(expPerson);
   root.add(expGroup);
 
-  // Child's ruined scratch-art sheet (top-left reference)
-  const ruinedSheet = makeScratchSheet(true);
-  ruinedSheet.position.set(-0.42, 0.625, -0.22);
-  ruinedSheet.rotation.y = 0.15;
-  root.add(ruinedSheet);
-
-  // 5 Peer Scratch-Art Sheets fanned in center
+  // 5 already-drawn scratch sheets: the previous child used the ones this child was about to draw on
   const peerSheetsGroup = new THREE.Group();
   const peerSheets = [];
   for (let i = 0; i < 5; i += 1) {
@@ -2573,7 +2567,6 @@ export function buildForgivenessProcedure() {
   bellGroup.add(bellBase, bellDome, bellPin, dingNote);
   root.add(bellGroup);
 
-  let cond = "accidental";
   let stepIndex = 0;
   let animStart = -1;
   let bellUntil = 0;
@@ -2582,8 +2575,8 @@ export function buildForgivenessProcedure() {
     tagInspectable(
       peerSheetsGroup,
       "scratch-sheets",
-      "Five Rainbow Scratch-Art Sheets (0–5 Measure)",
-      "Participants cannot keep any of the 5 peer drawings for themselves—every sheet must go either into the peer's return envelope (forgiveness) or into the trash can (non-selfish punishment).",
+      "Five scratch sheets, already drawn on",
+      "These are the five sheets the child was about to draw on. A previous child had already used them, so this child cannot complete the activity and cannot keep the sheets. Each one goes into the manila envelope or the trash.",
       [0, 1.38, 1.05],
       [0, 0.64, 0.1]
     ),
@@ -2616,30 +2609,30 @@ export function buildForgivenessProcedure() {
 
   const steps = [
     {
-      short: "1. Transgression",
-      title: "Ruined drawing: accidental vs. intentional harm",
-      badge: "N = 257 children (ages 5–10) · 5 conditions",
-      body: "The finding: forgiveness rises with age more for accidental than intentional harms—intent outweighs remorse. The vignette starts when a peer ruins the child’s scratch-art drawing, varying accident vs. intent and remorse (plus a no-harm baseline).",
-      why: "Stating the intent-over-remorse developmental pattern first motivates the 2×2 design before privacy and sorting steps.",
+      short: "1. Already drawn on",
+      title: "The five sheets were already used",
+      badge: "Practice sheet, then a box of five",
+      body: "The child practices on one magic color scratch sheet, then is told they will make five more drawings. The experimenter opens the box and finds those five already drawn on: \"Oh no, it looks like someone before you already drew on them and you won't get to complete this activity. We don't have any more of these.\" A note then says which child did it. The five notes are on the transgression control.",
+      why: "The harm is that this child cannot do the activity. What changes is the note: whether the previous child knew the sheets were for this one, and whether they are sorry.",
       camera: childPov.overview,
       expTurned: false
     },
     {
       short: "2. Privacy & Bell",
-      title: "Unobserved envelope vs. trash sorting",
+      title: "Envelope or trash, in private",
       badge: "Experimenter turns around · Ring bell when done",
-      body: "Given 5 of the peer's drawings, the child cannot keep any: each goes into the return envelope (left) or trash can (right) while the experimenter turns away. Click 'Watch private decision' to see the difference!",
-      why: "Complete privacy removes adult-pleasing demand characteristics, revealing genuine forgiveness.",
+      body: "The child cannot keep any of the five already-drawn sheets. Each one goes into the manila envelope for the child who drew on them, or into the trash, while the experimenter is turned away. Press play to see four sheets returned in this example.",
+      why: "Deciding in private means the choice is not about looking forgiving for an audience.",
       camera: childPov.close,
       expTurned: true,
       autoPlay: true
     },
     {
       short: "3. Moral Judgment",
-      title: "Recall check & 1–6 badness evaluation",
-      badge: "Older children increasingly forgive accidental harms",
-      body: "After ringing the bell, children recall intent and remorse and judge the action from 'very, very good' (1) to 'very, very bad' (6). Between ages 5 and 10, forgiveness rises sharply for accidental harms.",
-      why: "Pairing behavioral sheet returns with verbal evaluations links moral judgment development directly to real social repair.",
+      title: "Recall check and a 1–6 badness rating",
+      badge: "After the bell",
+      body: "After ringing the bell, children recall whether the previous child meant to use the sheets and whether they were sorry, then rate that action from 'very, very good' (1) to 'very, very bad' (6).",
+      why: "The rating is about using the scratch sheets, which is the same event in every condition. The note is what differs.",
       camera: childPov.overview,
       expTurned: false
     }
@@ -2660,24 +2653,42 @@ export function buildForgivenessProcedure() {
     paperHref: "../studies/accidental-harms/files/Amir-et-al-2021-accidental-harms-preprint.pdf",
     condLabel: "Transgression type",
     conditions: [
-      { value: "accidental", label: "Accidental + Remorse (4/5 returned)" },
-      { value: "intentional", label: "Intentional + No Remorse (2/5 returned)" }
+      { value: "baseline", label: "Baseline" },
+      { value: "accidental-remorse", label: "Accidental, sorry" },
+      { value: "accidental-no-remorse", label: "Accidental, not sorry" },
+      { value: "intentional-remorse", label: "On purpose, sorry" },
+      { value: "intentional-no-remorse", label: "On purpose, not sorry" }
     ],
-    defaultCondition: "accidental",
+    defaultCondition: "accidental-remorse",
     iv: {
-      name: "Transgression type",
-      blurb: "Same scratch sheets, envelope, and private decision. The paper varies whether the partner’s harm is framed as accidental with remorse or intentional without remorse—then measures how many tickets children return.",
+      name: "The note",
+      blurb: "The child was about to draw on five scratch sheets. A previous child had already drawn on them. The note is what changes.",
       mode: "levels",
       levels: [
         {
-          value: "accidental",
-          title: "Accidental + remorse",
-          detail: "Partner knocks tickets by accident and apologizes. Children typically return more (illustrative 4/5)."
+          value: "baseline",
+          title: "Baseline",
+          detail: "\"A kid that was here before drew on these scratch sheets.\""
         },
         {
-          value: "intentional",
-          title: "Intentional + no remorse",
-          detail: "Partner takes tickets on purpose without apology. Children typically return fewer (illustrative 2/5)."
+          value: "accidental-remorse",
+          title: "Accidental, sorry",
+          detail: "\"A kid that was here before you did not know these were for you, and they drew on them, accidentally. They are really sorry that they used the scratch sheets.\""
+        },
+        {
+          value: "accidental-no-remorse",
+          title: "Accidental, not sorry",
+          detail: "\"A kid that was here before you did not know these were for you, and they drew on them, accidentally. They are not sorry that they used the scratch sheets.\""
+        },
+        {
+          value: "intentional-remorse",
+          title: "On purpose, sorry",
+          detail: "\"A kid that was here before you knew these were for you, but they drew on them anyway, on purpose. They are really sorry that they used the scratch sheets.\""
+        },
+        {
+          value: "intentional-no-remorse",
+          title: "On purpose, not sorry",
+          detail: "\"A kid that was here before you knew these were for you, but they drew on them anyway, on purpose. They are not sorry that they used the scratch sheets.\""
         }
       ]
     },
@@ -2686,8 +2697,7 @@ export function buildForgivenessProcedure() {
     steps: steps,
     root: root,
     inspectables: inspectables,
-    setCondition: function (val, nowSec) {
-      cond = val;
+    setCondition: function (_val, nowSec) {
       resetSheets();
       animStart = nowSec;
     },
@@ -2713,7 +2723,7 @@ export function buildForgivenessProcedure() {
       if (animStart >= 0) {
         const e = t - animStart;
         if (e <= 4.8) {
-          const returnCount = cond === "accidental" ? 4 : 2;
+          const returnCount = 4;
           peerSheets.forEach(function (sh, i) {
             const delay = i * 0.55;
             const p = Math.min(1, Math.max(0, (e - delay) / 0.75));
