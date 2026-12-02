@@ -267,6 +267,38 @@ function formatCoord(site) {
   return Math.abs(site.lat).toFixed(2) + "°" + latHem + " · " + Math.abs(site.lng).toFixed(2) + "°" + lngHem;
 }
 
+function appendSiteGroup(label, items) {
+  if (!items.length) return;
+  const group = document.createElement("div");
+  group.className = "sites-group";
+  const heading = document.createElement("p");
+  heading.className = "sites-venues-label";
+  heading.textContent = label;
+  group.appendChild(heading);
+
+  const list = document.createElement("ul");
+  list.className = "sites-study-list";
+  items.forEach(function (item) {
+    const li = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = item.href;
+    link.textContent = item.label;
+    li.appendChild(link);
+    if (item.extra) {
+      const extras = document.createElement("span");
+      extras.className = "sites-study-links";
+      const extra = document.createElement("a");
+      extra.href = item.extra.href;
+      extra.textContent = item.extra.label;
+      extras.appendChild(extra);
+      li.appendChild(extras);
+    }
+    list.appendChild(li);
+  });
+  group.appendChild(list);
+  studiesEl.appendChild(group);
+}
+
 function selectSite(id, fromUser) {
   selectedId = id;
   const site = sites.find(function (s) {
@@ -304,39 +336,34 @@ function selectSite(id, fromUser) {
   bodyEl.hidden = true;
 
   studiesEl.replaceChildren();
-  const listLabel = document.createElement("p");
-  listLabel.className = "sites-venues-label";
-  listLabel.textContent = "Studies";
-  studiesEl.appendChild(listLabel);
+  const sids = site.studyIds || [];
 
-  const list = document.createElement("ul");
-  list.className = "sites-study-list";
-  (site.studyIds || []).forEach(function (sid) {
-    const study = studiesById[sid];
-    const meta = STUDY_META_BY_ID[sid];
-    const li = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = (meta && meta.studyHref) || "../studies/" + sid + "/";
-    link.textContent = studyLabel(study, sid);
-    li.appendChild(link);
-    const extras = document.createElement("span");
-    extras.className = "sites-study-links";
-    if (study && study.explorer) {
-      const d = document.createElement("a");
-      d.href = "../studies/" + sid + "/" + study.explorer;
-      d.textContent = "Data";
-      extras.appendChild(d);
-    }
-    if ((study && study.procedure) || meta) {
-      const p = document.createElement("a");
-      p.href = "../tasks/?study=" + sid;
-      p.textContent = "3D procedure";
-      extras.appendChild(p);
-    }
-    if (extras.childNodes.length) li.appendChild(extras);
-    list.appendChild(li);
-  });
-  studiesEl.appendChild(list);
+  appendSiteGroup(
+    "Tasks",
+    sids
+      .map(function (sid) {
+        const meta = STUDY_META_BY_ID[sid];
+        if (!meta || !meta.tabName) return null;
+        return { label: meta.tabName, href: "../tasks/?study=" + sid, extra: null };
+      })
+      .filter(Boolean)
+  );
+
+  appendSiteGroup(
+    "Studies",
+    sids.map(function (sid) {
+      const study = studiesById[sid];
+      const meta = STUDY_META_BY_ID[sid];
+      return {
+        label: studyLabel(study, sid),
+        href: (meta && meta.studyHref) || "../studies/" + sid + "/",
+        extra:
+          study && study.explorer
+            ? { label: "Data", href: "../studies/" + sid + "/" + study.explorer }
+            : null
+      };
+    })
+  );
 
   if (fromUser) {
     autoSpin = 0;

@@ -1704,7 +1704,7 @@ h2 {
 }
 
 .sites-panel {
-  padding: 0.85rem 1rem 0.9rem;
+  padding: 1rem 1.15rem 1.1rem;
   border-radius: var(--radius-md);
   background: var(--paper);
   border: 1px solid var(--line);
@@ -1797,7 +1797,15 @@ h2 {
 }
 
 .sites-studies {
-  margin-top: 1rem;
+  margin-top: 1.1rem;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.sites-group .sites-venues-label {
+  margin-bottom: 0.2rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .sites-study-list {
@@ -1805,21 +1813,24 @@ h2 {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.65rem;
 }
 
 .sites-study-list li {
-  padding: 0.7rem 0.8rem;
-  border-radius: 12px;
-  background: var(--sage-soft);
-  border: 1px solid rgba(40, 92, 63, 0.14);
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sites-study-list li:last-child {
+  border-bottom: 0;
 }
 
 .sites-study-list a {
   color: var(--sage-deep);
   font-weight: 600;
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: 0.93rem;
   line-height: 1.35;
 }
 
@@ -1830,12 +1841,11 @@ h2 {
 .sites-study-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-top: 0.4rem;
+  gap: 0.75rem;
 }
 
 .sites-study-links a {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--terracotta-deep);
 }
@@ -1847,7 +1857,7 @@ h2 {
 .site-chips {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .site-chip-item {
@@ -1860,12 +1870,17 @@ h2 {
   background: var(--paper);
   color: var(--ink);
   border-radius: 12px;
-  padding: 0.5rem 0.6rem;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
+  text-wrap: balance;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
