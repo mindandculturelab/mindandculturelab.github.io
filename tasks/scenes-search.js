@@ -58,8 +58,8 @@ export function buildSearchProcedure() {
       short: "1. Explore",
       title: "Explore: uncover a new square",
       badge: "Click an empty cell",
-      body: "The open question: do the goals children are given reshape how they explore new squares versus exploit known rocks? This map holds the search problem fixed while later steps change only the goal. Start by exploring—one square is already revealed; click an empty cell to learn a new rock size (nearby squares tend to be similar).",
-      why: "Framing SEARCH as a goals-shape question first keeps the walkthrough methods-forward until results are published.",
+      body: "The game looks the same either way. While you learn it, the two goals are: “Bigger rocks get you farther away from the volcano” or “Bigger rocks get you a bigger prize.” Start by exploring—one square is already revealed; click an empty cell to learn a new rock size (nearby squares tend to be similar).",
+      why: "Children are given one of those two goals. The map, the rocks, and the screen stay the same.",
       tip: "Click an empty square to explore",
       camera: { pos: [0, 0, 1], look: [0, 0, 0] }
     },
@@ -83,11 +83,11 @@ export function buildSearchProcedure() {
     },
     {
       short: "4. Two goals",
-      title: "Same map, different goal",
-      badge: "Toggle Volcano Escape ↔ Bigger Reward",
-      body: 'We hold the map fixed and manipulate only the instructed goal. Volcano Escape: “Bigger rocks get you farther away from the volcano.” Bigger Reward: “Bigger rocks get you a bigger prize.” Toggle the condition above and keep collecting—the rocks are the same; the story about why size matters changes.',
-      why: "Varying the goal while holding the search problem constant isolates how motivation shapes explore–exploit choices.",
-      tip: "Toggle the goal above, then keep clicking",
+      title: "Same screen, two goals",
+      badge: "The picture does not change",
+      body: "Children hear one goal: “Bigger rocks get you farther away from the volcano” or “Bigger rocks get you a bigger prize.” You saw both, with “or” between them, while learning how to play. The rocks and the screen stay the same.",
+      why: "Varying only the goal, and not the screen, isolates how that instruction shapes explore–exploit choices.",
+      tip: "Keep clicking · the screen is the same for both goals",
       camera: { pos: [0, 0, 1], look: [0, 0, 0] }
     }
   ];
@@ -106,9 +106,10 @@ export function buildSearchProcedure() {
   let revealed = new Set();
   let exploreCount = 0;
   let exploitCount = 0;
-  let toggledGoal = false;
   let guideApi = null;
   let lastMove = null;
+  let goalsEl = null;
+  let blackoutEl = null;
 
   const rewards = [];
   for (let j = 0; j < 8; j += 1) {
@@ -131,18 +132,10 @@ export function buildSearchProcedure() {
     img.alt = "";
     img.style.transform = "scale(" + rockScale(value01) + ")";
     slot.appendChild(img);
-    if (condition === "bigger_reward") {
-      binEl.prepend(slot);
-    } else {
-      binEl.appendChild(slot);
-    }
+    binEl.appendChild(slot);
     // Keep every rock collected in this run (starter rock + one per click)
     while (binEl.children.length > HORIZON + 1) {
-      if (condition === "bigger_reward") {
-        binEl.removeChild(binEl.lastChild);
-      } else {
-        binEl.removeChild(binEl.firstChild);
-      }
+      binEl.removeChild(binEl.firstChild);
     }
   }
 
@@ -176,17 +169,24 @@ export function buildSearchProcedure() {
       clicksCount.textContent = String(clicksLeft);
       clicksCount.style.bottom = pct + "%";
     }
-    if (volcanoWrap) {
-      volcanoWrap.classList.toggle("is-hidden", condition !== "volcano_escape");
-    }
+    if (volcanoWrap) volcanoWrap.classList.remove("is-hidden");
     if (prizeWrap) {
-      const showPrize = condition === "bigger_reward";
-      prizeWrap.classList.toggle("is-hidden", !showPrize);
-      prizeWrap.setAttribute("aria-hidden", showPrize ? "false" : "true");
+      prizeWrap.classList.add("is-hidden");
+      prizeWrap.setAttribute("aria-hidden", "true");
     }
     if (binEl) {
-      binEl.classList.toggle("is-escape", condition === "volcano_escape");
-      binEl.classList.toggle("is-bigger", condition === "bigger_reward");
+      binEl.classList.add("is-escape");
+      binEl.classList.remove("is-bigger");
+    }
+    const learning = stepIndex < 3 && clicksLeft > 0;
+    if (goalsEl) {
+      goalsEl.hidden = !learning;
+      goalsEl.setAttribute("aria-hidden", learning ? "false" : "true");
+    }
+    const out = clicksLeft <= 0;
+    if (blackoutEl) {
+      blackoutEl.hidden = !out;
+      blackoutEl.setAttribute("aria-hidden", out ? "false" : "true");
     }
   }
 
@@ -209,15 +209,7 @@ export function buildSearchProcedure() {
   function publishGuide() {
     if (!guideApi) return;
     const st = steps[stepIndex];
-    let body = st.body + liveBodyAddon();
-    if (stepIndex === 3) {
-      body =
-        "Current goal: “" +
-        GOAL_COPY[condition] +
-        ".” " +
-        st.body +
-        liveBodyAddon();
-    }
+    const body = st.body + liveBodyAddon();
     guideApi.setCopy({
       index: stepIndex,
       total: steps.length,
@@ -237,8 +229,6 @@ export function buildSearchProcedure() {
       stepIndex = 2;
     } else if (stepIndex === 2 && exploreCount + exploitCount >= 6) {
       stepIndex = 3;
-    } else if (stepIndex === 3 && toggledGoal && (exploreCount + exploitCount) >= 7) {
-      // stay on last step; copy already updates
     }
     publishGuide();
   }
@@ -247,7 +237,6 @@ export function buildSearchProcedure() {
     clicksLeft = HORIZON;
     exploreCount = 0;
     exploitCount = 0;
-    toggledGoal = false;
     lastMove = null;
     activeIndex = START_CELL;
     revealed = new Set([START_CELL]);
@@ -263,7 +252,7 @@ export function buildSearchProcedure() {
       lastMove = null;
       publishGuide();
       if (guideApi && guideApi.setTip) {
-        guideApi.setTip("Out of clicks — hit Reset map to try again");
+        guideApi.setTip("Out of clicks — press Reset grid");
       }
       return;
     }
@@ -286,6 +275,9 @@ export function buildSearchProcedure() {
     paintAll();
     updateChrome();
     maybeAdvanceGuide();
+    if (clicksLeft <= 0 && guideApi && guideApi.setTip) {
+      guideApi.setTip("Out of clicks — press Reset grid");
+    }
   }
 
   function buildDom(mountEl) {
@@ -293,6 +285,11 @@ export function buildSearchProcedure() {
       '<div class="search-ipad" data-search-ipad>',
       '  <div class="search-ipad-bezel">',
       '    <div class="search-ipad-screen">',
+      '      <p class="search-ipad-goals" data-search-goals>',
+      "        <span>" + GOAL_COPY.volcano_escape + "</span>",
+      '        <span class="search-ipad-goals-or">or</span>',
+      "        <span>" + GOAL_COPY.bigger_reward + "</span>",
+      "      </p>",
       '      <div class="search-ipad-play">',
       '        <div class="search-ipad-clicks">',
       '          <div class="search-ipad-clicks-track">',
@@ -311,6 +308,9 @@ export function buildSearchProcedure() {
       "          </div>",
       '          <div class="search-ipad-bin is-escape" data-search-bin></div>',
       "        </div>",
+      "      </div>",
+      '      <div class="search-ipad-blackout" data-search-blackout hidden>',
+      '        <button type="button" class="search-ipad-reset-grid" data-search-reset-grid>Reset grid</button>',
       "      </div>",
       "    </div>",
       "  </div>",
@@ -341,6 +341,16 @@ export function buildSearchProcedure() {
     prizeWrap = mountEl.querySelector("[data-search-prize]");
     clicksFill = mountEl.querySelector("[data-search-fill]");
     clicksCount = mountEl.querySelector("[data-search-clicks]");
+    goalsEl = mountEl.querySelector("[data-search-goals]");
+    blackoutEl = mountEl.querySelector("[data-search-blackout]");
+    const resetGridBtn = mountEl.querySelector("[data-search-reset-grid]");
+    if (resetGridBtn) {
+      resetGridBtn.addEventListener("click", function () {
+        resetBoard();
+        updateChrome();
+        publishGuide();
+      });
+    }
     host = mountEl;
     resetBoard();
     updateChrome();
@@ -363,18 +373,18 @@ export function buildSearchProcedure() {
     defaultCondition: "volcano_escape",
     iv: {
       name: "Instructed goal (within participants)",
-      blurb: "The 8×8 map and 15-click horizon stay fixed. Only the goal children are told changes—SEARCH-App counterbalances these two framings.",
+      blurb: "The 8×8 map, the 15-click horizon, and the screen stay fixed. Children are told one of two goals: farther from the volcano, or a bigger prize.",
       mode: "levels",
       levels: [
         {
           value: "volcano_escape",
           title: "Volcano Escape",
-          detail: "“Bigger rocks get you farther away from the volcano.” Collected rocks build an escape path under the volcano."
+          detail: "“Bigger rocks get you farther away from the volcano.”"
         },
         {
           value: "bigger_reward",
           title: "Bigger Reward",
-          detail: "“Bigger rocks get you a bigger prize.” Collected rocks stack toward a sized prize instead of an escape path."
+          detail: "“Bigger rocks get you a bigger prize.”"
         }
       ]
     },
@@ -392,20 +402,16 @@ export function buildSearchProcedure() {
       cells = [];
       binEl = null;
       guideApi = null;
+      goalsEl = null;
+      blackoutEl = null;
     },
     bindGuide: function (api) {
       guideApi = api;
       publishGuide();
     },
     setCondition: function (val) {
-      const prev = condition;
       condition = val;
-      if (prev !== val) toggledGoal = true;
-      // Rebuild bin order chrome only — keep the collected rocks
       updateChrome();
-      if (stepIndex < 3 && toggledGoal) {
-        stepIndex = 3;
-      }
       publishGuide();
     },
     setStep: function (idx) {
