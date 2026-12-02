@@ -1205,6 +1205,18 @@ h2 {
   margin-top: 1.8rem;
 }
 
+.explore-data-actions {
+  margin: 1.5rem 0 0.15rem;
+}
+
+.button-explore {
+  width: 100%;
+  padding: 1.25rem 1.6rem;
+  border-radius: 16px;
+  font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+  font-weight: 700;
+}
+
 .study-top .study-lede {
   margin-bottom: 1.8rem;
 }
