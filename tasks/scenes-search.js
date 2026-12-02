@@ -10,11 +10,6 @@ const ASSET = "./assets/search/";
 const HORIZON = 15;
 const START_CELL = 18;
 
-const GOAL_COPY = {
-  volcano_escape: "Bigger rocks get you farther away from the volcano",
-  bigger_reward: "Bigger rocks get you a bigger prize"
-};
-
 // Deterministic pseudo-random value in [0, 1) for a grid cell (stable across reloads)
 function cellNoise(i, j) {
   const s = Math.sin(i * 127.1 + j * 311.7 + 17.3) * 43758.5453;
@@ -85,8 +80,8 @@ export function buildSearchProcedure() {
       short: "4. Two goals",
       title: "Same screen, two goals",
       badge: "The picture does not change",
-      body: "Children hear one goal: “Bigger rocks get you farther away from the volcano” or “Bigger rocks get you a bigger prize.” You saw both, with “or” between them, while learning how to play. The rocks and the screen stay the same.",
-      why: "Varying only the goal, and not the screen, isolates how that instruction shapes explore–exploit choices.",
+      body: "Children hear one of two goals, and the game looks the same either way: “Bigger rocks get you farther away from the volcano” or “Bigger rocks get you a bigger prize.”",
+      why: "Only the goal changes. The map, the rocks, and the screen stay the same.",
       tip: "Keep clicking · the screen is the same for both goals",
       camera: { pos: [0, 0, 1], look: [0, 0, 0] }
     }
@@ -108,7 +103,6 @@ export function buildSearchProcedure() {
   let exploitCount = 0;
   let guideApi = null;
   let lastMove = null;
-  let goalsEl = null;
   let blackoutEl = null;
 
   const rewards = [];
@@ -177,11 +171,6 @@ export function buildSearchProcedure() {
     if (binEl) {
       binEl.classList.add("is-escape");
       binEl.classList.remove("is-bigger");
-    }
-    const learning = stepIndex < 3 && clicksLeft > 0;
-    if (goalsEl) {
-      goalsEl.hidden = !learning;
-      goalsEl.setAttribute("aria-hidden", learning ? "false" : "true");
     }
     const out = clicksLeft <= 0;
     if (blackoutEl) {
@@ -285,11 +274,6 @@ export function buildSearchProcedure() {
       '<div class="search-ipad" data-search-ipad>',
       '  <div class="search-ipad-bezel">',
       '    <div class="search-ipad-screen">',
-      '      <p class="search-ipad-goals" data-search-goals>',
-      "        <span>" + GOAL_COPY.volcano_escape + "</span>",
-      '        <span class="search-ipad-goals-or">or</span>',
-      "        <span>" + GOAL_COPY.bigger_reward + "</span>",
-      "      </p>",
       '      <div class="search-ipad-play">',
       '        <div class="search-ipad-clicks">',
       '          <div class="search-ipad-clicks-track">',
@@ -341,7 +325,6 @@ export function buildSearchProcedure() {
     prizeWrap = mountEl.querySelector("[data-search-prize]");
     clicksFill = mountEl.querySelector("[data-search-fill]");
     clicksCount = mountEl.querySelector("[data-search-clicks]");
-    goalsEl = mountEl.querySelector("[data-search-goals]");
     blackoutEl = mountEl.querySelector("[data-search-blackout]");
     const resetGridBtn = mountEl.querySelector("[data-search-reset-grid]");
     if (resetGridBtn) {
@@ -402,7 +385,6 @@ export function buildSearchProcedure() {
       cells = [];
       binEl = null;
       guideApi = null;
-      goalsEl = null;
       blackoutEl = null;
     },
     bindGuide: function (api) {

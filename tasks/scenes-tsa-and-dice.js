@@ -403,15 +403,16 @@ export function buildTsaProcedure() {
   const steps = [
     {
       short: "1. Apparatus",
-      title: "Compact table & Pure Coordination Task box",
-      badge: "40 × 40 cm box · 2 coins per child",
-      body: "The paper’s claim: by about age three, children coordinate matching choices in both dyads and triads, and peer key-talk predicts success—while 2-year-olds mainly succeed in pairs. This walkthrough shows the apparatus those results come from: same-aged peers around a child-sized square table with a velcroed wooden box, clear lid, brass coins, and a music box nearby.",
-      why: "Opening with the age-and-group-size finding frames why dyads vs. triads and collaborative talk matter before you inspect the box.",
+      title: "The coordination box",
+      badge: "Two coins for each child",
+      body: "Same-aged peers sit around a child-sized square table. On it is a wooden box with a clear lid, brass coins, and a music box nearby. This walkthrough starts with two children.",
+      why: "The box is the same whether two children or three have to match.",
       camera: { pos: [0.18, 2.35, 2.65], look: [0.08, 0.68, -0.06] },
       mode: "color",
       boxVisible: true,
       keysAttached: false,
-      bubbles: false
+      bubbles: false,
+      condition: "dyad"
     },
     {
       short: "2. Training",
@@ -427,52 +428,56 @@ export function buildTsaProcedure() {
     },
     {
       short: "3. Warm-up",
-      title: "Group practice warm-up",
-      badge: "10 seconds before the square box arrives",
-      body: "All partners sit together with red and blue magnetic keys on the table—but no box yet. The experimenter prompts, “Pick your color… Remember, you all need to pick the same color,” waiting 10 seconds before setting the square box down.",
-      why: "Holding the box back for 10 seconds creates a window for peers to communicate and agree before sticking a magnet down.",
+      title: "Two children practice together",
+      badge: "The box waits 10 seconds",
+      body: "Two children sit together with red and blue magnetic keys on the table, and no box yet. The experimenter says, “Pick your color… Remember, you all need to pick the same color,” and waits 10 seconds before setting the box down.",
+      why: "Holding the box back gives the two children time to agree before a magnet goes down.",
       camera: { pos: [0.1, 2.25, 2.45], look: [0, 0.66, 0] },
       mode: "color",
       boxVisible: false,
       keysAttached: false,
-      bubbles: false
+      bubbles: false,
+      condition: "dyad"
     },
     {
       short: "4. Key Matching",
-      title: "Test trials 1–3: matching hidden keys",
-      badge: "Click 'Watch key matching' to see mismatch → swap → unlock",
-      body: "Across three 70-second test trials, each child sticks one magnet to their own vertical wall of the square box, out of partners' sightlines. If keys mismatch (e.g., red vs. blue), the lid stays locked until peers coordinate, swap to the same color, and unlock the coins!",
-      why: "Because the square box blocks sightlines to partners' chosen sides, reliable coordination requires peer talk, pointing, or checking.",
+      title: "Two children match hidden keys",
+      badge: "Each child picks a side the other cannot see",
+      body: "Each child sticks one magnet to their own wall of the box, out of the other child's sight. If the keys do not match, the lid stays locked until they switch to the same color and the coins come out.",
+      why: "The box blocks each child's view of the other side, so they have to talk, point, or check.",
       camera: { pos: [1.45, 2.7, 1.85], look: [0.05, 0.7, -0.05] },
       mode: "color",
       boxVisible: true,
       keysAttached: true,
       bubbles: false,
-      autoPlay: true
+      autoPlay: true,
+      condition: "dyad"
     },
     {
-      short: "5. Strategies",
-      title: "Peer communication vs. solo habits",
-      badge: "90% in 3-year-old triads vs. 46.7% in 2-year-old triads",
-      body: "Two-year-olds relied mostly on solo habits (repeating their last rewarded color), succeeding in dyads (83.3%) but struggling in triads (46.7%). Three-year-olds communicated about a specific key 2.5× as often and reached 90.0% in triads.",
-      why: "Adding a third partner squares the difficulty of matching by chance; peer-directed key talk aligns all three sides.",
+      short: "5. Three children",
+      title: "A third child joins",
+      badge: "Three sides of the box",
+      body: "A third child sits down. Each child still chooses a key the others cannot see, so all three have to pick the same color before the lid opens.",
+      why: "The box does not change. What changes is that three choices now have to match.",
       camera: { pos: [0.08, 2.73, 2.45], look: [0, 0.78, -0.04] },
       mode: "color",
       boxVisible: true,
       keysAttached: true,
-      bubbles: true
+      bubbles: true,
+      condition: "triad"
     },
     {
-      short: "6. Generalization",
-      title: "Trial 4: domain generalization (pig & cow)",
-      badge: "10/10 everywhere except 2-year-old triads (1/10)",
-      body: "On Trial 4, red and blue magnets are replaced with circular pig and cow magnets without extra instruction. Press 'Watch key matching' to see peers coordinate on the novel animal keys.",
-      why: "Replacing colors with animals removes color-repetition habits: 10/10 2-year-old dyads and all 3-year-old groups succeeded, versus 1/10 2-year-old triads.",
+      short: "6. Pig and cow",
+      title: "The last trial uses animal keys",
+      badge: "No extra instruction",
+      body: "Red and blue magnets are replaced with pig and cow magnets. The three children still have to match, without being told the rule again.",
+      why: "New pictures mean a child cannot simply repeat the color that worked last time.",
       camera: { pos: [0.15, 2.6, 2.25], look: [0, 0.7, 0.02] },
       mode: "animal",
       boxVisible: true,
       keysAttached: false,
-      bubbles: false
+      bubbles: false,
+      condition: "triad"
     }
   ];
 
@@ -884,7 +889,7 @@ function makeFigure1DiagramCard(activeMode) {
   ctx.stroke();
   ctx.fillStyle = "#285c3f";
   ctx.font = "700 18px 'Source Sans 3', sans-serif";
-  ctx.fillText("1. Roll-Then-Guess (Epistemic · 60.5%)", 42, 48);
+  ctx.fillText("1. Roll-Then-Guess", 42, 48);
   drawDieIcon(122, 104);
   drawArrow(196, 304, 104);
   drawChildBubbleIcon(378, 100);
@@ -899,7 +904,7 @@ function makeFigure1DiagramCard(activeMode) {
   ctx.stroke();
   ctx.fillStyle = "#9d5420";
   ctx.font = "700 18px 'Source Sans 3', sans-serif";
-  ctx.fillText("2. Guess-Then-Roll (Physical · 39.5%)", 42, 216);
+  ctx.fillText("2. Guess-Then-Roll", 42, 216);
   drawChildBubbleIcon(122, 268);
   drawArrow(196, 304, 272);
   drawDieIcon(386, 272);
@@ -1018,7 +1023,7 @@ export function buildEpistemicProcedure() {
       die,
       "six-sided-die",
       "Six-Sided White Die (1–6)",
-      "Counted aloud from 1 to 6 with every participant before testing. Remarkably, Tsimané youth in Bolivia who had never seen dice before showed the exact same 65% preference for Roll-Then-Guess as U.S. children (64%).",
+      "The experimenter counts the dots from 1 to 6 with the child before any test trial.",
       [-0.18, 1.08, 0.48],
       [-0.18, 0.66, 0.02],
       function () { die.rotation.x += Math.PI / 2; die.rotation.z += Math.PI / 2; }
@@ -1044,20 +1049,20 @@ export function buildEpistemicProcedure() {
   const steps = [
     {
       short: "1. Die & Dots",
-      title: "Counting dots & open practice rolls",
-      badge: "USA (N = 56) · Bolivia Tsimané (N = 54) · Iran (N = 100)",
-      body: "The finding: across Iran, the USA, and Tsimané Bolivia, children and adolescents prefer epistemic over physical uncertainty—with no age shift and no dice-familiarity effect. The procedure begins by asking whether the participant has seen a die, counting dots 1–6 together, and practicing open rolls so every site shares the same starting knowledge.",
-      why: "Leading with the cross-cultural preference frames why familiarization must work equally for dice-naïve Tsimané participants and urban peers.",
+      title: "Count the dots, then practice a roll",
+      badge: "Dots from 1 to 6",
+      body: "The session starts by asking whether the child has seen a die, counting the dots from 1 to 6 together, and practicing open rolls.",
+      why: "Every child, including a child who has never seen a die, starts from the same practice.",
       camera: childPov.overview,
       covered: false,
       bubble: false
     },
     {
       short: "2. Cup Check",
-      title: "Concealed cup & comprehension check",
-      badge: "79% passed on first try · 20% on second try",
-      body: "The researcher shakes the die inside the opaque cup, flips it upside-down on the mat so the rolled number stays hidden, and verifies comprehension of the matching rule for winning a prize.",
-      why: "Keeping the inverted cup directly in view makes the distinction between a determined-but-hidden outcome and an unrolled future outcome concrete.",
+      title: "The cup hides the roll",
+      badge: "Shake, then flip the cup down",
+      body: "The researcher shakes the die inside the opaque cup, flips it upside-down on the mat so the number stays hidden, and checks that the child understands how to win a prize.",
+      why: "The cup makes a finished roll, and a roll that has not happened yet, look different.",
       camera: childPov.left,
       covered: true,
       bubble: false
@@ -1073,15 +1078,28 @@ export function buildEpistemicProcedure() {
       bubble: false
     },
     {
-      short: "4. Critical Choice",
-      title: "Critical test trial: Roll-Then-Guess vs. Guess-Then-Roll",
-      badge: "60.5% chose Epistemic (Roll-Then-Guess), p < .001",
-      body: "For the real prize game, the participant chooses which version to play. Toggle between Epistemic and Physical above or click 'Play dice round' to watch the exact sequence difference!",
-      why: "Across ages 6–19 in the US (64%), Bolivia (65%), and Iran (56%), youth favored Roll-Then-Guess with no developmental shift toward physical uncertainty.",
+      short: "4. Roll, then guess",
+      title: "Roll-Then-Guess",
+      badge: "The die is rolled before the guess",
+      body: "In Roll-Then-Guess, the die is shaken under the cup first, so a number already exists, and then the child guesses it.",
+      why: "The outcome is already determined. What the child does not know is which number it is.",
       camera: childPov.close,
       covered: true,
       bubble: true,
-      autoPlay: true
+      autoPlay: true,
+      condition: "epistemic"
+    },
+    {
+      short: "5. Guess, then roll",
+      title: "Guess-Then-Roll",
+      badge: "The guess comes before the roll",
+      body: "In Guess-Then-Roll, the child guesses first and the die is rolled afterward, so the number does not exist yet.",
+      why: "The die, the cup, and the prize stay the same. Only the order of the roll and the guess changes.",
+      camera: childPov.close,
+      covered: true,
+      bubble: true,
+      autoPlay: true,
+      condition: "physical"
     }
   ];
 
@@ -1110,8 +1128,8 @@ export function buildEpistemicProcedure() {
     paperHref: "../studies/epistemic-uncertainty/files/Smith-et-al-2025-epistemic-uncertainty.pdf",
     condLabel: "Uncertainty type",
     conditions: [
-      { value: "epistemic", label: "Roll-Then-Guess (Epistemic · 60.5%)" },
-      { value: "physical", label: "Guess-Then-Roll (Physical · 39.5%)" }
+      { value: "epistemic", label: "Roll-Then-Guess" },
+      { value: "physical", label: "Guess-Then-Roll" }
     ],
     defaultCondition: "epistemic",
     iv: {
@@ -1394,7 +1412,7 @@ export function buildTrustProcedure() {
       bagsGroup,
       "paper-bags",
       "Marked Paper Allocation Bags",
-      "After pulling out the 6 Starburst candies, the child privately distributes candies between their own bag and their partner's bag (sharing M = 2.70 in Trustworthiness vs. M = 2.12 in Generosity, p = .002).",
+      "The child privately puts candies in their own bag and in the other child's bag.",
       [-0.65, 1.28, 0.78],
       [-0.42, 0.68, 0]
     )
@@ -1403,31 +1421,44 @@ export function buildTrustProcedure() {
   const steps = [
     {
       short: "1. Two Channels",
-      title: "Two-channel Plexiglass Trust Apparatus",
-      badge: "Yellow dish (2 candies) vs. far Blue dish (6 candies)",
-      body: "The finding: 5- to 8-year-olds return more after a peer’s costly trust move than in a matched generosity control—trustworthiness is not baseline sharing. The tray makes those stakes concrete: a short white rod reaches the yellow dish (2 Starbursts) but not the far blue dish (6).",
-      why: "Stating the trust-versus-generosity contrast first clarifies why the apparatus must make 2 vs. 6 candies obvious without arithmetic.",
+      title: "Two dishes under a cover",
+      badge: "2 candies near · 6 candies far",
+      body: "A short white rod reaches the yellow dish, with 2 candies, and does not reach the blue dish, with 6. Another child can give up their rod so the two pieces join.",
+      why: "The child can see 2 and 6 without having to add.",
       camera: { pos: [1.35, 2.7, 1.55], look: [0, 0.66, 0] },
-      assembled: false
+      assembled: false,
+      condition: "trustworthiness"
     },
     {
       short: "2. Red Connector",
-      title: "Entrusting the second tool piece",
-      badge: "Trustworthiness vs. Generosity control",
-      body: "In Trustworthiness, the peer partner gives up their own short rod (forfeiting 2 guaranteed candies) so the participant can join both rods inside the bright red connector sleeve. In Generosity, the participant already has both pieces without peer sacrifice.",
-      why: "Holding the physical tool assembly and 6-candy windfall identical isolates genuine reciprocity for trust from baseline Dictator-Game generosity.",
+      title: "The other child gives up their rod",
+      badge: "Their short tool, so you can reach 6",
+      body: "The other child gives up their own short rod. The two rods join inside the red connector, and the long tool can reach the dish of 6.",
+      why: "Giving up the rod means that child cannot get the candies unless this child shares.",
       camera: { pos: [-1.25, 2.6, 1.35], look: [-0.05, 0.68, -0.05] },
-      assembled: true
+      assembled: true,
+      condition: "trustworthiness"
     },
     {
       short: "3. Retrieve & Share",
-      title: "Hooking the 6-candy dish & sharing back",
-      badge: "M = 2.70 shared (Trust) vs. M = 2.12 (Generosity), p = .002",
-      body: "Click 'Watch tool & sharing' to see the assembled long tool slide beneath the Plexiglass, hook the 6-Starburst blue dish out of the far channel, and allocate candies into the two paper bags.",
-      why: "Children both returned more candies and predicted higher partner expectations when entrusted with the partner's rod.",
+      title: "Hook the far dish, then share",
+      badge: "Six candies, two bags",
+      body: "The joined tool slides under the cover, hooks the dish of 6 candies, and the child decides how many go in each bag.",
+      why: "The other child is not in the room. The bags are how the candies get back to them.",
       camera: { pos: [1.2, 2.7, 1.55], look: [-0.06, 0.66, 0] },
       assembled: true,
-      autoPlay: true
+      autoPlay: true,
+      condition: "trustworthiness"
+    },
+    {
+      short: "4. Generosity",
+      title: "The generosity control",
+      badge: "The child already has both rods",
+      body: "In the other version, nobody gives up a rod. The child already has both pieces, reaches the 6 candies, and decides how many to put in the other child's bag.",
+      why: "The candies and the tool are the same. What changes is whether another child first gave something up.",
+      camera: { pos: [1.2, 2.7, 1.55], look: [-0.06, 0.66, 0] },
+      assembled: true,
+      condition: "generosity"
     }
   ];
 
@@ -1455,8 +1486,8 @@ export function buildTrustProcedure() {
     paperHref: "../studies/trustworthiness-generosity/files/Amir-et-al-2021-trustworthiness-generosity.pdf",
     condLabel: "Social condition",
     conditions: [
-      { value: "trustworthiness", label: "Trustworthiness (Peer gives rod · M = 2.70)" },
-      { value: "generosity", label: "Generosity (Solo control · M = 2.12)" }
+      { value: "trustworthiness", label: "Trustworthiness" },
+      { value: "generosity", label: "Generosity" }
     ],
     defaultCondition: "trustworthiness",
     iv: {
@@ -1777,7 +1808,7 @@ export function buildInequityProcedure() {
       ddmBoard,
       "ddm-board",
       "Drift-Diffusion Model (DDM) Parameters (Figure 1)",
-      "Decomposes choices and reaction times across 7 societies into non-decision time (t), starting bias (z), boundary separation (a), and drift rate (v). Cultural differences in fairness were driven primarily by drift rate (v).",
+      "The board traces the pull: a short wait, then the decision moving toward reject or accept.",
       [0, 1.32, 1.08],
       [0, 1.04, -0.34]
     ),
@@ -1785,7 +1816,7 @@ export function buildInequityProcedure() {
       gameBoard,
       "seesaw-bowls",
       "Pivoting Seesaw Trays & Three Outcome Bowls",
-      "Displays 4–1 Advantageous Inequity (4 for Actor, 1 for Recipient) or 1–4 Disadvantageous Inequity across face-to-face peers in Canada, India, Mexico, Peru, Senegal, Uganda, and the USA.",
+      "The trays show either 4 candies for the actor and 1 for the other child, or 1 for the actor and 4 for the other child.",
       [0.12, 1.48, 1.25],
       [0, 0.68, 0.08]
     )
@@ -1794,28 +1825,40 @@ export function buildInequityProcedure() {
   const steps = [
     {
       short: "1. Apparatus",
-      title: "Inequity Game seesaw trays & three bowls (Figure 2)",
-      badge: "7 societies · Ages 4–15 · N = 808 actors",
-      body: "The finding: cross-society differences in inequity aversion are driven mainly by drift rate (preference strength), not caution. This walkthrough starts with the seesaw trays—Actor (yellow bowl) and Recipient (blue bowl) face-to-face, with green/red handles and a center discard bowl.",
-      why: "Naming preference strength first sets up why later steps link lever pulls to drift-diffusion evidence accumulation.",
-      camera: { pos: [1.25, 2.7, 1.65], look: [0, 0.78, 0] }
+      title: "Two trays and three bowls",
+      badge: "Green accepts · Red rejects",
+      body: "Two children face each other across seesaw trays. The actor has a yellow bowl, the other child a blue bowl, with a green handle, a red handle, and a center bowl for discarded candies.",
+      why: "Green tips the trays outward, so each child keeps what is on their tray. Red tips them into the center.",
+      camera: { pos: [1.25, 2.7, 1.65], look: [0, 0.78, 0] },
+      condition: "AI"
     },
     {
-      short: "2. DI vs. AI",
-      title: "Advantageous (4–1) vs. Disadvantageous (1–4) offers",
-      badge: "Toggle 4–1 AI vs. 1–4 DI above",
-      body: "In Disadvantageous Inequity (1–4 DI), rejecting prevents a peer from getting more. In Advantageous Inequity (4–1 AI), rejecting requires sacrificing 4 candies so the peer does not receive an unfair 1.",
-      why: "Contrasting DI and AI separates self-protective envy/fairness from costly, other-regarding fairness norms across cultures.",
-      camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] }
+      short: "2. Four and one",
+      title: "The actor would get 4",
+      badge: "4 candies and 1 candy",
+      body: "The actor's tray has 4 candies and the other child's tray has 1. Pulling red rejects that split, and both trays dump into the center.",
+      why: "Rejecting costs the actor their own larger share.",
+      camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
+      condition: "AI"
     },
     {
-      short: "3. DDM & Lever Pull",
-      title: "Evidence accumulation (v) & lever decision (Figure 1)",
-      badge: "Drift rate (v) drives cultural variation",
-      body: "Click 'Pull lever & trace DDM' to watch evidence accumulate past non-decision time (t) along drift slope (v) until reaching the Reject boundary—triggering the Red handle pull and dumping candies into the center red bowl.",
-      why: "Reaction-time DDM modeling shows culture shapes immediate evaluative valuation (v) rather than merely motor caution (a).",
+      short: "3. One and four",
+      title: "The actor would get 1",
+      badge: "1 candy and 4 candies",
+      body: "The trays switch. The actor would get 1 candy and the other child would get 4. Pulling red stops the other child from getting more.",
+      why: "The handles and bowls are the same. Only the split on the trays changes.",
+      camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
+      condition: "DI"
+    },
+    {
+      short: "4. The lever",
+      title: "Pull the red handle",
+      badge: "Reject dumps the candies",
+      body: "Press Play to watch the red handle pull and the candies fall into the center bowl.",
+      why: "The pull is the decision, made after both trays are visible.",
       camera: { pos: [1.15, 2.7, 1.55], look: [0, 0.86, -0.06] },
-      autoPlay: true
+      autoPlay: true,
+      condition: "DI"
     }
   ];
 

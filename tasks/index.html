@@ -65,11 +65,6 @@
                 <a data-study-link href="../studies/">Study</a>
               </p>
             </div>
-            <p class="links" data-study-links>
-              <a data-data-link href="../data/">Explore the data</a>
-              <a data-paper-link href="../data/" hidden>Read the paper (PDF)</a>
-              <a data-repo-link href="https://github.com/alissarivero/SEARCH-App" target="_blank" rel="noopener" hidden>Task code (GitHub) ↗</a>
-            </p>
           </div>
           <div class="experience-taskviews" data-task-views hidden>
             <div class="experience-taskviews-head">
@@ -82,37 +77,10 @@
             <p class="experience-walk-note" data-walk-note hidden></p>
           </div>
           <div class="experience-controls">
-            <div class="experience-iv" data-iv-panel>
-              <div class="experience-iv-head">
-                <p class="panel-kicker" data-cond-label>Independent variable</p>
-                <p class="experience-iv-blurb" data-iv-blurb></p>
-              </div>
-              <div class="experience-iv-levels" role="group" aria-label="Independent variable levels" data-cond-buttons></div>
-              <p class="experience-iv-note" data-iv-note hidden></p>
-            </div>
             <div class="experience-steps" role="navigation" aria-label="Procedure steps" data-steps></div>
           </div>
           <div class="experience">
             <div class="experience-stage" data-stage>
-              <div class="experience-actions-bar">
-                <div class="experience-anim-controls">
-                  <button class="experience-anim-btn" type="button" data-play-anim>
-                    <span aria-hidden="true">▶</span>
-                    <span data-play-label>Play</span>
-                  </button>
-                  <button
-                    class="experience-reset-btn"
-                    type="button"
-                    data-reset-anim
-                    title="Reset animation"
-                    aria-label="Reset animation"
-                  >
-                    ⟲
-                  </button>
-                </div>
-                <p class="experience-click-tip" data-click-tip></p>
-              </div>
-              <p class="stage-badge" data-badge></p>
               <p class="experience-hint">Drag to rotate · Scroll to zoom</p>
               <div class="search-flat-host" data-search-flat-host aria-hidden="true"></div>
               <p class="experience-loading" role="status">Loading 3D task…</p>
@@ -130,9 +98,14 @@
               </div>
               <p class="experience-why"><strong>Why this design. </strong><span data-why></span></p>
               <div class="experience-nav">
+                <button class="button button-secondary" type="button" data-play-anim>
+                  <span aria-hidden="true">▶</span>
+                  <span data-play-label>Play</span>
+                </button>
                 <button class="button button-secondary" type="button" data-prev>Previous</button>
                 <button class="button" type="button" data-next>Next</button>
               </div>
+              <a class="button experience-explore" data-explore-data href="../data/" hidden>Explore the data</a>
             </aside>
           </div>
         </div>

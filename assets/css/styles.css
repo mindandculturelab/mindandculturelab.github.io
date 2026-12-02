@@ -3847,8 +3847,17 @@ main > .section + .contact-band {
 
 .experience-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.55rem;
   margin-top: 1.05rem;
+}
+
+.experience-explore {
+  margin-top: 0.85rem;
+}
+
+.experience-explore[hidden] {
+  display: none;
 }
 
 .experience-nav .button {

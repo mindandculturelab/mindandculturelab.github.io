@@ -1985,8 +1985,8 @@ export function buildCoopBatteryProcedure() {
           short: "8. Why AI",
           title: "Why we focus on rejecting AI",
           badge: "A costly signal of fairness",
-          body: "We chose to focus on rejections of AI as they show considerable variability across age and societies and represent a costly signal of fairness.",
-          why: "Rejections of advantageous inequity are the measure compared across ages and societies.",
+          body: "Rejecting an advantageous split costs the child their own candies. That costly choice is what this task records.",
+          why: "The child gives up candies they could have kept.",
           camera: fairCam.pov,
           station: 0,
           trial: "AI",
@@ -2584,7 +2584,7 @@ export function buildForgivenessProcedure() {
       envelopeGroup,
       "return-envelope",
       "Manila Return Envelope (Forgiveness)",
-      "Across all conditions, children returned M = 3.47 of 5 sheets (well above 2.50 chance, p < .0001), with 9–10-year-olds returning near-ceiling sheets when the harm was accidental.",
+      "Sheets the child returns go in this envelope, back to the child who drew on them.",
       [-0.45, 1.32, 0.92],
       [-0.36, 0.64, 0.08]
     ),
@@ -2612,8 +2612,8 @@ export function buildForgivenessProcedure() {
       short: "1. Already drawn on",
       title: "The five sheets were already used",
       badge: "Practice sheet, then a box of five",
-      body: "The child practices on one magic color scratch sheet, then is told they will make five more drawings. The experimenter opens the box and finds those five already drawn on: \"Oh no, it looks like someone before you already drew on them and you won't get to complete this activity. We don't have any more of these.\" A note then says which child did it. The five notes are on the transgression control.",
-      why: "The harm is that this child cannot do the activity. What changes is the note: whether the previous child knew the sheets were for this one, and whether they are sorry.",
+      body: "The child practices on one magic color scratch sheet, then is told they will make five more drawings. The experimenter opens the box and finds those five already drawn on: \"Oh no, it looks like someone before you already drew on them and you won't get to complete this activity. We don't have any more of these.\" The note is one of five. \"A kid that was here before drew on these scratch sheets.\" Or the previous child did not know the sheets were for this one and drew on them accidentally, and is really sorry — or is not sorry. Or they knew the sheets were for this one and drew on them on purpose, and are really sorry — or are not sorry.",
+      why: "The harm is that this child cannot do the activity. The note says whether that was an accident, and whether the other child is sorry.",
       camera: childPov.overview,
       expTurned: false
     },
@@ -2888,10 +2888,10 @@ export function buildRiskTimeProcedure() {
   const steps = [
     {
       short: "1. Practice Draws",
-      title: "50/50 marble jar & three practice draws",
-      badge: "USA, India, Argentina & 2 Shuar regions (N = 400)",
-      body: "The finding: market-integrated children are more future-oriented and risk-seeking than forager-horticulturalist peers—and the within-Shuar market gradient shows the same pattern. Risk trials begin with a 1-green/1-red marble jar, three practice draws, then choices between 1 safe candy and 2–6 risky candies.",
-      why: "Opening with the market-integration claim ties the marble jar to socioecology, not just probability pedagogy.",
+      title: "A jar with one green marble and one red",
+      badge: "Three practice draws",
+      body: "The child sees a jar with one green marble and one red marble, practices three draws, then chooses between 1 candy for sure and 2 to 6 candies from a risky draw.",
+      why: "The practice draws show that green and red are equally likely before any real choice.",
       camera: childPov.left
     },
     {
@@ -2903,11 +2903,11 @@ export function buildRiskTimeProcedure() {
       camera: childPov.right
     },
     {
-      short: "3. Market Ecology",
-      title: "Study 2: Upano Valley vs. Cross-Cutucú Shuar",
-      badge: "Toggle Market-Integrated vs. Forager-Horticulturalist",
-      body: "Click 'Draw marble & compare' to watch how market-buffered environments promote drawing from the 50/50 marble jar and waiting for tomorrow's larger bag, whereas uncertain foraging ecologies favor guaranteed immediate rewards.",
-      why: "Comparing two Shuar regions within the same Indigenous culture isolates market integration from language and heritage.",
+      short: "3. Where children live",
+      title: "The same jar in different communities",
+      badge: "Higher-market or lower-market",
+      body: "The jar, the plates, and the tomorrow bag do not change. Children live in a higher-market community — the USA, India, Argentina, or the Upano Valley — or in a lower-market community, the remote Cross-Cutucú Shuar.",
+      why: "The two Shuar regions keep language and heritage closer while everyday market life differs.",
       camera: childPov.overview,
       autoPlay: true
     }
@@ -3159,28 +3159,30 @@ export function buildLadderProcedure() {
   const steps = [
     {
       short: "1. 10-Rung Ladder",
-      title: "Picturing society as a 10-rung ladder (Figure 1)",
-      badge: "N = 1,028 assessments · USA, India, Argentina & Ecuador",
-      body: "The finding: children’s ladder placements track material social comparisons in most communities, decline with age, and retest reliably in India (with remote Cross-Cutucú as the notable exception). Experimenters introduce the 10-rung ladder—top and bottom—and ask where the child’s family stands.",
-      why: "Leading with convergent validity and age calibration explains why the ladder must work for both urban schools and Amazonian villages.",
-      camera: { pos: [-0.06, 1.14, 0.55], look: [-0.22, 0.86, -0.02] }
+      title: "A ladder for the child's family",
+      badge: "Top is the most · bottom is the least",
+      body: "The experimenter introduces a 10-rung ladder. The top stands for families with the most money, schooling, jobs, and respect, and the bottom for the least. The child places their own family. Younger children often choose a high rung.",
+      why: "A picture of the ladder lets a child answer without reading a scale.",
+      camera: { pos: [-0.06, 1.14, 0.55], look: [-0.22, 0.86, -0.02] },
+      condition: "young"
     },
     {
       short: "2. 4-Item SCI",
-      title: "Concrete comparisons: house, food, money & things",
-      badge: "Test–retest ρ = 0.47 (1 wk) · ρ = 0.32 (1 yr)",
-      body: "Beside the ladder, children rate whether their family has a nicer/same/less nice house and more/same/less food, money, and possessions than most families.",
-      why: "Pairing abstract ladder rungs with concrete material domains tests convergent validity across diverse economies.",
+      title: "House, food, money, and things",
+      badge: "Nicer, the same, or less",
+      body: "Beside the ladder, children say whether their family has a nicer, the same, or a less nice house, and more, the same, or less food, money, and possessions than most families.",
+      why: "These questions are about things a child can see at home.",
       camera: { pos: [0.14, 1.12, 0.55], look: [0.22, 0.82, 0.02] }
     },
     {
       short: "3. Age Shift",
-      title: "Developmental calibration from childhood to adolescence",
-      badge: "Toggle Early Childhood vs. Adolescence above",
-      body: "Click 'Place family on ladder' to watch younger children place their families near the top rungs while adolescents calibrate downward toward middle rungs aligned with their SCI scores.",
-      why: "Across diverse societies, early childhood optimism gives way to calibrated status awareness across middle childhood and adolescence.",
+      title: "The same ladder, asked later",
+      badge: "Adolescents place the family nearer the middle",
+      body: "Asked again in adolescence, the child places their family on the same ladder, often nearer the middle than younger children do.",
+      why: "The ladder and the questions stay the same. What changes is the child's age.",
       camera: { pos: [0.02, 1.14, 0.52], look: [-0.08, 0.9, -0.02] },
-      autoPlay: true
+      autoPlay: true,
+      condition: "adol"
     }
   ];
 

@@ -15,7 +15,6 @@ import {
 import { buildSearchProcedure } from "./scenes-search.js";
 
 const stage = document.querySelector("[data-stage]");
-const badge = document.querySelector("[data-badge]");
 const kicker = document.querySelector("[data-kicker]");
 const titleEl = document.querySelector("[data-title]");
 const bodyEl = document.querySelector("[data-body]");
@@ -24,24 +23,15 @@ const prevBtn = document.querySelector("[data-prev]");
 const nextBtn = document.querySelector("[data-next]");
 const stepsNav = document.querySelector("[data-steps]");
 const studyTabsHost = document.querySelector("[data-study-tabs]");
-const condLabelEl = document.querySelector("[data-cond-label]");
-const condButtonsHost = document.querySelector("[data-cond-buttons]");
-const ivBlurbEl = document.querySelector("[data-iv-blurb]");
-const ivNoteEl = document.querySelector("[data-iv-note]");
-const ivPanelEl = document.querySelector("[data-iv-panel]");
 const playAnimBtn = document.querySelector("[data-play-anim]");
-const resetAnimBtn = document.querySelector("[data-reset-anim]");
 const playLabelEl = document.querySelector("[data-play-label]");
-const clickTipEl = document.querySelector("[data-click-tip]");
 const inspectCard = document.querySelector("[data-inspect]");
 const inspectTitle = document.querySelector("[data-inspect-title]");
 const inspectBody = document.querySelector("[data-inspect-body]");
 const inspectClose = document.querySelector("[data-inspect-close]");
 
 const studyLink = document.querySelector("[data-study-link]");
-const dataLink = document.querySelector("[data-data-link]");
-const paperLink = document.querySelector("[data-paper-link]");
-const repoLink = document.querySelector("[data-repo-link]");
+const exploreLink = document.querySelector("[data-explore-data]");
 const searchFlatHost = document.querySelector("[data-search-flat-host]");
 const taskViewsHost = document.querySelector("[data-task-views]");
 const taskViewButtonsHost = document.querySelector("[data-task-view-buttons]");
@@ -344,8 +334,6 @@ function applyGuideCopy(st) {
   titleEl.textContent = st.title;
   bodyEl.textContent = st.body;
   whyEl.textContent = st.why;
-  badge.textContent = st.badge;
-  if (st.tip) clickTipEl.textContent = st.tip;
   prevBtn.disabled = st.index === 0;
   nextBtn.disabled = st.index >= st.total - 1;
   stepButtons.forEach(function (b, i) {
@@ -353,15 +341,14 @@ function applyGuideCopy(st) {
     else b.removeAttribute("aria-current");
   });
   stepIndex = st.index;
+  updateExploreLink();
 }
 
 function bindActiveGuide() {
   if (typeof activeProc.bindGuide !== "function") return;
   activeProc.bindGuide({
     setCopy: applyGuideCopy,
-    setTip: function (tip) {
-      clickTipEl.textContent = tip;
-    }
+    setTip: function () {}
   });
 }
 
@@ -404,6 +391,15 @@ function updateNavForWalk() {
   if (walkStartBtn) walkStartBtn.setAttribute("aria-pressed", walk ? "true" : "false");
 }
 
+function updateExploreLink() {
+  if (!exploreLink || !activeProc) return;
+  const walk = walkNeighbors();
+  const lastStep = activeProc.steps && stepIndex === activeProc.steps.length - 1;
+  const done = Boolean(lastStep && !(walk && walk.next));
+  exploreLink.hidden = !done;
+  if (done && activeProc.dataHref) exploreLink.href = activeProc.dataHref;
+}
+
 function updateSimTitle() {
   if (!simTitleEl) return;
   const tvId =
@@ -433,9 +429,8 @@ function applyStep(idx) {
   titleEl.textContent = st.title;
   bodyEl.textContent = st.body;
   whyEl.textContent = st.why;
-  badge.textContent = st.badge;
-  if (st.tip) clickTipEl.textContent = st.tip;
   updateNavForWalk();
+  updateExploreLink();
 
   stepButtons.forEach(function (b, i) {
     if (i === stepIndex) b.setAttribute("aria-current", "step");
@@ -448,112 +443,11 @@ function applyStep(idx) {
   basePos.set(st.camera.pos[0], st.camera.pos[1], st.camera.pos[2]);
   lookTarget.set(st.camera.look[0], st.camera.look[1], st.camera.look[2]);
 
+  if (st.condition && typeof activeProc.setCondition === "function") {
+    activeProc.setCondition(st.condition, nowSeconds);
+  }
   activeProc.setStep(stepIndex, nowSeconds);
   renderFrame(true);
-}
-
-function getIvConfig(proc) {
-  if (proc.iv) return proc.iv;
-  // Backward-compatible fallback for any procedure still using flat conditions
-  if (proc.conditions && proc.conditions.length) {
-    return {
-      name: proc.condLabel || "Independent variable",
-      blurb: "",
-      mode: "levels",
-      levels: proc.conditions.map(function (c) {
-        return {
-          value: c.value,
-          title: c.label,
-          detail: ""
-        };
-      })
-    };
-  }
-  return {
-    name: "Independent variable",
-    blurb: "",
-    mode: "note",
-    note: "This walkthrough holds the published apparatus fixed."
-  };
-}
-
-function renderIndependentVariable(proc) {
-  // Procedures with no manipulated variable (e.g. the battery) hide the whole panel.
-  // Clear it too, so a previous study's levels (such as dyad/triad) do not linger.
-  if (proc.hideIv) {
-    if (ivPanelEl) {
-      ivPanelEl.hidden = true;
-      ivPanelEl.style.display = "none";
-    }
-    if (condLabelEl) condLabelEl.textContent = "";
-    if (ivBlurbEl) {
-      ivBlurbEl.textContent = "";
-      ivBlurbEl.hidden = true;
-    }
-    if (condButtonsHost) condButtonsHost.replaceChildren();
-    if (ivNoteEl) {
-      ivNoteEl.hidden = true;
-      ivNoteEl.textContent = "";
-    }
-    return;
-  }
-  if (ivPanelEl) {
-    ivPanelEl.hidden = false;
-    ivPanelEl.style.display = "";
-  }
-  const iv = getIvConfig(proc);
-  if (condLabelEl) condLabelEl.textContent = iv.name || "Independent variable";
-  if (ivBlurbEl) {
-    ivBlurbEl.textContent = iv.blurb || "";
-    ivBlurbEl.hidden = !iv.blurb;
-  }
-  if (condButtonsHost) condButtonsHost.replaceChildren();
-  if (ivNoteEl) {
-    ivNoteEl.hidden = true;
-    ivNoteEl.textContent = "";
-  }
-  if (ivPanelEl) {
-    ivPanelEl.dataset.mode = iv.mode || "levels";
-  }
-
-  if (iv.mode === "note") {
-    if (ivNoteEl) {
-      ivNoteEl.hidden = false;
-      ivNoteEl.innerHTML = iv.note || "";
-    }
-    return;
-  }
-
-  const levels = iv.levels || [];
-  const current = proc.defaultCondition || (levels[0] && levels[0].value);
-  levels.forEach(function (level) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "experience-iv-level";
-    b.setAttribute("aria-pressed", level.value === current ? "true" : "false");
-
-    const title = document.createElement("span");
-    title.className = "experience-iv-level-title";
-    title.textContent = level.title;
-
-    b.appendChild(title);
-    if (level.detail) {
-      const detail = document.createElement("span");
-      detail.className = "experience-iv-level-detail";
-      detail.textContent = level.detail;
-      b.appendChild(detail);
-    }
-
-    b.addEventListener("click", function () {
-      Array.from(condButtonsHost.children).forEach(function (other) {
-        other.setAttribute("aria-pressed", other === b ? "true" : "false");
-      });
-      if (typeof proc.setCondition === "function") {
-        proc.setCondition(level.value, nowSeconds);
-      }
-    });
-    condButtonsHost.appendChild(b);
-  });
 }
 
 function buildStepPills() {
@@ -652,7 +546,6 @@ function selectTaskView(id, atLastStep) {
   activeProc.setTaskView(id, nowSeconds);
   markTaskView(id);
   playLabelEl.textContent = activeProc.playLabel;
-  clickTipEl.textContent = activeProc.clickTip;
   buildStepPills();
   applyStep(atLastStep ? activeProc.steps.length - 1 : 0);
   syncUrl();
@@ -688,24 +581,7 @@ function selectProcedure(studyId, updateUrl) {
   // Update study header inside the white simulation band
   studyLink.textContent = activeProc.studyTitle;
   studyLink.href = activeProc.studyHref;
-  dataLink.href = activeProc.dataHref;
-  if (activeProc.paperHref) {
-    paperLink.href = activeProc.paperHref;
-    paperLink.hidden = false;
-  } else {
-    paperLink.hidden = true;
-  }
-  if (repoLink) {
-    if (activeProc.repoHref) {
-      repoLink.href = activeProc.repoHref;
-      repoLink.hidden = false;
-    } else {
-      repoLink.hidden = true;
-    }
-  }
 
-  // Independent-variable panel (paper-faithful; no lookalike toggles)
-  renderIndependentVariable(activeProc);
   if (typeof activeProc.setCondition === "function" && activeProc.defaultCondition) {
     activeProc.setCondition(activeProc.defaultCondition, nowSeconds);
   }
@@ -718,7 +594,6 @@ function selectProcedure(studyId, updateUrl) {
 
   // Update Play button & click tip
   playLabelEl.textContent = activeProc.playLabel;
-  clickTipEl.textContent = activeProc.clickTip;
 
   // Rebuild step pills
   buildStepPills();
@@ -734,28 +609,6 @@ function selectProcedure(studyId, updateUrl) {
 playAnimBtn.addEventListener("click", function () {
   activeProc.playAction(nowSeconds);
 });
-
-function resetActiveAnimation() {
-  if (typeof activeProc.resetAction === "function") {
-    activeProc.resetAction(nowSeconds);
-  } else {
-    activeProc.setStep(stepIndex, nowSeconds);
-  }
-  userAzimuth = 0;
-  userPolar = 0;
-  userZoom = 1;
-  const st = activeProc.steps[stepIndex];
-  basePos.set(st.camera.pos[0], st.camera.pos[1], st.camera.pos[2]);
-  lookTarget.set(st.camera.look[0], st.camera.look[1], st.camera.look[2]);
-  hideInspectCard(false);
-  renderFrame(true);
-}
-
-if (resetAnimBtn) {
-  resetAnimBtn.addEventListener("click", function () {
-    resetActiveAnimation();
-  });
-}
 
 prevBtn.addEventListener("click", function () {
   if (stepIndex > 0) {
