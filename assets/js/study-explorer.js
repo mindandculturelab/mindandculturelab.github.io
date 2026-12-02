@@ -266,6 +266,228 @@
     }
   }
 
+  /*
+   * Small-multiples line plot: one panel per measure, one line per group (e.g. society)
+   * over an x variable (e.g. age). Each line is an ordinary least-squares fit to the
+   * children in that group, drawn with its 95% confidence band (same construction as
+   * ggplot2's geom_smooth(method = "lm")).
+   * spec: {
+   *   hostId, rows are supplied by the caller,
+   *   groupField: "country", xField: "age", xMin, xMax, xTicks: [..],
+   *   series: [{ key, label, color }],
+   *   panels: [{ title, yLabel, yMin, yMax, yTicks, digits, getY(row) -> number|null }],
+   *   ariaLabel
+   * }
+   */
+  function tQuantile975(df) {
+    // Cornish-Fisher expansion of the 97.5% t quantile (accurate for df >= ~10)
+    var z = 1.959964;
+    var z3 = Math.pow(z, 3);
+    var z5 = Math.pow(z, 5);
+    var z7 = Math.pow(z, 7);
+    return z +
+      (z3 + z) / (4 * df) +
+      (5 * z5 + 16 * z3 + 3 * z) / (96 * df * df) +
+      (3 * z7 + 19 * z5 + 17 * z3 - 15 * z) / (384 * Math.pow(df, 3));
+  }
+
+  function fitLine(points) {
+    var n = points.length;
+    if (n < 3) return null;
+    var sx = 0;
+    var sy = 0;
+    points.forEach(function (p) { sx += p.x; sy += p.y; });
+    var xbar = sx / n;
+    var ybar = sy / n;
+    var sxx = 0;
+    var sxy = 0;
+    points.forEach(function (p) {
+      sxx += (p.x - xbar) * (p.x - xbar);
+      sxy += (p.x - xbar) * (p.y - ybar);
+    });
+    if (sxx === 0) return null;
+    var slope = sxy / sxx;
+    var intercept = ybar - slope * xbar;
+    var sse = 0;
+    points.forEach(function (p) {
+      var r = p.y - (intercept + slope * p.x);
+      sse += r * r;
+    });
+    return {
+      n: n,
+      xbar: xbar,
+      sxx: sxx,
+      slope: slope,
+      intercept: intercept,
+      s: Math.sqrt(sse / (n - 2)),
+      t: tQuantile975(n - 2)
+    };
+  }
+
+  function fitBand(fit, x) {
+    var se = fit.s * Math.sqrt(1 / fit.n + ((x - fit.xbar) * (x - fit.xbar)) / fit.sxx);
+    var yhat = fit.intercept + fit.slope * x;
+    return [yhat - fit.t * se, yhat + fit.t * se];
+  }
+
+  function renderLineGridChart(spec) {
+    var host = document.getElementById(spec.hostId);
+    clear(host);
+    if (!host || !spec.panels || !spec.panels.length) return;
+    var rows = spec.rows || [];
+    var font = "Source Sans 3, Helvetica, sans-serif";
+    var serif = "Fraunces, Georgia, serif";
+
+    var width = 960;
+    var height = 716;
+    var pw = 380;
+    var ph = 214;
+    var colX = [78, 532];
+    var rowY = [92, 412];
+    var xMin = spec.xMin;
+    var xMax = spec.xMax;
+
+    var svg = svgEl("svg", {
+      class: "plot plot-lines",
+      viewBox: "0 0 " + width + " " + height,
+      role: "img",
+      "aria-label": spec.ariaLabel || "Line plots by group"
+    });
+
+    // Legend: one swatch per group that has data
+    var present = (spec.series || []).filter(function (s) {
+      return rows.some(function (r) { return r[spec.groupField] === s.key; });
+    });
+    var lx = colX[0];
+    var legendLabel = spec.legendTitle || "Society";
+    text(svg, legendLabel + ":", {
+      x: lx, y: 35, "font-size": "15", "font-weight": "700",
+      fill: "#5e584f", "font-family": font
+    });
+    lx += legendLabel.length * 8.6 + 26;
+    present.forEach(function (s) {
+      svg.appendChild(svgEl("line", {
+        x1: lx, x2: lx + 26, y1: 30, y2: 30,
+        stroke: s.color, "stroke-width": "4", "stroke-linecap": "round"
+      }));
+      text(svg, s.label, {
+        x: lx + 34, y: 35, "font-size": "15", "font-weight": "600",
+        fill: "#1c1a17", "font-family": font
+      });
+      lx += 34 + s.label.length * 8 + 26;
+    });
+
+    spec.panels.forEach(function (panel, i) {
+      var x0 = colX[i % 2];
+      var y0 = rowY[Math.floor(i / 2)];
+      var yMin = panel.yMin;
+      var yMax = panel.yMax;
+      var sx = function (x) { return x0 + ((x - xMin) / (xMax - xMin)) * pw; };
+      var sy = function (y) { return y0 + ph - ((y - yMin) / (yMax - yMin)) * ph; };
+
+      text(svg, panel.title, {
+        x: x0, y: y0 - 20, "font-size": "20", "font-weight": "700",
+        fill: "#1c1a17", "font-family": serif
+      });
+
+      (panel.yTicks || []).forEach(function (tick) {
+        var y = sy(tick);
+        svg.appendChild(svgEl("line", {
+          x1: x0, x2: x0 + pw, y1: y, y2: y,
+          stroke: "rgba(28, 26, 23, 0.08)", "stroke-width": "1"
+        }));
+        text(svg, formatNum(tick, panel.digits === undefined ? 0 : panel.digits), {
+          x: x0 - 9, y: y + 4.5, "text-anchor": "end", "font-size": "13",
+          fill: "#5e584f", "font-family": font
+        });
+      });
+
+      (spec.xTicks || []).forEach(function (tick) {
+        var x = sx(tick);
+        text(svg, String(tick), {
+          x: x, y: y0 + ph + 20, "text-anchor": "middle", "font-size": "13",
+          fill: "#5e584f", "font-family": font
+        });
+      });
+
+      // Axis lines
+      svg.appendChild(svgEl("line", {
+        x1: x0, x2: x0, y1: y0, y2: y0 + ph,
+        stroke: "rgba(28, 26, 23, 0.5)", "stroke-width": "1"
+      }));
+      svg.appendChild(svgEl("line", {
+        x1: x0, x2: x0 + pw, y1: y0 + ph, y2: y0 + ph,
+        stroke: "rgba(28, 26, 23, 0.5)", "stroke-width": "1"
+      }));
+
+      var yLab = text(svg, panel.yLabel, {
+        x: 0, y: 0, "text-anchor": "middle", "font-size": "14",
+        fill: "#1c1a17", "font-family": font
+      });
+      yLab.setAttribute("transform", "translate(" + (x0 - 52) + " " + (y0 + ph / 2) + ") rotate(-90)");
+
+      // Clip lines and bands to the plotting area
+      var clipId = spec.hostId + "-clip-" + i;
+      var defs = svgEl("defs", {});
+      var clip = svgEl("clipPath", { id: clipId });
+      clip.appendChild(svgEl("rect", { x: x0, y: y0, width: pw, height: ph }));
+      defs.appendChild(clip);
+      svg.appendChild(defs);
+      var layer = svgEl("g", { "clip-path": "url(#" + clipId + ")" });
+      svg.appendChild(layer);
+
+      present.forEach(function (s) {
+        var pts = [];
+        rows.forEach(function (r) {
+          if (r[spec.groupField] !== s.key) return;
+          var x = Number(r[spec.xField]);
+          var y = panel.getY(r);
+          if (y == null || isNaN(y) || isNaN(x)) return;
+          pts.push({ x: x, y: y });
+        });
+        var fit = fitLine(pts);
+        if (!fit) return;
+        var xa = Math.min.apply(null, pts.map(function (p) { return p.x; }));
+        var xb = Math.max.apply(null, pts.map(function (p) { return p.x; }));
+        var steps = 40;
+        var upper = [];
+        var lower = [];
+        for (var k = 0; k <= steps; k++) {
+          var xv = xa + ((xb - xa) * k) / steps;
+          var band = fitBand(fit, xv);
+          upper.push(sx(xv).toFixed(1) + "," + sy(band[1]).toFixed(1));
+          lower.push(sx(xv).toFixed(1) + "," + sy(band[0]).toFixed(1));
+        }
+        layer.appendChild(svgEl("path", {
+          d: "M" + upper.join(" L") + " L" + lower.reverse().join(" L") + " Z",
+          fill: s.color,
+          "fill-opacity": "0.2",
+          stroke: "none"
+        }));
+        var lineD = [];
+        for (var j = 0; j <= steps; j++) {
+          var xl = xa + ((xb - xa) * j) / steps;
+          lineD.push(sx(xl).toFixed(1) + "," + sy(fit.intercept + fit.slope * xl).toFixed(1));
+        }
+        layer.appendChild(svgEl("path", {
+          d: "M" + lineD.join(" L"),
+          fill: "none",
+          stroke: s.color,
+          "stroke-width": "3",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round"
+        }));
+      });
+    });
+
+    text(svg, spec.xLabel || "Age", {
+      x: colX[0] + pw / 2 + 26, y: height - 14, "text-anchor": "middle",
+      "font-size": "15", "font-weight": "600", fill: "#1c1a17", "font-family": font
+    });
+
+    host.appendChild(svg);
+  }
+
   function selectedFilters() {
     var out = {};
     (cfg.filters || []).forEach(function (f) {
@@ -420,6 +642,7 @@
       formatPct: formatPct,
       formatNum: formatNum,
       renderBarChart: renderBarChart,
+      renderLineGridChart: renderLineGridChart,
       meta: meta
     };
     if (summary && typeof cfg.summaryText === "function") {

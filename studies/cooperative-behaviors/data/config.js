@@ -33,66 +33,59 @@ window.STUDY_EXPLORER_CONFIG = {
     ];
   },
   renderCharts: function (rows, h) {
-    var countries = ["Canada", "USA", "Peru", "Uganda", "Ecuador (Shuar)"].filter(function (c) {
-      return rows.some(function (r) { return r.country === c; });
-    });
-    var series = [
-      { key: "fair", label: "Fairness (AI reject)", color: "#285c3f" },
-      { key: "trust", label: "Trustworthiness", color: "#5aa276" },
-      { key: "forg", label: "Forgiveness", color: "#d9842b" },
-      { key: "honest", label: "Honesty (all 3)", color: "#5d748a" }
-    ];
-    h.renderBarChart({
-      hostId: "chart-domains",
-      tableHostId: "chart-domains-table",
-      yMax: 100,
-      yTicks: [0, 25, 50, 75, 100],
-      yUnit: "%",
-      valueDigits: 0,
-      series: series,
-      tableHeaders: ["Society", "n", "Fairness (AI reject)", "Trustworthiness (% of 6)", "Forgiveness (% of 5)", "Honesty (returned all 3)"],
-      groups: countries.map(function (c) {
-        var sub = rows.filter(function (r) { return r.country === c; });
-        var vf = h.meanOf(sub, "aiRejectPct");
-        var vt = h.meanOf(sub, "trustPct");
-        var vg = h.meanOf(sub, "forgPct");
-        var vh = h.meanOf(sub, "honestyFullPct");
-        return {
-          lines: [c === "Ecuador (Shuar)" ? "Ecuador" : c, "n = " + sub.length],
-          values: { fair: vf, trust: vt, forg: vg, honest: vh },
-          tableRow: [c, String(sub.length), h.formatPct(vf, 1), h.formatPct(vt, 1), h.formatPct(vg, 1), h.formatPct(vh, 1)]
-        };
-      })
-    });
-
-    var ages = [
-      ["5-7yr", "5–7 years"],
-      ["8-10yr", "8–10 years"],
-      ["11-13yr", "11–13 years"]
-    ].filter(function (pair) {
-      return rows.some(function (r) { return r.ageGroup === pair[0]; });
-    });
-    h.renderBarChart({
-      hostId: "chart-age",
-      tableHostId: "chart-age-table",
-      yMax: 100,
-      yTicks: [0, 25, 50, 75, 100],
-      yUnit: "%",
-      valueDigits: 0,
-      series: series,
-      tableHeaders: ["Age band", "n", "Fairness (AI reject)", "Trustworthiness", "Forgiveness", "Honesty"],
-      groups: ages.map(function (pair) {
-        var sub = rows.filter(function (r) { return r.ageGroup === pair[0]; });
-        var vf = h.meanOf(sub, "aiRejectPct");
-        var vt = h.meanOf(sub, "trustPct");
-        var vg = h.meanOf(sub, "forgPct");
-        var vh = h.meanOf(sub, "honestyFullPct");
-        return {
-          lines: [pair[1], "n = " + sub.length],
-          values: { fair: vf, trust: vt, forg: vg, honest: vh },
-          tableRow: [pair[1], String(sub.length), h.formatPct(vf, 1), h.formatPct(vt, 1), h.formatPct(vg, 1), h.formatPct(vh, 1)]
-        };
-      })
+    h.renderLineGridChart({
+      hostId: "chart-lines",
+      rows: rows,
+      groupField: "country",
+      xField: "age",
+      xMin: 4.5,
+      xMax: 13.5,
+      xTicks: [6, 8, 10, 12],
+      xLabel: "Age",
+      legendTitle: "Society",
+      ariaLabel: "Four small-multiple plots of fairness, trustworthiness, forgiveness, and honesty by age, with one fitted line and 95% band per society",
+      series: [
+        { key: "Ecuador (Shuar)", label: "Ecuador (Shuar)", color: "#3436a8" },
+        { key: "Peru", label: "Peru", color: "#4fb84f" },
+        { key: "Uganda", label: "Uganda", color: "#c8402f" },
+        { key: "Canada", label: "Canada", color: "#e6a07d" },
+        { key: "USA", label: "USA", color: "#6aa7ae" }
+      ],
+      panels: [
+        {
+          title: "Fairness",
+          yLabel: "Proportion AI rejected",
+          yMin: -0.1,
+          yMax: 1.1,
+          yTicks: [0, 0.25, 0.5, 0.75, 1],
+          digits: 2,
+          getY: function (r) { return r.aiRejectPct == null ? null : r.aiRejectPct / 100; }
+        },
+        {
+          title: "Trustworthiness",
+          yLabel: "Candies shared (of 6)",
+          yMin: 0,
+          yMax: 6,
+          yTicks: [0, 1, 2, 3, 4, 5, 6],
+          getY: function (r) { return r.trustShared; }
+        },
+        {
+          title: "Forgiveness",
+          yLabel: "Sheets returned (of 5)",
+          yMin: 0,
+          yMax: 5,
+          yTicks: [0, 1, 2, 3, 4, 5],
+          getY: function (r) { return r.forgGiven; }
+        },
+        {
+          title: "Honesty",
+          yLabel: "Candies returned (of 3)",
+          yMin: -0.2,
+          yMax: 3.2,
+          yTicks: [0, 1, 2, 3],
+          getY: function (r) { return r.honestyReturned; }
+        }
+      ]
     });
   }
 };
