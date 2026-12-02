@@ -2,7 +2,6 @@ window.STUDY_EXPLORER_CONFIG = {
   defaultSortKey: "country",
   filters: [
     { id: "country", field: "country" },
-    { id: "ageGroup", field: "ageGroup" },
     { id: "gender", field: "gender" }
   ],
   columns: [
