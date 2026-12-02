@@ -2251,18 +2251,22 @@ export function buildCoopBatteryProcedure() {
       blurb: "Your brown bag, and three bags for other children"
     },
     fairness: {
+      label: "Fairness task",
       heading: "Fairness Task (Inequity Game)",
       blurb: "Accept or reject an unequal split of candies"
     },
     trust: {
+      label: "Trust task",
       heading: "Trustworthiness Task",
       blurb: "Share six candies after a partner gave up their tool"
     },
     forgiveness: {
+      label: "Forgiveness task",
       heading: "Forgiveness Task",
       blurb: "Return or discard a peer's drawings after an accident"
     },
     honesty: {
+      label: "Honesty task",
       heading: "Honesty Task",
       blurb: "Return extra candies from a surprise box"
     }
