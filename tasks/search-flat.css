@@ -29,7 +29,7 @@
 }
 
 .experience-stage.is-flat-search canvas,
-.experience-stage.is-flat-search .experience-hint {
+.experience-visual:has(.is-flat-search) .experience-hint {
   display: none !important;
 }
 

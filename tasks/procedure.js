@@ -38,7 +38,7 @@ const taskViewButtonsHost = document.querySelector("[data-task-view-buttons]");
 const simTitleEl = document.querySelector("[data-sim-title]");
 const simKickerEl = document.querySelector("[data-sim-kicker]");
 const walkStartBtn = document.querySelector("[data-walk-start]");
-const walkNoteEl = document.querySelector("[data-walk-note]");
+const progressEl = document.querySelector("[data-progress]");
 
 // WebGL Studio Setup
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -328,18 +328,42 @@ inspectClose.addEventListener("click", function () {
 
 let stepButtons = [];
 
+function stepPlaceLabel(index, total) {
+  const place = "step " + (index + 1) + " of " + total;
+  const walk = walkNeighbors();
+  if (walk) {
+    const tv = activeProc.taskViews[walk.index];
+    return tv.label + " · " + place;
+  }
+  return "Step " + (index + 1) + " of " + total;
+}
+
+function updateProgress(index, total) {
+  if (!progressEl || !total) return;
+  progressEl.style.width = ((index + 1) / total) * 100 + "%";
+}
+
+function markCurrentStep(index) {
+  stepButtons.forEach(function (b, i) {
+    if (i === index) {
+      b.setAttribute("aria-current", "step");
+      b.scrollIntoView({ inline: "center", block: "nearest" });
+    } else {
+      b.removeAttribute("aria-current");
+    }
+  });
+}
+
 function applyGuideCopy(st) {
   if (!st) return;
-  kicker.textContent = "Step " + (st.index + 1) + " of " + st.total;
+  kicker.textContent = stepPlaceLabel(st.index, st.total);
+  updateProgress(st.index, st.total);
   titleEl.textContent = st.title;
   bodyEl.textContent = st.body;
   whyEl.textContent = st.why;
   prevBtn.disabled = st.index === 0;
   nextBtn.disabled = st.index >= st.total - 1;
-  stepButtons.forEach(function (b, i) {
-    if (i === st.index) b.setAttribute("aria-current", "step");
-    else b.removeAttribute("aria-current");
-  });
+  markCurrentStep(st.index);
   stepIndex = st.index;
   updateExploreLink();
 }
@@ -375,19 +399,8 @@ function updateNavForWalk() {
   const walk = walkNeighbors();
   prevBtn.disabled = stepIndex === 0 && !(walk && walk.prev);
   nextBtn.disabled = last && !(walk && walk.next);
-  prevBtn.textContent = stepIndex === 0 && walk && walk.prev ? "← Previous task" : "Previous";
-  nextBtn.textContent = last && walk && walk.next ? "Next task →" : "Next";
-  if (walkNoteEl) {
-    if (walk) {
-      const tv = activeProc.taskViews[walk.index];
-      walkNoteEl.hidden = false;
-      walkNoteEl.textContent =
-        "Walkthrough · " + tv.label + " (" + (walk.index + 1) + " of " + walk.total +
-        "). Keep pressing Next, or click a card to see just one task.";
-    } else {
-      walkNoteEl.hidden = true;
-    }
-  }
+  prevBtn.textContent = stepIndex === 0 && walk && walk.prev ? "Previous task" : "Previous";
+  nextBtn.textContent = last && walk && walk.next ? "Next task" : "Next";
   if (walkStartBtn) walkStartBtn.setAttribute("aria-pressed", walk ? "true" : "false");
 }
 
@@ -397,6 +410,7 @@ function updateExploreLink() {
   const lastStep = activeProc.steps && stepIndex === activeProc.steps.length - 1;
   const done = Boolean(lastStep && !(walk && walk.next));
   exploreLink.hidden = !done;
+  nextBtn.hidden = done;
   if (done && activeProc.dataHref) exploreLink.href = activeProc.dataHref;
 }
 
@@ -425,17 +439,15 @@ function applyStep(idx) {
   hideInspectCard(false);
   const st = activeProc.steps[stepIndex];
 
-  kicker.textContent = "Step " + (stepIndex + 1) + " of " + activeProc.steps.length;
+  kicker.textContent = stepPlaceLabel(stepIndex, activeProc.steps.length);
+  updateProgress(stepIndex, activeProc.steps.length);
   titleEl.textContent = st.title;
   bodyEl.textContent = st.body;
   whyEl.textContent = st.why;
   updateNavForWalk();
   updateExploreLink();
 
-  stepButtons.forEach(function (b, i) {
-    if (i === stepIndex) b.setAttribute("aria-current", "step");
-    else b.removeAttribute("aria-current");
-  });
+  markCurrentStep(stepIndex);
 
   userAzimuth = 0;
   userPolar = 0;
@@ -450,13 +462,22 @@ function applyStep(idx) {
   renderFrame(true);
 }
 
+function stepRailLabel(short) {
+  return String(short || "").replace(/^\d+\.\s*/, "");
+}
+
 function buildStepPills() {
   stepsNav.replaceChildren();
   stepButtons = activeProc.steps.map(function (st, idx) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "experience-step";
-    b.textContent = st.short;
+    const num = document.createElement("span");
+    num.className = "experience-step-index";
+    num.textContent = String(idx + 1);
+    const label = document.createElement("span");
+    label.textContent = stepRailLabel(st.short);
+    b.append(num, label);
     b.addEventListener("click", function () {
       applyStep(idx);
     });
@@ -629,7 +650,12 @@ nextBtn.addEventListener("click", function () {
 });
 
 document.addEventListener("keydown", function (event) {
-  if (event.target && /input|select|textarea/i.test(event.target.tagName)) return;
+  if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  const tag = event.target && event.target.tagName;
+  if (tag && /input|select|textarea/i.test(tag)) return;
+  if (event.target && event.target.isContentEditable) return;
+  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+  event.preventDefault();
   if (event.key === "ArrowRight") nextBtn.click();
   if (event.key === "ArrowLeft") prevBtn.click();
 });
