@@ -20,6 +20,13 @@
     return name ? name.textContent : "";
   }
 
+  function authorLine(study) {
+    var names = study.authors && study.authors.length ? study.authors : study.leads || [];
+    if (names.length < 2) return names.join("");
+    if (names.length === 2) return names[0] + " & " + names[1];
+    return names.slice(0, -1).join(", ") + ", & " + names[names.length - 1];
+  }
+
   function addText(parent, tag, className, text) {
     var node = document.createElement(tag);
     if (className) {
@@ -71,7 +78,7 @@
       item.className = "study";
       addText(item, "h3", "", study.name);
       addText(item, "p", "meta", study.topic + " · " + study.ageLabel);
-      addText(item, "p", "", study.leads.join(", "));
+      addText(item, "p", "card-authors", authorLine(study));
       ol.appendChild(item);
     });
     results.appendChild(ol);
