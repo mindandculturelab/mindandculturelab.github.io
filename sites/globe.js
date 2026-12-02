@@ -253,26 +253,11 @@ function buildPin(site, index) {
   return g;
 }
 
-const STUDY_SHORT = {
-  "cooperative-behaviors": "Cooperative behaviors",
-  "inequity-aversion": "Inequity aversion",
-  "trustworthiness-generosity": "Trustworthiness and generosity",
-  "accidental-harms": "Accidental harms",
-  tsa: "Pure coordination",
-  "epistemic-uncertainty": "Epistemic uncertainty",
-  "risk-time-preferences": "Risk and time preferences",
-  "subjective-social-status": "Subjective social status"
-};
-
 function studyLabel(study, sid) {
   const meta = STUDY_META_BY_ID[sid];
   if (meta && meta.studyTitle) return meta.studyTitle;
   if (study && study.name) return study.name;
   return sid;
-}
-
-function studyShort(study, sid) {
-  return STUDY_SHORT[sid] || studyLabel(study, sid);
 }
 
 function formatCoord(site) {
@@ -304,8 +289,8 @@ function selectSite(id, fromUser) {
     kickerEl.hidden = true;
     titleEl.textContent = "Testing sites";
     regionEl.textContent = "";
-    bodyEl.hidden = false;
-    bodyEl.textContent = "Click a pin or a site name. The studies from that site are listed here.";
+    bodyEl.hidden = true;
+    bodyEl.textContent = "";
     studiesEl.replaceChildren();
     return;
   }
@@ -537,20 +522,6 @@ Promise.all([
       });
       item.appendChild(chip);
 
-      const studyList = document.createElement("ul");
-      studyList.className = "site-chip-studies";
-      (site.studyIds || []).forEach(function (sid) {
-        const study = studiesById[sid];
-        const meta = STUDY_META_BY_ID[sid];
-        const li = document.createElement("li");
-        const link = document.createElement("a");
-        link.href = (meta && meta.studyHref) || "../studies/" + sid + "/";
-        link.textContent = studyShort(study, sid);
-        li.appendChild(link);
-        studyList.appendChild(li);
-      });
-      item.appendChild(studyList);
-
       chipsHost.appendChild(item);
       chipButtons[site.id] = chip;
     });
@@ -571,6 +542,7 @@ Promise.all([
     requestAnimationFrame(frame);
   })
   .catch(function (err) {
+    bodyEl.hidden = false;
     bodyEl.textContent = "Could not load field sites. " + String(err);
     resize();
     requestAnimationFrame(frame);
