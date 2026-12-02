@@ -478,9 +478,29 @@ function getIvConfig(proc) {
 }
 
 function renderIndependentVariable(proc) {
-  // Procedures with no manipulated variable (e.g. the battery) hide the whole panel
-  if (ivPanelEl) ivPanelEl.hidden = Boolean(proc.hideIv);
-  if (proc.hideIv) return;
+  // Procedures with no manipulated variable (e.g. the battery) hide the whole panel.
+  // Clear it too, so a previous study's levels (such as dyad/triad) do not linger.
+  if (proc.hideIv) {
+    if (ivPanelEl) {
+      ivPanelEl.hidden = true;
+      ivPanelEl.style.display = "none";
+    }
+    if (condLabelEl) condLabelEl.textContent = "";
+    if (ivBlurbEl) {
+      ivBlurbEl.textContent = "";
+      ivBlurbEl.hidden = true;
+    }
+    if (condButtonsHost) condButtonsHost.replaceChildren();
+    if (ivNoteEl) {
+      ivNoteEl.hidden = true;
+      ivNoteEl.textContent = "";
+    }
+    return;
+  }
+  if (ivPanelEl) {
+    ivPanelEl.hidden = false;
+    ivPanelEl.style.display = "";
+  }
   const iv = getIvConfig(proc);
   if (condLabelEl) condLabelEl.textContent = iv.name || "Independent variable";
   if (ivBlurbEl) {
