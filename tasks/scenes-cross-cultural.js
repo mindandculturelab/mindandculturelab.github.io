@@ -1359,6 +1359,228 @@ function buildHonestyRig() {
   return api;
 }
 
+
+/* ============================================================================
+ * Bag setup — the opening of the cooperation battery, before any of the four tasks.
+ * The experimenter gives the child a brown-sticker bag, then three bags (gray, black,
+ * white) for gender-matched children who are not in the room.
+ * ========================================================================== */
+function buildBagsRig() {
+  const group = new THREE.Group();
+  group.visible = false;
+  const TOP = 0.62;
+
+  function clamp01(x) {
+    return Math.max(0, Math.min(1, x));
+  }
+  function ease(x) {
+    x = clamp01(x);
+    return x * x * (3 - 2 * x);
+  }
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  const actorSeat = new THREE.Group();
+  actorSeat.position.set(-0.86, 0, 0);
+  actorSeat.rotation.y = Math.PI / 2;
+  const actorChild = makeChild({
+    gender: "girl",
+    shirt: 0xc45b7a,
+    pants: 0x6b4a8a,
+    skin: 0x6b3f2a,
+    hair: 0x1a1210,
+    hairStyle: "puffs",
+    blush: 0xa85a45
+  }, 0.86);
+  actorSeat.add(makeChair(0.95), actorChild);
+
+  const expSeat = new THREE.Group();
+  expSeat.position.set(0.86, 0, 0);
+  expSeat.rotation.y = -Math.PI / 2;
+  const expChild = makeChild({
+    shirt: 0x5c738a,
+    pants: 0x333c47,
+    skin: 0xd4a074,
+    hair: 0x2c1f17,
+    hairStyle: "parted"
+  }, 1.0);
+  expSeat.add(makeChair(1.05), expChild);
+  group.add(actorSeat, expSeat);
+
+  function makePaperBag(stickerHex) {
+    const b = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.2, 0.11),
+      new THREE.MeshStandardMaterial({ color: 0xd7c09a, roughness: 0.88 })
+    );
+    body.position.y = 0.1;
+    body.castShadow = true;
+    const cuff = new THREE.Mesh(
+      new THREE.BoxGeometry(0.164, 0.028, 0.114),
+      new THREE.MeshStandardMaterial({ color: 0xc4aa82, roughness: 0.9 })
+    );
+    cuff.position.y = 0.2;
+    const stickerMat = new THREE.MeshStandardMaterial({ color: stickerHex, roughness: 0.5 });
+    const topSticker = new THREE.Mesh(new THREE.CircleGeometry(0.03, 24), stickerMat);
+    topSticker.rotation.x = -Math.PI / 2;
+    topSticker.position.set(0, 0.216, 0);
+    const frontSticker = new THREE.Mesh(new THREE.CircleGeometry(0.034, 24), stickerMat);
+    frontSticker.rotation.y = Math.PI;
+    frontSticker.position.set(0, 0.11, -0.056);
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0x3a342c, roughness: 0.6 });
+    const topRim = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.004, 8, 20), rimMat);
+    topRim.rotation.x = -Math.PI / 2;
+    topRim.position.set(0, 0.217, 0);
+    b.add(body, cuff, topSticker, frontSticker, topRim);
+    b.userData.stickers = [topSticker, frontSticker, topRim];
+    return b;
+  }
+
+  const ownBag = makePaperBag(0x8a5a32);
+  const otherBags = [makePaperBag(0x9aa0a6), makePaperBag(0x1c1c1c), makePaperBag(0xf4f1ea)];
+  group.add(ownBag);
+  otherBags.forEach(function (b) {
+    group.add(b);
+  });
+
+  const OWN_START = [0.5, TOP, 0.12];
+  const OWN_END = [-0.22, TOP, 0.26];
+  const OTHER_END = [
+    [0.02, TOP, -0.3],
+    [0.22, TOP, -0.02],
+    [0.22, TOP, 0.28]
+  ];
+  const OTHER_START = OTHER_END.map(function (pt) {
+    return [0.55, pt[1], pt[2]];
+  });
+
+  function placeBag(bag, pt) {
+    bag.position.set(pt[0], pt[1], pt[2]);
+  }
+  function stickerScale(bag, sc) {
+    bag.userData.stickers.forEach(function (st) {
+      st.scale.setScalar(Math.max(sc, 0.001));
+      st.visible = sc > 0.02;
+    });
+  }
+
+  const say = {
+    intro: makeWrapSprite("I have a few activities today, and in these activities, you'll get to take home some candy.", 0.86),
+    own: makeWrapSprite("Here is a paper bag. I'll put this brown sticker on it so you know it's yours. Whatever candy you get goes in this bag to take home.", 0.92),
+    others: makeWrapSprite("These three bags are for three different girls. Each color tells me which bag belongs to which girl.", 0.88),
+    later: makeWrapSprite("These three girls can't be here now, but they'll get their bags later. Just like you, they really like candy.", 0.9),
+    check: makeWrapSprite("Two checks: the other children like candy, and they will get their bags later.", 0.84)
+  };
+  const SAY_POS = [0.05, 1.12, -0.2];
+  Object.keys(say).forEach(function (k) {
+    say[k].position.set(SAY_POS[0], SAY_POS[1], SAY_POS[2]);
+    group.add(say[k]);
+  });
+
+  const stages = {
+    intro: { dur: 0 },
+    own: { dur: 3.6 },
+    others: { dur: 4.4 },
+    later: { dur: 0 },
+    check: { dur: 0 }
+  };
+  const view = { stage: "intro", showActor: true };
+  const order = ["intro", "own", "others", "later", "check"];
+
+  function render(stage, e) {
+    const idx = order.indexOf(stage);
+    actorChild.visible = view.showActor;
+    expChild.userData.rightArm.rotation.x = 0;
+
+    let ownVis = idx >= order.indexOf("own");
+    let ownP = OWN_END;
+    let ownSticker = 1;
+    if (stage === "own") {
+      const slide = ease(Math.min(1, e / 1.6));
+      ownP = [lerp(OWN_START[0], OWN_END[0], slide), TOP, lerp(OWN_START[2], OWN_END[2], slide)];
+      ownSticker = ease(clamp01((e - 1.5) / 1.1));
+      expChild.userData.rightArm.rotation.x = -1.05 * (1 - Math.min(1, e / 2.4));
+    }
+    ownBag.visible = ownVis;
+    if (ownVis) {
+      placeBag(ownBag, ownP);
+      stickerScale(ownBag, ownSticker);
+    }
+
+    otherBags.forEach(function (bag, i) {
+      const show = idx >= order.indexOf("others");
+      bag.visible = show;
+      if (!show) return;
+      if (stage === "others") {
+        const startAt = 0.25 + i * 0.75;
+        const slide = ease(clamp01((e - startAt) / 1.05));
+        const a = OTHER_START[i];
+        const b = OTHER_END[i];
+        placeBag(bag, [lerp(a[0], b[0], slide), TOP, lerp(a[2], b[2], slide)]);
+        stickerScale(bag, ease(clamp01((e - startAt - 0.35) / 0.7)));
+        expChild.userData.rightArm.rotation.x = -0.95;
+      } else {
+        placeBag(bag, OTHER_END[i]);
+        stickerScale(bag, 1);
+      }
+    });
+
+    Object.keys(say).forEach(function (k) {
+      say[k].visible = k === stage;
+    });
+  }
+
+  let startT = -1;
+  const api = {
+    group: group,
+    setStepState: function (st) {
+      view.stage = st.stage || "intro";
+      view.showActor = st.showActor !== false;
+      startT = -1;
+      render(view.stage, stages[view.stage].dur);
+    },
+    play: function (anim, nowSec) {
+      startT = nowSec;
+      render(view.stage, 0);
+    },
+    update: function (t) {
+      if (startT < 0) {
+        actorChild.visible = view.showActor;
+        return;
+      }
+      const dur = stages[view.stage] ? stages[view.stage].dur : 0;
+      const e = t - startT;
+      render(view.stage, Math.min(e, dur));
+      if (dur > 0 && e >= dur) startT = -1;
+    },
+    tag: function (tag) {
+      tag(
+        ownBag,
+        "bags-own",
+        "The child's bag (brown sticker)",
+        "The experimenter puts a brown sticker on this bag so the child knows it is theirs. Whatever candy they get goes in this bag to take home.",
+        [-0.7, 1.25, 0.55],
+        [-0.22, 0.75, 0.26],
+        function (nowSec) { api.play("replay", nowSec); }
+      );
+      const names = ["gray", "black", "white"];
+      const colors = ["Gray", "Black", "White"];
+      otherBags.forEach(function (bag, i) {
+        tag(
+          bag,
+          "bags-other-" + names[i],
+          colors[i] + " sticker — another child's bag",
+          "This bag belongs to one of three gender-matched children who are not here today. They like candy, and they will get this bag later.",
+          [0.4, 1.3, OTHER_END[i][2] - 0.7],
+          OTHER_END[i]
+        );
+      });
+    }
+  };
+  return api;
+}
+
 /* ============================================================================
  * 5. COOPERATIVE BEHAVIORS ACROSS 5 SOCIETIES (Amir et al., 2025, Science Advances)
  *    Modeled directly after Figure 1A–D: Fairness, Trust, Forgiveness & Honesty
@@ -1503,6 +1725,8 @@ export function buildCoopBatteryProcedure() {
   root.add(trustRig.group);
   const honestyRig = buildHonestyRig();
   root.add(honestyRig.group);
+  const bagsRig = buildBagsRig();
+  root.add(bagsRig.group);
 
   let stepIndex = 0;
   let animStart = -1;
@@ -1550,37 +1774,6 @@ export function buildCoopBatteryProcedure() {
     [0.42, 0.16]
   ];
 
-  const allSteps = [
-    {
-      short: "1. Battery Overview",
-      title: "Cooperation Task Battery",
-      badge: "N = 413 children · Ecuador, Peru, Uganda, Canada & USA",
-      body: "A battery of four tasks to explore the development of fairness, trustworthiness, forgiveness, and honesty across cultures.",
-      why: "Each child completed all four tasks (counterbalanced) plus peer and adult norm surveys, so the patterns can be measured within the same individuals.",
-      camera: { pos: [0.0, 1.74, 1.34], look: [0, 0.6, 0.0] },
-      station: 0
-    },
-    {
-      short: "2. Fairness & Trust",
-      title: "Resource allocation & reciprocal trust (Tasks A & B)",
-      badge: "Diverges across societies in middle childhood",
-      body: "In Tasks A & B, children weigh payoff maximization against costly fairness (rejecting 4–1 windfalls) and reciprocal trustworthiness (returning candies when entrusted with a partner's tool).",
-      why: "Cross-cultural variation emerged most strongly on costly fairness and honesty, tracking local community norms.",
-      camera: childPov.left,
-      station: 1
-    },
-    {
-      short: "3. Forgive & Honesty",
-      title: "Interpersonal repair & unobserved honesty (Tasks C & D)",
-      badge: "Click 'Animate 4-task battery' to see all 4 apparatuses operate",
-      body: "In Task C, children return 0–5 scratch sheets after an accidental harm; in Task D, children open a small red box supposed to contain 1 Starburst, discover 4 inside, and may return the extras to the experimenter.",
-      why: "Latent profile analysis revealed three overarching strategies: payoff maximization, generic cooperation, and partner-contingent cooperation.",
-      camera: childPov.right,
-      station: 3,
-      autoPlay: true
-    }
-  ];
-
   /* ---- Single-task views: one apparatus at a time, centered on the table ---- */
   const soloCam = {
     overview: { pos: [0.0, 1.32, 0.92], look: [0, 0.62, 0.0] },
@@ -1619,17 +1812,74 @@ export function buildCoopBatteryProcedure() {
     );
   }
 
+  const bagsCam = {
+    wide: { pos: [-0.1, 1.9, -2.35], look: [0, 0.85, 0.05] },
+    talk: { pos: [-0.85, 1.75, -0.85], look: [0.15, 1.05, -0.05] },
+    own: { pos: [-0.55, 1.75, -1.4], look: [-0.05, 0.9, 0.08] },
+    row: { pos: [-0.65, 1.9, -1.6], look: [0.08, 0.95, 0.0] }
+  };
+
   const views = {
-    all: {
-      id: "all",
+    bags: {
+      id: "bags",
       station: null,
-      label: "Four-task battery",
-      tag: "All four tasks",
-      steps: allSteps,
+      rig: true,
+      label: "The bags",
+      tag: "Before the tasks",
       animOffset: 0,
-      animEnd: 5.2,
-      playLabel: "Animate 4-task battery",
-      clickTip: "Click any of the 4 apparatuses on the table to inspect"
+      animEnd: 0,
+      playLabel: "Play this step",
+      clickTip: "Click a bag to see whose it is",
+      steps: [
+        {
+          short: "1. Activities",
+          title: "A few activities today",
+          badge: "Before any of the four tasks",
+          body: "The experimenter explains, \"I have a few activities today, and in these activities, you'll get to take home some candy.\"",
+          why: "The bags are set up first, so the child knows where every candy from the activities will go.",
+          camera: bagsCam.wide,
+          stage: "intro",
+          showActor: true
+        },
+        {
+          short: "2. Your bag",
+          title: "A paper bag with a brown sticker",
+          badge: "Brown sticker = the child's bag",
+          body: "\"Here is a paper bag. I'll put this brown sticker on it so you know it's yours. Whatever candy you get will go in this bag for you to take with you at the end.\"",
+          why: "All of the candies the child keeps are put into the bag with the brown sticker, so it is clear those candies are theirs.",
+          camera: bagsCam.own,
+          stage: "own",
+          autoPlay: true
+        },
+        {
+          short: "3. Three other bags",
+          title: "Bags for three other children",
+          badge: "Gray, black, and white stickers",
+          body: "The experimenter brings out three more paper bags, with gray, black, and white stickers. \"These three bags are for three different girls. Each girl's bag has a different color on it, so that I know which bag belongs to which girl.\"",
+          why: "The other children are gender-matched to the participant. The child in this scene is a girl, so the bags belong to three girls.",
+          camera: bagsCam.row,
+          stage: "others",
+          autoPlay: true
+        },
+        {
+          short: "4. Later",
+          title: "They can't be here now",
+          badge: "They like candy, and they get their bags later",
+          body: "\"These three girls can't be here now, but they're actually going to get their bags later. Just like you, they really like candy.\"",
+          why: "The other children are not in the room. The child is told they will receive their bags, and that they like candy too.",
+          camera: bagsCam.talk,
+          stage: "later"
+        },
+        {
+          short: "5. Two questions",
+          title: "Two comprehension questions",
+          badge: "Checked before the tasks begin",
+          body: "The experimenter then asks two questions, to make sure the child understands that the other children also like candy, and that the other children will get their bags later.",
+          why: "The rest of the battery depends on the child knowing both of those things.",
+          camera: bagsCam.row,
+          stage: "check"
+        }
+      ]
     },
     fairness: {
       id: "fairness",
@@ -1991,14 +2241,14 @@ export function buildCoopBatteryProcedure() {
       ]
     }
   };
-  const viewOrder = ["all", "fairness", "trust", "forgiveness", "honesty"];
+  const viewOrder = ["bags", "fairness", "trust", "forgiveness", "honesty"];
   // Copy for the task cards and the page title shown above the 3D scene
   const taskCardInfo = {
-    all: {
+    bags: {
       tag: "Start here",
-      label: "Study overview",
-      heading: "Cooperation Task Battery",
-      blurb: "The five-society study and how the four tasks fit together"
+      label: "The bags",
+      heading: "Setting up the bags",
+      blurb: "Your brown bag, and three bags for other children"
     },
     fairness: {
       heading: "Fairness Task (Inequity Game)",
@@ -2017,7 +2267,7 @@ export function buildCoopBatteryProcedure() {
       blurb: "Return extra candies from a surprise box"
     }
   };
-  let view = views.all;
+  let view = views.bags;
 
   function tagAndRegister() {
     const entry = tagInspectable.apply(null, arguments);
@@ -2027,7 +2277,9 @@ export function buildCoopBatteryProcedure() {
   fairRig.tag(tagAndRegister);
   trustRig.tag(tagAndRegister);
   honestyRig.tag(tagAndRegister);
+  bagsRig.tag(tagAndRegister);
   function activeRig() {
+    if (view.id === "bags") return bagsRig;
     if (view.id === "fairness") return fairRig;
     if (view.id === "trust") return trustRig;
     if (view.id === "honesty") return honestyRig;
@@ -2050,7 +2302,7 @@ export function buildCoopBatteryProcedure() {
   });
 
   function layoutView() {
-    const solo = view.id !== "all";
+    const solo = view.id !== "overview";
     stationList.forEach(function (g, i) {
       if (!solo) {
         g.visible = true;
@@ -2069,6 +2321,7 @@ export function buildCoopBatteryProcedure() {
     fairRig.group.visible = view.id === "fairness";
     trustRig.group.visible = view.id === "trust";
     honestyRig.group.visible = view.id === "honesty";
+    bagsRig.group.visible = view.id === "bags";
     childSeat.visible = !activeRig();
     inspectables.forEach(function (entry, i) {
       if (!solo) {
@@ -2114,9 +2367,9 @@ export function buildCoopBatteryProcedure() {
     dataHref: "../studies/cooperative-behaviors/data/",
     paperHref: "../studies/cooperative-behaviors/files/Amir-et-al-cooperative-behaviors.pdf",
     hideIv: true,
-    playLabel: views.all.playLabel,
-    clickTip: views.all.clickTip,
-    steps: allSteps,
+    playLabel: views.bags.playLabel,
+    clickTip: views.bags.clickTip,
+    steps: views.bags.steps,
     taskViews: viewOrder.map(function (id) {
       const info = taskCardInfo[id] || {};
       return {
@@ -2128,14 +2381,14 @@ export function buildCoopBatteryProcedure() {
         stepCount: views[id].steps.length
       };
     }),
-    defaultTaskView: "all",
+    defaultTaskView: "bags",
     root: root,
     inspectables: inspectables,
     getTaskView: function () {
       return view.id;
     },
     setTaskView: function (id) {
-      view = views[id] || views.all;
+      view = views[id] || views.bags;
       api.steps = view.steps;
       api.playLabel = view.playLabel;
       api.clickTip = view.clickTip;
@@ -2172,7 +2425,7 @@ export function buildCoopBatteryProcedure() {
     update: function (t) {
       const pulse = 1 + Math.sin(t * 3.2) * 0.04;
       ring.scale.set(pulse, pulse, 1);
-      ring.visible = view.id === "all";
+      ring.visible = false;
 
       if (activeRig()) {
         activeRig().update(t);
