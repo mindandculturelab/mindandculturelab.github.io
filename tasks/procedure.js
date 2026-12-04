@@ -537,7 +537,11 @@ function markCurrentStep(index) {
   stepButtons.forEach(function (b, i) {
     if (i === index) {
       b.setAttribute("aria-current", "step");
-      b.scrollIntoView({ inline: "center", block: "nearest" });
+      const strip = b.parentElement;
+      if (strip) {
+        const left = b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2;
+        strip.scrollTo({ left: Math.max(0, left) });
+      }
     } else {
       b.removeAttribute("aria-current");
     }
