@@ -12,7 +12,7 @@ import {
 import { STUDY_META_BY_ID } from "./study-meta.js";
 
 /**
- * Play with Tools! — the pipe toy from the double-edged sword of pedagogy study.
+ * Novel Toy Exploration — the pipe toy from the double-edged sword of pedagogy study.
  * A peer demonstrates the squeaker: the green end slides in and out of the blue
  * tube and squeaks. The mirror, the light, and the piano (a tap on the green
  * piece on the board) are on the toy and are not demonstrated.

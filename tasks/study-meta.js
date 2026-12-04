@@ -60,7 +60,7 @@ export const STUDY_META = [
   {
     id: "peers-double-edged-sword",
     category: "in-person",
-    tabName: "Play with Tools!",
+    tabName: "Novel Toy Exploration",
     studyTitle: "Do peers wield the double-edged sword of pedagogy?",
     studyHref: "../studies/peers-double-edged-sword/"
   },
