@@ -252,14 +252,6 @@ export function buildInequityProcedure() {
       function (nowSec) { animStart = nowSec; }
     ),
     tagInspectable(
-      ddmBoard,
-      "ddm-board",
-      "Drift-Diffusion Model (DDM) Parameters (Figure 1)",
-      "The board traces the pull: a short wait, then the decision moving toward reject or accept.",
-      [0, 1.32, 1.08],
-      [0, 1.04, -0.34]
-    ),
-    tagInspectable(
       gameBoard,
       "seesaw-bowls",
       "Pivoting Seesaw Trays & Three Outcome Bowls",
@@ -274,8 +266,8 @@ export function buildInequityProcedure() {
       short: "1. Apparatus",
       title: "Two trays and three bowls",
       badge: "Green accepts · Red rejects",
-      body: "Two children sit face to face. They do not touch the trays while the food is placed, they do not talk, and they wait until the end to eat. A stick rests across the trays. The child may pull a handle only after the experimenter lifts the stick. Green tips the food into the two bowls. Red drops it into the center, and nobody keeps it. Food that is kept is moved to side bowls.",
-      why: "The experimenter shows both handles before any choice: green, the treats fall into the bowls; red, they drop into the middle.",
+      body: "Two children sit face to face. They learn how the handles work: if the child pulls the green handle, the treats go into both of their bowls. If the red handle is pulled, the platforms tilt in, and the treats go in the middle bowl and get discarded.",
+      why: "Participants can either accept or reject different reward allocations.",
       camera: { pos: [1.25, 2.7, 1.65], look: [0, 0.78, 0] },
       condition: "EQ"
     },
@@ -284,7 +276,7 @@ export function buildInequityProcedure() {
       title: "One each, then one and none",
       badge: "1–1, then 1–0 and 0–1",
       body: "Practice starts with one treat for each child. Then, in either order, one for the actor and none for the other child, and none for the actor and one for the other child. The experimenter always places the other child's treats first. If the actor uses only one handle, they get one more one-each trial and are asked to show the handle they have not used.",
-      why: "These three trials are real treats, and they teach both handles.",
+      why: "",
       camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
       condition: "EQ"
     },
@@ -292,8 +284,8 @@ export function buildInequityProcedure() {
       short: "3. Four and one",
       title: "Some pairs: the actor would get 4",
       badge: "Assigned to one pair",
-      body: "Each pair is assigned one kind of unequal trial. In this one, the actor's tray has 4 treats and the other child's tray has 1. Equal trials of 1 and 1 are mixed in with those.",
-      why: "Rejecting 4 and 1 costs the actor their own larger share, and the other child gets nothing either.",
+      body: "Each pair is assigned one kind of unequal trial. In one, the actor's tray has 4 treats and the other child's tray has 1. Equal trials of 1 and 1 are mixed in with those.",
+      why: "This is known as advantageous inequity (AI), because the actor benefits from the unequal distribution.",
       camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
       condition: "AI"
     },
@@ -302,18 +294,8 @@ export function buildInequityProcedure() {
       title: "Other pairs: the actor would get 1",
       badge: "The other assigned split",
       body: "Other pairs see the opposite split: 1 treat for the actor and 4 for the other child, again mixed with trials of 1 and 1. A child sees only one of these two unequal splits.",
-      why: "The handles, the stick, and the bowls stay the same. Only the numbers on the trays change.",
+      why: "This is known as disadvantageous inequity (DAI), because the actor receives less than an equal split.",
       camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
-      condition: "DI"
-    },
-    {
-      short: "5. The blocks",
-      title: "Equal trials are mixed in",
-      badge: "12 trials, or 16",
-      body: "In India and Peru, children do a block of 6 equal trials and a block of 6 unequal trials, in either order. At the other sites, children do 16 trials: eight with a higher-value food and eight with a lower-value food, and within each of those, four equal and four unequal.",
-      why: "Pull the red handle to see a rejection: both trays empty into the center bowl.",
-      camera: { pos: [1.15, 2.7, 1.55], look: [0, 0.86, -0.06] },
-      autoPlay: true,
       condition: "DI"
     }
   ];
@@ -358,7 +340,7 @@ export function buildInequityProcedure() {
       ]
     },
     playLabel: "Pull lever & trace DDM",
-    clickTip: "Click the Green/Red handles, seesaw bowls, or DDM board to inspect",
+    clickTip: "Click the Green/Red handles or seesaw bowls to inspect",
     steps: steps,
     root: root,
     inspectables: inspectables,

@@ -18,6 +18,7 @@
     "Dorsa Amir": {
       role: "Assistant Professor of Psychology & Neuroscience, Duke University · Principal Investigator",
       education: "PhD in Anthropology, Yale University",
+      bio: "Culture and cognition",
       links: [
         { label: "Website", href: "https://www.dorsaamir.com/" },
         { label: "Google Scholar", href: "https://scholar.google.com/citations?user=0r5bdCYAAAAJ" },
@@ -26,22 +27,32 @@
       ]
     },
     "Julia Smith": {
-      role: "Postdoctoral Scholar in Psychology & Neuroscience, Duke University",
-      education: "Cross-Cultural Moral & Cognitive Development · Mind & Culture Lab ('24–'26)",
+      role: "Visiting Professor, Sarah Lawrence College · Previous postdoc",
+      education: "PhD in Psychology, University of Michigan",
+      bio: "Morality and the self · Mind & Culture Lab ('24–'26)",
       links: [
         { label: "ORCID", href: "https://orcid.org/0000-0001-8788-6948" },
         { label: "Email", href: "mailto:julia.m.smith@duke.edu" }
       ]
     },
     "Alissa Rivero": {
-      role: "PhD Student in Developmental Psychology, Duke University · NSF GRFP Fellow",
-      education: "B.A. Psychology (Minor: Evolutionary Anthropology), Duke University · Advisors: Dorsa Amir & Michael Tomasello",
-      bio: "Developmental psychologist studying how we can best structure childhood to cultivate children's motivation, creativity, and exploration.",
+      role: "PhD Student in Psychology & Neuroscience, Duke University · NSF GRFP Fellow",
+      bio: "Exploration, creativity, and motivation · Mind & Culture Lab ('25-present)",
       links: [
         { label: "Website", href: "https://alissarivero.github.io/" },
         { label: "CV", href: "https://alissarivero.github.io/cv/" },
         { label: "Email", href: "mailto:alissa.rivero@duke.edu" }
       ]
+    },
+    "Julia Bainbridge": {
+      role: "Former lab manager · Mind & Culture Lab ('24–'25)"
+    },
+    "Gita Paladugu": {
+      role: "Lab manager · Mind & Culture Lab ('25-present)"
+    },
+    "Serena Spada": {
+      role: "PhD Student in Psychology & Neuroscience, Duke University",
+      bio: "Moral development · Mind & Culture Lab ('25-present)"
     }
   };
   var gallery = document.querySelector("[data-people-gallery]");

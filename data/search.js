@@ -32,7 +32,11 @@
     { id: "morality", label: "Morality" },
     { id: "cooperation", label: "Cooperation" },
     { id: "generosity", label: "Generosity" },
-    { id: "decision-making", label: "Decision making" }
+    { id: "decision-making", label: "Decision-making" },
+    { id: "social-cognition", label: "Social Cognition" },
+    { id: "randomization", label: "Randomization" },
+    { id: "creativity", label: "Creativity" },
+    { id: "persistence", label: "Persistence" }
   ];
 
   var studies = [];

@@ -363,8 +363,8 @@ export function buildTsaProcedure() {
     tagInspectable(
       boxGroup,
       "square-box",
-      "Pure Coordination Task box (40 × 40 cm)",
-      "Velcroed to the center of the compact toddler table so children cannot twist it to peek at peers' sides. Each vertical wall has a concealed magnetic socket; only when all active partners place matching keys does the hinged glass lid unlock to release two brass coins per child.",
+      "Pure Coordination Task box",
+      "Velcroed to the center of the compact toddler table so children cannot twist it to peek at peers' sides. Keys are placed on the side of the box such that children cannot see each other(s)’ choice(s).",
       [0.48, 1.48, 1.18],
       [0, 0.72, 0],
       function (nowSec) {
@@ -375,7 +375,7 @@ export function buildTsaProcedure() {
       musicStation,
       "music-box",
       "Coin-Activated Music Box",
-      "Positioned near the table to make the shared reward tangible without language-heavy explanation. Dropping a brass token into the top slot plays a celebratory melody—motivating every child during individual training and peer trials.",
+      "When coins are dropped into the music box, it makes a fun sound, motivating children to work together to open the box.",
       [1.75, 1.28, -0.08],
       [1.18, 0.62, -0.92],
       function (nowSec) {
@@ -384,31 +384,13 @@ export function buildTsaProcedure() {
     )
   );
 
-  Object.keys(people).forEach(function (id) {
-    const p = people[id];
-    [p.redKey, p.blueKey, p.pigKey, p.cowKey, sockets[id].colorMesh, sockets[id].animalMesh].forEach(function (mesh) {
-      const entry = tagInspectable(
-        mesh,
-        "magnetic-keys",
-        "Magnetic Choice Keys (Red/Blue & Pig/Cow)",
-        "Each child receives an identical pair of circular magnetic keys on the table edge (red & blue on Trials 1–3; pig & cow on Trial 4). Sticking a key onto one's own vertical side of the square box hides that choice from partners, requiring genuine coordination.",
-        [-0.85, 1.32, 0.88],
-        [-0.25, 0.66, 0.05],
-        function (nowSec) {
-          keyMatchStart = nowSec;
-        }
-      );
-      if (inspectables.length < 3) inspectables.push(entry);
-    });
-  });
-
   const steps = [
     {
       short: "1. Apparatus",
       title: "The coordination box",
       badge: "Two coins for each child",
-      body: "Same-aged peers sit around a child-sized square table. On it is a wooden box with a clear lid, brass coins, and a music box nearby. This walkthrough starts with two children.",
-      why: "The box is the same whether two children or three have to match.",
+      body: "Same-aged peers sit around a square table. On it is a locked wooden box with a clear lid. Inside are two coins per child that can be used to make music in the nearby music box.",
+      why: "",
       camera: { pos: [0.18, 2.35, 2.65], look: [0.08, 0.68, -0.06] },
       mode: "color",
       boxVisible: true,
@@ -417,11 +399,11 @@ export function buildTsaProcedure() {
       condition: "dyad"
     },
     {
-      short: "2. Training",
+      short: "2. Individual Training",
       title: "Individual training with adults",
       badge: "Matched to criterion before peer trials",
-      body: "Before peers sit together, each child completes individual training: dropping brass coins into the music box (click the music box to hear/see it!), matching red and blue magnets to criterion, and unlocking the square box with adult scaffolding.",
-      why: "Training every child to criterion ensures any group difficulty reflects peer decision coordination—not confusion about the matching rule.",
+      body: "Before peers sit together, each child completes individual training: children learn how to match colors, as well as how to open the locked box by placing the same color key as their adult partner.",
+      why: "Ensures all participants could complete the task with an adult.",
       camera: { pos: [-1.55, 2.7, 1.65], look: [-0.2, 0.72, -0.05] },
       mode: "color",
       boxVisible: true,
@@ -429,11 +411,11 @@ export function buildTsaProcedure() {
       bubbles: false
     },
     {
-      short: "3. Warm-up",
-      title: "Two children practice together",
+      short: "3. Group Warm-up",
+      title: "Children practice together",
       badge: "The box waits 10 seconds",
-      body: "Two children sit together with red and blue magnetic keys on the table, and no box yet. The experimenter says, “Pick your color… Remember, you all need to pick the same color,” and waits 10 seconds before setting the box down.",
-      why: "Holding the box back gives the two children time to agree before a magnet goes down.",
+      body: "Children sit together with red and blue magnetic keys on the table, and no box yet. The experimenter says, “Pick your color… Remember, you all need to pick the same color,” and waits 10 seconds before setting the box down.",
+      why: "To encourage children to coordinate on a color before attempting to open the box.",
       camera: { pos: [0.1, 2.25, 2.45], look: [0, 0.66, 0] },
       mode: "color",
       boxVisible: false,
@@ -445,8 +427,8 @@ export function buildTsaProcedure() {
       short: "4. Key Matching",
       title: "Two children match hidden keys",
       badge: "Each child picks a side the other cannot see",
-      body: "Each child sticks one magnet to their own wall of the box, out of the other child's sight. If the keys do not match, the lid stays locked until they switch to the same color and the coins come out.",
-      why: "The box blocks each child's view of the other side, so they have to talk, point, or check.",
+      body: "Each child sticks one magnet to their side of the box, out of the other child's sight. If the keys do not match, the lid stays locked.",
+      why: "",
       camera: { pos: [1.45, 2.7, 1.85], look: [0.05, 0.7, -0.05] },
       mode: "color",
       boxVisible: true,
@@ -457,10 +439,10 @@ export function buildTsaProcedure() {
     },
     {
       short: "5. Three children",
-      title: "A third child joins",
-      badge: "Three sides of the box",
-      body: "A third child sits down. Each child still chooses a key the others cannot see, so all three have to pick the same color before the lid opens.",
-      why: "The box does not change. What changes is that three choices now have to match.",
+      title: "Three matching keys",
+      badge: "Manipulation: dyads versus triads",
+      body: "We manipulated whether children completed the task in dyads (pairs) or triads (groups of three).",
+      why: "",
       camera: { pos: [0.08, 2.73, 2.45], look: [0, 0.78, -0.04] },
       mode: "color",
       boxVisible: true,
@@ -470,9 +452,9 @@ export function buildTsaProcedure() {
     },
     {
       short: "6. Pig and cow",
-      title: "The last trial uses animal keys",
+      title: "Generalization trial",
       badge: "No extra instruction",
-      body: "Red and blue magnets are replaced with pig and cow magnets. The three children still have to match, without being told the rule again.",
+      body: "Red and blue magnets are replaced with pig and cow magnets. The three children still have to match, without being explicitly told to do so.",
       why: "New pictures mean a child cannot simply repeat the color that worked last time.",
       camera: { pos: [0.15, 2.6, 2.25], look: [0, 0.7, 0.02] },
       mode: "animal",
@@ -558,7 +540,7 @@ export function buildTsaProcedure() {
       ]
     },
     playLabel: "Watch key matching",
-    clickTip: "Click the square box, music box, or keys to inspect",
+    clickTip: "Click the square box or music box to inspect",
     steps: steps,
     root: root,
     inspectables: inspectables,

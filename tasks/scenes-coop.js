@@ -1824,8 +1824,8 @@ export function buildCoopBatteryProcedure() {
           short: "1. Activities",
           title: "A few activities today",
           badge: "Before any of the four tasks",
-          body: "The experimenter says there are a few activities today, and the child can take candy home from them. The child tries one Skittle and one Starburst. Each community uses one color of each. The activities continue if the child likes the candy enough to play.",
-          why: "The bags are set up first, so the child knows where every candy from the activities will go.",
+          body: "The experimenter says there are a few activities today, and the child can take candy home from them.",
+          why: "",
           camera: bagsCam.wide,
           stage: "intro",
           showActor: true
@@ -1835,7 +1835,7 @@ export function buildCoopBatteryProcedure() {
           title: "A paper bag with a brown sticker",
           badge: "Brown sticker = the child's bag",
           body: "\"Here is a paper bag. I'll put this brown sticker on it so you know it's yours. Whatever candy you get will go in this bag for you to take with you at the end.\"",
-          why: "All of the candies the child keeps are put into the bag with the brown sticker, so it is clear those candies are theirs.",
+          why: "",
           camera: bagsCam.own,
           stage: "own",
           autoPlay: true
@@ -1855,7 +1855,7 @@ export function buildCoopBatteryProcedure() {
           title: "They can't be here now",
           badge: "They like candy, and they get their bags later",
           body: "\"These three girls can't be here now, but they're actually going to get their bags later. Just like you, they really like candy.\"",
-          why: "The other children are not in the room. The child is told they will receive their bags, and that they like candy too.",
+          why: "",
           camera: bagsCam.talk,
           stage: "later"
         },
@@ -2216,27 +2216,27 @@ export function buildCoopBatteryProcedure() {
       tag: "Start here",
       label: "Intro",
       heading: "Intro",
-      blurb: "Your brown bag, and three bags for other children"
+      blurb: ""
     },
     fairness: {
       label: "Fairness task",
       heading: "Fairness Task (Inequity Game)",
-      blurb: "Accept or reject splits of Skittles. The other child is a gray-sticker bag."
+      blurb: ""
     },
     trust: {
       label: "Trust task",
       heading: "Trustworthiness Task",
-      blurb: "Share six candies after a partner gave up their tool"
+      blurb: ""
     },
     forgiveness: {
       label: "Forgiveness task",
       heading: "Forgiveness Task",
-      blurb: "A previous child already drew on the five sheets, by accident, and is sorry"
+      blurb: ""
     },
     honesty: {
       label: "Honesty task",
       heading: "Honesty Task",
-      blurb: "Return extra candies from a surprise box"
+      blurb: ""
     }
   };
   let view = views.bags;

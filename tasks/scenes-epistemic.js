@@ -274,22 +274,6 @@ export function buildEpistemicProcedure() {
       [-0.18, 1.08, 0.48],
       [-0.18, 0.66, 0.02],
       function () { die.rotation.x += Math.PI / 2; die.rotation.z += Math.PI / 2; }
-    ),
-    tagInspectable(
-      diagramCard,
-      "figure1-card",
-      "Figure 1 Counterbalanced Sequence Card",
-      "Presented in counterbalanced order (Version A vs. Version B): Roll-Then-Guess shows the die rolled first followed by the yellow speech-bubble guess; Guess-Then-Roll shows the guess first followed by the die roll.",
-      [0.22, 1.1, 0.5],
-      [0.25, 0.63, 0.03]
-    ),
-    tagInspectable(
-      rewardGroup,
-      "reward-tray",
-      "Prize Tray (Stickers & Candies)",
-      "Makes the critical test trial a real, incentive-compatible game of chance: matching the hidden number wins an immediate prize, contrasting live decisions against prior hypothetical adult vignettes.",
-      [-0.35, 1.1, 0.42],
-      [-0.44, 0.64, -0.18]
     )
   );
 
@@ -298,28 +282,28 @@ export function buildEpistemicProcedure() {
       short: "1. Die & Dots",
       title: "Count the dots, then practice a roll",
       badge: "Dots from 1 to 6",
-      body: "The researcher asks whether the child has seen a die, shows each side of a white six-sided die, and counts the dots from 1 to 6 with the child. The researcher rolls it twice and says the top number is the outcome. Then the child rolls it twice.",
-      why: "Every child, including a child who has never seen a die, starts from the same practice.",
+      body: "Because children from some cultures had not seen a die before, the researcher asks whether the child has seen a die. If not, the experimenter teaches them how the die works. Then the child rolls it twice.",
+      why: "Every child, including a child who has never seen a die, starts from the same knowledge base.",
       camera: childPov.overview,
       covered: false,
       bubble: false
     },
     {
-      short: "2. Cup Check",
-      title: "The cup hides the roll",
+      short: "2. Opaque cup",
+      title: "The cup hides the outcome",
       badge: "Shake, then flip the cup down",
       body: "The researcher shakes the die inside the opaque cup and flips it upside-down on the mat so the number stays hidden.",
-      why: "The cup makes a finished roll, and a roll that has not happened yet, look different.",
+      why: "",
       camera: childPov.left,
       covered: true,
       bubble: false
     },
     {
-      short: "3. Figure 1 Card",
+      short: "3. Guess & roll",
       title: "Two game versions & practice rounds",
       badge: "Counterbalanced diagram (Figure 1)",
-      body: "A printed card shows Roll-Then-Guess on top and Guess-Then-Roll below, in either order. The child plays one practice round of each, in random order. Then there is one test: the child picks which version to play, and that game is played. A matching number wins a sticker or a candy.",
-      why: "Both versions are practiced before the child chooses which one to play.",
+      body: "Children were shown two ways of playing the game in counterbalanced order: Roll-Then-Guess and Guess-Then-Roll. Then, children pick which version to play.",
+      why: "",
       camera: childPov.right,
       covered: false,
       bubble: false
@@ -328,8 +312,8 @@ export function buildEpistemicProcedure() {
       short: "4. Roll, then guess",
       title: "Roll-Then-Guess",
       badge: "The die is rolled before the guess",
-      body: "In Roll-Then-Guess, the die is shaken under the cup first, so a number already exists, and then the child guesses it.",
-      why: "The outcome is already determined. What the child does not know is which number it is.",
+      body: "In Roll-Then-Guess, the die is shaken under the cup first, so the outcome is already physically decided, and then the child guesses it.",
+      why: "The outcome is already determined. The child does not know what the outcome is (epistemic uncertainty).",
       camera: childPov.close,
       covered: true,
       bubble: true,
@@ -340,8 +324,8 @@ export function buildEpistemicProcedure() {
       short: "5. Guess, then roll",
       title: "Guess-Then-Roll",
       badge: "The guess comes before the roll",
-      body: "In Guess-Then-Roll, the child guesses first and the die is rolled afterward, so the number does not exist yet.",
-      why: "The die, the cup, and the prize stay the same. Only the order of the roll and the guess changes.",
+      body: "In Guess-Then-Roll, the child guesses first and the die is rolled afterward, so the outcome has not been decided at the time of the guess.",
+      why: "This represents a preference for physical over epistemic uncertainty.",
       camera: childPov.close,
       covered: true,
       bubble: true,
@@ -397,7 +381,7 @@ export function buildEpistemicProcedure() {
       ]
     },
     playLabel: "Play dice round",
-    clickTip: "Click the cup, die, Figure 1 card, or prize tray to inspect",
+    clickTip: "Click the cup or die to inspect",
     steps: steps,
     root: root,
     inspectables: inspectables,

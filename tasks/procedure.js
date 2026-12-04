@@ -504,7 +504,8 @@ function applyGuideCopy(st) {
   updateProgress(st.index, st.total);
   titleEl.textContent = st.title;
   bodyEl.textContent = st.body;
-  whyEl.textContent = st.why;
+  whyEl.textContent = st.why || "";
+  if (whyEl.parentElement) whyEl.parentElement.hidden = !st.why;
   prevBtn.disabled = st.index === 0;
   nextBtn.disabled = st.index >= st.total - 1;
   markCurrentStep(st.index);
@@ -587,7 +588,8 @@ function applyStep(idx) {
   updateProgress(stepIndex, activeProc.steps.length);
   titleEl.textContent = st.title;
   bodyEl.textContent = st.body;
-  whyEl.textContent = st.why;
+  whyEl.textContent = st.why || "";
+  if (whyEl.parentElement) whyEl.parentElement.hidden = !st.why;
   updateNavForWalk();
   updateExploreLink();
 
