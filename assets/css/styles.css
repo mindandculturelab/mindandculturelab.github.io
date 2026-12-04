@@ -208,8 +208,21 @@ a {
   color: var(--sage-ink);
 }
 
+.site-nav a.nav-participate {
+  margin-left: 0.35rem;
+  background: var(--terracotta);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(224, 140, 60, 0.32);
+}
+
+.site-nav a.nav-participate:hover,
+.site-nav a.nav-participate[aria-current="page"] {
+  background: var(--terracotta-deep);
+  color: #fff;
+}
+
 .site-nav a.nav-external {
-  margin-left: 0.3rem;
+  margin-left: 0.35rem;
   border: 1px solid var(--line-strong);
   background: var(--paper);
   color: var(--ink);
@@ -219,6 +232,69 @@ a {
   border-color: var(--sage-ink);
   background: var(--sage-soft);
   color: var(--sage-ink);
+}
+
+.participate-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding: 0.4rem 0 4.5rem;
+}
+
+.participate-choice {
+  min-width: 0;
+  padding: 1.45rem 1.5rem 1.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+
+.participate-choice h2 {
+  margin: 0 0 1rem;
+  font-family: var(--display);
+  font-size: clamp(1.45rem, 2vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.participate-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.participate-option:hover {
+  border-color: var(--terracotta);
+  background: #fff8f1;
+}
+
+.participate-option-name {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.participate-option-meta {
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.participate-empty {
+  margin: 0;
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  background: var(--bg-warm);
+  color: var(--muted);
+  font-size: 1.05rem;
+  font-weight: 650;
 }
 
 /* Shared Hero & Typography */
@@ -4114,10 +4190,15 @@ main > .section + .contact-band {
     box-shadow: var(--shadow-hover);
   }
 
+  .site-nav a.nav-participate,
   .site-nav a.nav-external {
     margin-left: 0;
     margin-top: 0.2rem;
     text-align: center;
+  }
+
+  .participate-choices {
+    grid-template-columns: 1fr;
   }
 
   .site-nav.is-open {
