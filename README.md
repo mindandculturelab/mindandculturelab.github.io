@@ -48,6 +48,86 @@ Three planes share the catalog and otherwise stay separate.
 
 The paper deposit never feeds a chart directly. There is no script in this repo that rebuilds a serving table from a CSV.
 
+## Data engineering
+
+Each heading below is a part of a data-engineering system, followed by the piece of this site that does that job. The site is a static publication of small tables. A warehouse, a message queue, a scheduler, and a container are the wrong tools for that job, and this repo does not include them.
+
+### Project repository and collaboration
+
+The public repository is [mindandculturelab/mindandculturelab.github.io](https://github.com/mindandculturelab/mindandculturelab.github.io). `main` is the branch GitHub Pages publishes. The git history is the change log: each commit is a reviewable change to pages, tables, or procedure code. [LICENSE](LICENSE) is MIT. [.gitignore](.gitignore) keeps `.env` files and editor metadata out of the tree.
+
+Work lands by editing the files, committing, and pushing to `origin`. Shared header and footer markup is copied from one source by [scripts/sync-site-chrome.py](scripts/sync-site-chrome.py), so a navigation change is one edit plus that script, rather than a hand edit on every HTML file. The repository does not ship an issue template, a review bot, or a pull-request check.
+
+### Data ingestion
+
+Ingestion here is a batch file drop done by a person. A published study arrives as two check-ins. `studies/<id>/files/` receives the paper deposit: CSV or spreadsheet, the R or Python script that analyzed it, and PDFs. `studies/<id>/data/` receives the narrower JSON table the site will chart. Nothing polls an API, a database, or a queue.
+
+Checking the files in is the ingest step. The catalog record in [data/studies.json](data/studies.json) is what makes that study visible. The data browser, the topic directory, and the globe all read the catalog. A file that is in the tree but missing from the catalog does not appear as a study.
+
+### Data storage
+
+Git is the system of record. GitHub Pages is the copy a visitor reads. The same three stores from the architecture diagram stay separate:
+
+- `studies/<id>/files/` is the paper deposit. The website does not chart it.
+- `studies/<id>/data/records.json` is the serving table. The coordination study uses `studies/tsa/data/trials.json` instead.
+- `data/studies.json` and `data/sites.json` are the catalogs: one record per study, and one record per field site.
+
+These tables are small enough to ship as JSON. The largest explorer table is inequity aversion, 808 child rows. `pid` on a row is a participant code from the paper deposit, not a name. Versioning is git history. There is no separate warehouse, and there is no database to migrate.
+
+### Data querying
+
+Queries run in the browser over one table that has already been fetched. [assets/js/study-explorer.js](assets/js/study-explorer.js) loads the study’s JSON, then `filteredRecords()` keeps a row only when every active filter matches. A filter is either equality on a field or a `match` function supplied by that study’s `config.js`. Filter ids match the `<select>` ids on the explorer page. Changing a filter recomputes the summary and redraws the SVG figures from the rows that remain.
+
+The topic directory and [data/search.js](data/search.js) query the catalog the same way: in memory, over `studies.json`, by keyword, age, and person. The coordination study is the exception. [studies/tsa/data/charts.js](studies/tsa/data/charts.js) fetches `trials.json` and draws its own bars. There is no SQL layer. The largest table is 808 rows, and every query is the set of rows the visitor just filtered.
+
+### Data transformation and analysis
+
+Two transforms exist, and they are not chained.
+
+The paper analyses live in `studies/<id>/files/`. They are R, R Markdown, and, for the inequity drift-diffusion models, Python with HDDM. Those scripts are the published analysis. This repository does not rerun them, and nothing in the tree rebuilds a serving table from a CSV. Inequity is the clearest case. `files/all.countries.rxn.time.FINAL.KMC.with.new.ids.csv` is trial grain, 11,989 data rows. The serving table is child grain, 808 rows. `meta.totalTrials` is 11,931, which equals the sum of the `trials` field. Editing the CSV leaves the chart unchanged until someone edits `records.json`.
+
+The live transform is in the browser, on the rows that passed the filters. Each study’s `computeStats` uses the shared helpers: `meanOf`, `statsOf` (a mean and a 1.96·SE interval), `countValid`, and the chart drawers `renderBarChart`, `renderLineGridChart`, `renderMarkedLines`, `renderScatter`, and `renderStrip`. Nulls are skipped in means. A missing measure is `null`, not zero, and the row still counts as a row.
+
+### Architecture and orchestration
+
+The shape of the system is the Architecture section above: HTML pages, the two catalogs, the serving tables, the paper deposits, and one procedure module loaded on demand.
+
+Orchestration is the order of a deploy and the order of a page load. Pushing `main` is the release. GitHub Pages publishes that tree as static files. An explorer page then runs in a fixed order: `config.js` assigns `window.STUDY_EXPLORER_CONFIG`, `study-explorer.js` starts, `fetch` loads the JSON, and a filter change calls `computeStats` and `renderCharts`. On `/tasks/`, [tasks/procedure.js](tasks/procedure.js) reads `?study=` and dynamic-imports that one scene module. A workflow engine is the wrong tool here. Releases are infrequent, a person checks the serving table before it is committed, and no job has to run on a clock.
+
+### Containerization, CI/CD, and testing
+
+Continuous delivery is GitHub Pages. A push to `main` is the deploy, and there is no build step in front of it. The runtime is the visitor’s browser plus a static file host, so the repository has no Dockerfile and no image to build. A container would only wrap a server this site does not run. Local preview is:
+
+```bash
+python3 -m http.server 8765
+```
+
+Open `http://localhost:8765/`. Explorers load JSON with `fetch`, so a file opened directly from disk will not show the tables.
+
+There is no automated test job. The checks that do exist are the serving-table contract later in this file (grain, keys, and nulls for each table) and loading an explorer in a browser, where a broken JSON file shows up as an empty figure.
+
+### Undercurrents of data engineering
+
+These are the concerns that sit under the lifecycle in *Fundamentals of Data Engineering* (Reis and Housley). Each one is already a property of this repo.
+
+**Security.** The site is public and read-only, served over HTTPS by GitHub Pages. There are no accounts and no write API. [.gitignore](.gitignore) ignores `.env` and `.env.*`, so a local secret is not part of the tree. Participant identifiers in the serving tables are codes (`pid`), not names.
+
+**Data management.** [data/studies.json](data/studies.json) is the metadata store: title, leads, topic, keywords, ages, downloads, and whether an explorer or a procedure exists. Grain and keys for each serving table are listed under Serving-table contract. A measure that was not collected is JSON `null`. Seven studies (`has`, `search`, `true-self`, `create`, `sas`, `peers-double-edged-sword`, `directive-adults`) have catalog records and study pages and no serving table, because collection is still open. `search` and `peers-double-edged-sword` still have 3D procedures.
+
+**DataOps.** Every table and page is a versioned file, and one branch publishes. There is no scheduled job that can drift away from the file a person reviewed. The cost of that choice is the one already stated: a change to a deposited CSV does not flow through to a chart.
+
+**Data architecture.** Pages, data, and procedures share the catalog and otherwise stay separate. Scene modules do not import one another. An explorer reads one study’s JSON, not the whole deposit.
+
+**Orchestration.** The deploy-on-push and the page-load order in Architecture and orchestration are the whole schedule.
+
+**Software engineering.** One shared explorer, [assets/js/study-explorer.js](assets/js/study-explorer.js), draws every open dataset except the coordination study. Each of those studies keeps its own `studies/<id>/data/config.js`. Procedure code is one module per study under `tasks/scenes-*.js`, with shared props in [tasks/scene-kit.js](tasks/scene-kit.js). Layout that must match across pages is copied by [scripts/sync-site-chrome.py](scripts/sync-site-chrome.py).
+
+### Additional components and tools
+
+Three.js 0.170, loaded from jsDelivr, draws the task procedures and the field-site globe. Charts on the data pages are SVG built in the page by the helpers in `study-explorer.js`, not by a chart library. Google Fonts and [site-config.js](site-config.js) are presentation. `site-config.js` holds the public origin used for canonical URLs. They are not on the data path.
+
+The analysis stack stays with the papers. R, R Markdown, and Python with HDDM live under `studies/<id>/files/` and are not imported by the site. [scripts/generate-procedure-thumbs.py](scripts/generate-procedure-thumbs.py) is an offline helper. The thumbnails a visitor sees are captured in the browser by [tasks/procedure.js](tasks/procedure.js) from the apparatus bounds of the loaded scene.
+
 ## Key components
 
 | Component | Path | Role |
