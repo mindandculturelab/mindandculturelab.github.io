@@ -201,19 +201,100 @@ const simBand = document.getElementById("task-simulation");
 
 function setThumbExtrasVisible(root, visible) {
   root.traverse(function (obj) {
-    if (obj.userData && (obj.userData.thumbHide || obj.userData.isActor)) {
-      if (!visible) {
-        // Remember prior visibility (e.g. the participant model is hidden in first-person views)
-        obj.userData.thumbPrevVisible = obj.visible;
-        obj.visible = false;
-      } else if (obj.userData.thumbPrevVisible !== undefined) {
-        obj.visible = obj.userData.thumbPrevVisible;
-        delete obj.userData.thumbPrevVisible;
-      } else {
-        obj.visible = true;
-      }
+    const chrome = obj.userData && obj.userData.thumbHide && (obj.isSprite || obj.isMesh);
+    if (!chrome) return;
+    if (!visible) {
+      obj.userData.thumbPrevVisible = obj.visible;
+      obj.visible = false;
+    } else if (obj.userData.thumbPrevVisible !== undefined) {
+      obj.visible = obj.userData.thumbPrevVisible;
+      delete obj.userData.thumbPrevVisible;
+    } else {
+      obj.visible = true;
     }
   });
+}
+
+const taskBox = new THREE.Box3();
+const meshBox = new THREE.Box3();
+const fitCenter = new THREE.Vector3();
+const fitDir = new THREE.Vector3();
+const fitCorner = new THREE.Vector3();
+const fitProj = new THREE.Vector3();
+
+function stageAspect() {
+  const width = stage.clientWidth || 16;
+  const height = stage.clientHeight || 10;
+  return width / Math.max(height, 1);
+}
+
+function isShown(obj) {
+  let cur = obj;
+  while (cur) {
+    if (!cur.visible) return false;
+    cur = cur.parent;
+  }
+  return true;
+}
+
+function visibleTaskBounds(root) {
+  taskBox.makeEmpty();
+  root.updateWorldMatrix(true, true);
+  root.traverse(function (obj) {
+    if (!obj.isMesh || !obj.geometry || !isShown(obj)) return;
+    if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
+    meshBox.copy(obj.geometry.boundingBox).applyMatrix4(obj.matrixWorld);
+    taskBox.union(meshBox);
+  });
+  return taskBox;
+}
+
+function viewFitsTask(box, pos, look, aspect, pad) {
+  camera.position.copy(pos);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(look);
+  camera.aspect = aspect;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  const min = box.min;
+  const max = box.max;
+  for (let x = 0; x < 2; x += 1) {
+    for (let y = 0; y < 2; y += 1) {
+      for (let z = 0; z < 2; z += 1) {
+        fitCorner.set(x ? max.x : min.x, y ? max.y : min.y, z ? max.z : min.z);
+        fitProj.copy(fitCorner).project(camera);
+        if (fitProj.z < -1 || fitProj.z > 1) return false;
+        if (Math.abs(fitProj.x) > 1 - pad || Math.abs(fitProj.y) > 1 - pad) return false;
+      }
+    }
+  }
+  return true;
+}
+
+function placeCameraAroundTask(box, pos, look, aspect, direction, pad) {
+  box.getCenter(fitCenter);
+  fitDir.copy(direction);
+  if (fitDir.lengthSq() < 1e-6) fitDir.set(0.5, 0.75, 1);
+  if (fitDir.y < 0.28) fitDir.y = 0.28;
+  fitDir.normalize();
+  let near = 0.35;
+  let far = 24;
+  for (let i = 0; i < 16; i += 1) {
+    const mid = (near + far) / 2;
+    fitProj.copy(fitCenter).addScaledVector(fitDir, mid);
+    if (viewFitsTask(box, fitProj, fitCenter, aspect, pad)) far = mid;
+    else near = mid;
+  }
+  pos.copy(fitCenter).addScaledVector(fitDir, far);
+  look.copy(fitCenter);
+}
+
+function widenCameraToTask(root, pos, look, aspect) {
+  const box = visibleTaskBounds(root);
+  if (box.isEmpty()) return;
+  if (viewFitsTask(box, pos, look, aspect, 0.04)) return;
+  fitDir.copy(pos).sub(look);
+  placeCameraAroundTask(box, pos, look, aspect, fitDir, 0.08);
 }
 
 function isFlat2d(proc) {
@@ -265,49 +346,29 @@ function captureProcedureThumb(proc) {
   if (typeof proc.setStep === "function") {
     proc.setStep(0, 0);
   }
-  // Frame the primary apparatus for a clean task-only preview.
-  const focus = proc.inspectables && proc.inspectables[0];
-  if (focus && focus.focusPos && focus.focusLook) {
-    camera.position.set(focus.focusPos[0], focus.focusPos[1], focus.focusPos[2]);
-    camera.lookAt(focus.focusLook[0], focus.focusLook[1], focus.focusLook[2]);
-  } else {
-    const st = proc.steps[0];
-    camera.position.set(st.camera.pos[0], st.camera.pos[1], st.camera.pos[2]);
-    camera.lookAt(st.camera.look[0], st.camera.look[1], st.camera.look[2]);
+  setThumbExtrasVisible(proc.root, false);
+  const box = visibleTaskBounds(proc.root);
+  if (!box.isEmpty()) {
+    placeCameraAroundTask(box, camera.position, fitCenter, 16 / 10, new THREE.Vector3(0.7, 0.82, 1), 0.1);
+    camera.lookAt(fitCenter);
   }
   camera.aspect = 16 / 10;
   camera.updateProjectionMatrix();
-  // Width can be raised (window.__thumbWidth) by scripts/generate-procedure-thumbs.py.
-  const thumbW = Number(window.__thumbWidth) || 360;
+  const thumbW = Number(window.__thumbWidth) || 720;
   renderer.setSize(thumbW, Math.round((thumbW * 10) / 16), false);
   if (typeof proc.update === "function") {
     proc.update(0);
   }
-  setThumbExtrasVisible(proc.root, false);
-  // Quiet studio for thumbs: wood floor + white wall, no rug/busy backdrop
-  const prevBg = scene.background ? scene.background.getHex() : 0xf5f2eb;
   const prevFogNear = scene.fog ? scene.fog.near : 9;
   const prevFogFar = scene.fog ? scene.fog.far : 18;
-  const rugWas = rug.visible;
-  const borderWas = rugBorder.visible;
-  rug.visible = false;
-  rugBorder.visible = false;
-  thumbWall.visible = true;
-  scene.background = new THREE.Color(0xffffff);
   if (scene.fog) {
-    scene.fog.color.set(0xffffff);
-    scene.fog.near = 14;
-    scene.fog.far = 28;
+    scene.fog.near = 16;
+    scene.fog.far = 36;
   }
   renderer.render(scene, camera);
   const dataUrl = renderer.domElement.toDataURL("image/jpeg", 0.84);
   setThumbExtrasVisible(proc.root, true);
-  rug.visible = rugWas;
-  rugBorder.visible = borderWas;
-  thumbWall.visible = false;
-  scene.background = new THREE.Color(prevBg);
   if (scene.fog) {
-    scene.fog.color.set(prevBg);
     scene.fog.near = prevFogNear;
     scene.fog.far = prevFogFar;
   }
@@ -498,6 +559,9 @@ function applyStep(idx) {
     activeProc.setCondition(st.condition, nowSeconds);
   }
   activeProc.setStep(stepIndex, nowSeconds);
+  if (!isFlat2d(activeProc) && activeProc.root) {
+    widenCameraToTask(activeProc.root, basePos, lookTarget, stageAspect());
+  }
   renderFrame(true);
 }
 
