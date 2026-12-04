@@ -329,81 +329,6 @@ function placeCameraAroundTask(box, pos, look, aspect, direction, pad) {
   look.copy(fitCenter);
 }
 
-const thumbAim = new THREE.Vector3();
-const thumbPos = new THREE.Vector3();
-const thumbRight = new THREE.Vector3();
-const thumbUp = new THREE.Vector3();
-const thumbLookDir = new THREE.Vector3();
-const worldUp = new THREE.Vector3(0, 1, 0);
-const thumbDown = new THREE.Vector3(0.2, 1.55, 0.62);
-
-function projectedSpan(box, pos, look, aspect) {
-  camera.position.copy(pos);
-  camera.up.copy(worldUp);
-  camera.lookAt(look);
-  camera.aspect = aspect;
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld();
-  let minX = 1;
-  let minY = 1;
-  let maxX = -1;
-  let maxY = -1;
-  const min = box.min;
-  const max = box.max;
-  for (let x = 0; x < 2; x += 1) {
-    for (let y = 0; y < 2; y += 1) {
-      for (let z = 0; z < 2; z += 1) {
-        fitCorner.set(x ? max.x : min.x, y ? max.y : min.y, z ? max.z : min.z);
-        fitProj.copy(fitCorner).project(camera);
-        if (fitProj.x < minX) minX = fitProj.x;
-        if (fitProj.y < minY) minY = fitProj.y;
-        if (fitProj.x > maxX) maxX = fitProj.x;
-        if (fitProj.y > maxY) maxY = fitProj.y;
-      }
-    }
-  }
-  return { minX: minX, minY: minY, maxX: maxX, maxY: maxY };
-}
-
-// The first fit pins one corner to the frame and leaves the opposite side empty.
-// Recentering lets the camera move in until the apparatus fills the card.
-function frameThumbCamera(box, pos, look, aspect, direction) {
-  const pad = 0.045;
-  box.getCenter(thumbAim);
-  box.getSize(fitSize);
-  const flatness = Math.max(fitSize.x, fitSize.z) / Math.max(fitSize.y, 0.05);
-  // A low tabletop reads as a thin strip from the side. Look down on those so the task fills the card.
-  fitDir.copy(flatness > 2.4 ? thumbDown : direction);
-  if (fitDir.y < 0.28) fitDir.y = 0.28;
-  fitDir.normalize();
-  let dist = 3;
-  for (let pass = 0; pass < 5; pass += 1) {
-    let near = 0.25;
-    let far = 16;
-    for (let i = 0; i < 16; i += 1) {
-      const mid = (near + far) / 2;
-      thumbPos.copy(thumbAim).addScaledVector(fitDir, mid);
-      if (viewFitsTask(box, thumbPos, thumbAim, aspect, pad)) far = mid;
-      else near = mid;
-    }
-    dist = far;
-    thumbPos.copy(thumbAim).addScaledVector(fitDir, dist);
-    const span = projectedSpan(box, thumbPos, thumbAim, aspect);
-    const cx = (span.minX + span.maxX) / 2;
-    const cy = (span.minY + span.maxY) / 2;
-    if (Math.abs(cx) < 0.012 && Math.abs(cy) < 0.012) break;
-    thumbLookDir.copy(fitDir).negate();
-    thumbRight.crossVectors(thumbLookDir, worldUp).normalize();
-    thumbUp.crossVectors(thumbRight, thumbLookDir).normalize();
-    const halfH = Math.tan((camera.fov * Math.PI) / 360) * dist;
-    const halfW = halfH * aspect;
-    thumbAim.addScaledVector(thumbRight, cx * halfW);
-    thumbAim.addScaledVector(thumbUp, cy * halfH);
-  }
-  pos.copy(thumbAim).addScaledVector(fitDir, dist);
-  look.copy(thumbAim);
-}
-
 function widenCameraToTask(root, pos, look, aspect) {
   const box = visibleTaskBounds(root);
   if (box.isEmpty()) return;
@@ -467,7 +392,7 @@ function captureProcedureThumb(proc) {
   });
   const box = apparatusBounds(proc.root);
   if (!box.isEmpty()) {
-    frameThumbCamera(box, camera.position, fitCenter, 16 / 10, new THREE.Vector3(0.55, 0.62, 1));
+    placeCameraAroundTask(box, camera.position, fitCenter, 16 / 10, new THREE.Vector3(0.62, 0.72, 1), 0.07);
     camera.lookAt(fitCenter);
   }
   camera.aspect = 16 / 10;
