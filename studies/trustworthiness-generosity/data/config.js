@@ -33,64 +33,71 @@ window.STUDY_EXPLORER_CONFIG = {
     var ages = ["5-6 years old", "7-8 years old"].filter(function (a) {
       return rows.some(function (r) { return r.ageGroup === a; });
     });
-    h.renderBarChart({
+    var series = [
+      { key: "trust", label: "Trustworthiness", color: "#285c3f", condition: "Trustworthiness" },
+      { key: "gen", label: "Generosity", color: "#d9842b", condition: "Generosity" }
+    ];
+    h.renderStrip({
       hostId: "chart-sharing",
       tableHostId: "chart-sharing-table",
-      yMax: 6,
+      yMin: -0.3,
+      yMax: 6.4,
       yTicks: [0, 1, 2, 3, 4, 5, 6],
-      yUnit: "",
-      referenceLine: 3,
-      valueDigits: 2,
-      series: [
-        { key: "trust", label: "Trustworthiness", color: "#285c3f" },
-        { key: "gen", label: "Generosity", color: "#d9842b" }
-      ],
-      tableHeaders: ["Age group", "Trustworthiness mean (n)", "Generosity mean (n)", "Difference"],
+      ariaLabel: "Each dot is one child. Horizontal marks are the mean candies shared in that age and condition.",
+      series: series,
       groups: ages.map(function (ag) {
+        var points = {};
+        var means = {};
+        series.forEach(function (s) {
+          var sub = rows.filter(function (r) { return r.ageGroup === ag && r.condition === s.condition; });
+          points[s.key] = sub.map(function (r) { return r.shared; });
+          means[s.key] = h.meanOf(sub, "shared");
+        });
+        return { label: ag.replace(" years old", ""), points: points, means: means };
+      }),
+      tableHeaders: ["Age group", "Trustworthiness mean (n)", "Generosity mean (n)", "Difference"],
+      tableRows: ages.map(function (ag) {
         var subT = rows.filter(function (r) { return r.ageGroup === ag && r.condition === "Trustworthiness"; });
         var subG = rows.filter(function (r) { return r.ageGroup === ag && r.condition === "Generosity"; });
         var mt = h.meanOf(subT, "shared");
         var mg = h.meanOf(subG, "shared");
-        var diff = mt != null && mg != null ? (mt - mg) : null;
-        return {
-          lines: [ag, "n = " + (subT.length + subG.length)],
-          values: { trust: mt, gen: mg },
-          tableRow: [
-            ag,
-            mt != null ? h.formatNum(mt, 2) + " (" + subT.length + ")" : "—",
-            mg != null ? h.formatNum(mg, 2) + " (" + subG.length + ")" : "—",
-            diff != null ? (diff >= 0 ? "+" : "") + h.formatNum(diff, 2) : "—"
-          ]
-        };
+        var diff = mt != null && mg != null ? mt - mg : null;
+        return [
+          ag,
+          mt != null ? h.formatNum(mt, 2) + " (" + subT.length + ")" : "—",
+          mg != null ? h.formatNum(mg, 2) + " (" + subG.length + ")" : "—",
+          diff != null ? (diff >= 0 ? "+" : "") + h.formatNum(diff, 2) : "—"
+        ];
       })
     });
 
-    var conds = ["Trustworthiness", "Generosity"].filter(function (c) {
-      return rows.some(function (r) { return r.condition === c; });
-    });
-    h.renderBarChart({
+    var condColors = { Trustworthiness: "#285c3f", Generosity: "#d9842b" };
+    h.renderScatter({
       hostId: "chart-expect",
       tableHostId: "chart-expect-table",
-      yMax: 6,
+      xMin: -0.3,
+      xMax: 6.4,
+      yMin: -0.3,
+      yMax: 6.4,
+      xTicks: [0, 1, 2, 3, 4, 5, 6],
       yTicks: [0, 1, 2, 3, 4, 5, 6],
-      yUnit: "",
-      referenceLine: 3,
-      valueDigits: 2,
+      xLabel: "Candies the child thought the partner expected",
+      yLabel: "Candies the child shared",
+      identity: true,
+      ariaLabel: "Each dot is one child. The dashed line is sharing exactly what they thought the partner expected.",
       series: [
-        { key: "shared", label: "Actual candies shared", color: "#2f6b4a" },
-        { key: "exp", label: "Predicted partner expectation", color: "#5d748a" }
+        { key: "Trustworthiness", label: "Trustworthiness", color: "#285c3f" },
+        { key: "Generosity", label: "Generosity", color: "#d9842b" }
       ],
+      points: rows.filter(function (r) { return r.expectation != null && r.expectation !== ""; }).map(function (r) {
+        return { x: Number(r.expectation), y: Number(r.shared), series: r.condition, opacity: "0.55" };
+      }),
       tableHeaders: ["Condition", "n", "Mean candies shared", "Mean predicted expectation (numeric n)"],
-      groups: conds.map(function (c) {
+      tableRows: ["Trustworthiness", "Generosity"].filter(function (c) {
+        return rows.some(function (r) { return r.condition === c; });
+      }).map(function (c) {
         var sub = rows.filter(function (r) { return r.condition === c; });
-        var ms = h.meanOf(sub, "shared");
-        var me = h.meanOf(sub, "expectation");
-        var en = h.countValid(sub, "expectation");
-        return {
-          lines: [c, "n = " + sub.length],
-          values: { shared: ms, exp: me },
-          tableRow: [c, String(sub.length), h.formatNum(ms, 2), h.formatNum(me, 2) + " (n = " + en + ")"]
-        };
+        return [c, String(sub.length), h.formatNum(h.meanOf(sub, "shared"), 2), h.formatNum(h.meanOf(sub, "expectation"), 2) + " (n = " + h.countValid(sub, "expectation") + ")"];
       })
     });
   }

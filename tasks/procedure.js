@@ -454,6 +454,52 @@ function snapshotActiveThumb() {
   renderFrame(true);
 }
 
+let thumbWarmStarted = false;
+
+function warmRemainingThumbs() {
+  if (thumbWarmStarted) return;
+  thumbWarmStarted = true;
+  const ids = Object.keys(PROCEDURE_LOADERS);
+  let index = 0;
+
+  function nextId() {
+    while (index < ids.length) {
+      const id = ids[index];
+      index += 1;
+      const img = tabThumbs[id];
+      if (img && img.dataset.snapped !== "1" && !img.getAttribute("src")) return id;
+    }
+    return "";
+  }
+
+  function step() {
+    const id = nextId();
+    if (!id) return;
+    ensureProcedure(id).then(function (proc) {
+      const img = tabThumbs[id];
+      try {
+        const dataUrl = captureProcedureThumb(proc);
+        if (dataUrl && img) {
+          img.src = dataUrl;
+          img.dataset.snapped = "1";
+        }
+      } catch (err) {
+        // this card stays blank
+      }
+      loadedProcedures().forEach(function (p) {
+        if (p.root) p.root.visible = !!(activeProc && p === activeProc && !isFlat2d(activeProc));
+      });
+      resize();
+      renderFrame(true);
+      setTimeout(step, 120);
+    }, function () {
+      setTimeout(step, 120);
+    });
+  }
+
+  setTimeout(step, 900);
+}
+
 function hideInspectCard(restoreStepCamera) {
   inspectCard.hidden = true;
   if (restoreStepCamera) {
@@ -779,8 +825,8 @@ function presentProcedure(nextProc, updateUrl) {
   resize();
   renderFrame(true);
   requestAnimationFrame(function () {
-    if (activeProc !== nextProc || stepIndex !== 0) return;
-    snapshotActiveThumb();
+    if (activeProc === nextProc && stepIndex === 0) snapshotActiveThumb();
+    warmRemainingThumbs();
   });
 }
 
@@ -790,10 +836,25 @@ function selectProcedure(studyId, updateUrl) {
   if (!procMap[id] && simBand) simBand.classList.add("is-loading");
   ensureProcedure(id).then(function (nextProc) {
     if (token !== selectToken) return;
-    presentProcedure(nextProc, updateUrl);
+    try {
+      presentProcedure(nextProc, updateUrl);
+    } catch (err) {
+      if (simBand) simBand.classList.remove("is-loading");
+      const note = document.querySelector(".experience-loading");
+      if (note) {
+        note.style.display = "grid";
+        note.textContent = "The 3D task could not start. Refresh the page to try again.";
+      }
+      console.error(err);
+    }
   }, function () {
     if (token !== selectToken) return;
     if (simBand) simBand.classList.remove("is-loading");
+    const note = document.querySelector(".experience-loading");
+    if (note) {
+      note.style.display = "grid";
+      note.textContent = "The 3D task could not start. Refresh the page to try again.";
+    }
   });
 }
 

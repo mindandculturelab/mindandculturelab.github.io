@@ -52,9 +52,6 @@
       <section class="hero wrap experience-page-hero">
         <h1>Experience our tasks in 3D</h1>
       </section>
-      <section class="wrap section experience-picker-section">
-        <div class="procedure-picker" data-study-tabs aria-label="Study tasks"></div>
-      </section>
 
       <section class="experience-sim-band is-loading" id="task-simulation" aria-label="Full 3D task simulation">
         <div class="wrap section experience-sim-inner">
@@ -117,6 +114,9 @@
           </div>
         </div>
       </section>
+      <section class="wrap section experience-picker-section">
+        <div class="procedure-picker" data-study-tabs aria-label="Study tasks"></div>
+      </section>
     </main>
     <footer class="site-footer">
       <div class="wrap footer-inner">
@@ -140,6 +140,16 @@
     </footer>
     <script src="../assets/js/main.js"></script>
     <script type="module" src="picker.js"></script>
-    <script type="module" src="procedure.js"></script>
+    <script type="module">
+      import("./procedure.js").catch(function () {
+        var band = document.getElementById("task-simulation");
+        var note = document.querySelector(".experience-loading");
+        if (band) band.classList.remove("is-loading");
+        if (note) {
+          note.style.display = "grid";
+          note.textContent = "The 3D task could not start. Refresh the page to try again.";
+        }
+      });
+    </script>
   </body>
 </html>

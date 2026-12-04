@@ -30,68 +30,79 @@ window.STUDY_EXPLORER_CONFIG = {
   },
   renderCharts: function (rows, h) {
     var pops = [
-      ["USA", "USA"],
-      ["India", "India"],
-      ["Argentina", "Argentina"],
-      ["Ecuador (Upano Valley)", "Upano Shuar"],
-      ["Ecuador (Cross-Cutucú)", "Cross-Cutucú"]
+      ["USA", "USA", "#285c3f"],
+      ["India", "India", "#5d748a"],
+      ["Argentina", "Argentina", "#d9842b"],
+      ["Ecuador (Upano Valley)", "Upano Shuar", "#6aa7ae"],
+      ["Ecuador (Cross-Cutucú)", "Cross-Cutucú", "#c9643b"]
     ].filter(function (p) {
       return rows.some(function (r) { return r.society === p[0]; });
     });
-    h.renderBarChart({
+    function standing(row) {
+      return row.ladder != null ? 11 - row.ladder : null;
+    }
+    var bands = ["4–7 yrs", "8–11 yrs", "12–18 yrs"].filter(function (b) {
+      return rows.some(function (r) { return r.ageBand === b; });
+    });
+    h.renderMarkedLines({
       hostId: "chart-ladder",
       tableHostId: "chart-ladder-table",
+      yMin: 0,
       yMax: 10,
       yTicks: [0, 2, 4, 6, 8, 10],
       yUnit: "",
       referenceLine: 5.5,
-      valueDigits: 2,
-      series: [
-        { key: "young", label: "4–11 years", color: "#5aa276" },
-        { key: "adol", label: "12–18 years", color: "#285c3f" }
-      ],
-      tableHeaders: ["Population", "n", "4–11 yrs standing (/10)", "12–18 yrs standing (/10)", "Overall mean (/10)"],
-      groups: pops.map(function (p) {
-        var sub = rows.filter(function (r) { return r.society === p[0]; });
-        var sy = sub.filter(function (r) { return r.age <= 11; });
-        var sa = sub.filter(function (r) { return r.age >= 12; });
-        var vy = h.meanOf(sy, function (r) { return r.ladder != null ? 11 - r.ladder : null; });
-        var va = h.meanOf(sa, function (r) { return r.ladder != null ? 11 - r.ladder : null; });
-        var vo = h.meanOf(sub, function (r) { return r.ladder != null ? 11 - r.ladder : null; });
+      ariaLabel: "Mean ladder standing by age, with one line per society. Whiskers are 95% confidence intervals.",
+      xLabels: bands,
+      series: pops.map(function (p) {
+        var stats = bands.map(function (b) {
+          return h.statsOf(rows.filter(function (r) { return r.society === p[0] && r.ageBand === b; }), standing);
+        });
         return {
-          lines: [p[1], "n = " + sub.length],
-          values: { young: vy, adol: va },
-          tableRow: [p[0], String(sub.length), h.formatNum(vy, 2), h.formatNum(va, 2), h.formatNum(vo, 2)]
+          key: p[0],
+          label: p[1],
+          color: p[2],
+          values: stats.map(function (s) { return s && s.mean; }),
+          lo: stats.map(function (s) { return s && s.lo; }),
+          hi: stats.map(function (s) { return s && s.hi; })
         };
+      }),
+      tableHeaders: ["Population", "n", "4–11 yrs standing (/10)", "12–18 yrs standing (/10)", "Overall mean (/10)"],
+      tableRows: pops.map(function (p) {
+        var sub = rows.filter(function (r) { return r.society === p[0]; });
+        var young = sub.filter(function (r) { return r.age <= 11; });
+        var older = sub.filter(function (r) { return r.age >= 12; });
+        return [
+          p[0],
+          String(sub.length),
+          h.formatNum(h.meanOf(young, standing), 2),
+          h.formatNum(h.meanOf(older, standing), 2),
+          h.formatNum(h.meanOf(sub, standing), 2)
+        ];
       })
     });
 
-    var tiers = [
-      ["Lower SCI (4–7)", "More than peers (SCI 4–7)"],
-      ["Middle SCI (8–9)", "Same as peers (SCI 8–9)"],
-      ["Higher SCI (10–12)", "Less than peers (SCI 10–12)"]
-    ].filter(function (t) {
-      return rows.some(function (r) { return r.sciTier === t[0]; });
-    });
-    h.renderBarChart({
+    h.renderScatter({
       hostId: "chart-sci",
       tableHostId: "chart-sci-table",
+      xMin: 3.5,
+      xMax: 12.5,
+      yMin: 0,
       yMax: 10,
+      xTicks: [4, 6, 8, 10, 12],
       yTicks: [0, 2, 4, 6, 8, 10],
-      yUnit: "",
-      referenceLine: 5.5,
-      valueDigits: 2,
-      series: [{ key: "lad", label: "Mean Ladder standing (10 = top rung)", color: "#d9842b" }],
-      tableHeaders: ["Social Comparison Index tier", "n", "Mean Ladder standing (10 = top)", "Mean raw worksheet rung (1 = top)"],
-      groups: tiers.map(function (t) {
-        var sub = rows.filter(function (r) { return r.sciTier === t[0]; });
-        var st = h.meanOf(sub, function (r) { return r.ladder != null ? 11 - r.ladder : null; });
-        var rw = h.meanOf(sub, "ladder");
-        return {
-          lines: [t[1], "n = " + sub.length],
-          values: { lad: st },
-          tableRow: [t[1], String(sub.length), h.formatNum(st, 2), h.formatNum(rw, 2)]
-        };
+      xLabel: "Social Comparison Index (4 = more than peers, 12 = less)",
+      yLabel: "Ladder standing (10 = top)",
+      fit: true,
+      ariaLabel: "Each dot is one child. The line is the fit between concrete comparisons and ladder standing.",
+      series: pops.map(function (p) { return { key: p[0], label: p[1], color: p[2] }; }),
+      points: rows.filter(function (r) { return r.sci != null && r.ladder != null; }).map(function (r) {
+        return { x: r.sci, y: standing(r), series: r.society, opacity: "0.55" };
+      }),
+      tableHeaders: ["Age band", "n", "Mean standing (10 = top)", "Mean SCI"],
+      tableRows: bands.map(function (b) {
+        var sub = rows.filter(function (r) { return r.ageBand === b; });
+        return [b, String(sub.length), h.formatNum(h.meanOf(sub, standing), 2), h.formatNum(h.meanOf(sub, "sci"), 2)];
       })
     });
   }

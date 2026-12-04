@@ -30,70 +30,82 @@ window.STUDY_EXPLORER_CONFIG = {
   },
   renderCharts: function (rows, h) {
     var order = [
-      ["USA", "USA"],
-      ["India", "India"],
-      ["Argentina", "Argentina"],
-      ["UV Shuar", "Upano Shuar"],
-      ["CC Shuar", "Cross-Cutucú"]
+      ["USA", "USA", "#285c3f"],
+      ["India", "India", "#5d748a"],
+      ["Argentina", "Argentina", "#d9842b"],
+      ["UV Shuar", "Upano Shuar", "#6aa7ae"],
+      ["CC Shuar", "Cross-Cutucú", "#c9643b"]
     ].filter(function (o) {
       return rows.some(function (r) { return r.societyShort === o[0]; });
     });
-    var series = [
-      { key: "fut", label: "Future-oriented ('Tomorrow')", color: "#285c3f" },
-      { key: "rsk", label: "Risk-seeking (Marble draw)", color: "#d9842b" }
-    ];
-    h.renderBarChart({
+    h.renderScatter({
       hostId: "chart-society",
       tableHostId: "chart-society-table",
+      xMin: 0,
+      xMax: 100,
+      yMin: 0,
       yMax: 100,
+      xTicks: [0, 25, 50, 75, 100],
       yTicks: [0, 25, 50, 75, 100],
-      yUnit: "%",
-      referenceLine: 50,
-      valueDigits: 1,
-      series: series,
-      tableHeaders: ["Population", "n", "Tomorrow choices (/5)", "Future share (%)", "Risky choices (/5)", "Risk share (%)"],
-      groups: order.map(function (o) {
+      xLabel: "Future-oriented choices (%)",
+      yLabel: "Risk-seeking choices (%)",
+      identity: true,
+      ariaLabel: "Each point is one society's mean. The dashed line is equal future-oriented and risk-seeking choice.",
+      series: order.map(function (o) { return { key: o[0], label: o[1], color: o[2] }; }),
+      points: order.map(function (o) {
         var sub = rows.filter(function (r) { return r.societyShort === o[0]; });
-        var fp = h.meanOf(sub, "futurePct");
-        var rp = h.meanOf(sub, "riskPct");
         return {
-          lines: [o[1], "n = " + sub.length],
-          values: { fut: fp, rsk: rp },
-          tableRow: [
-            sub[0].society,
-            String(sub.length),
-            h.formatNum(h.meanOf(sub, "futureChoices"), 2),
-            h.formatPct(fp, 1),
-            h.formatNum(h.meanOf(sub, "riskyChoices"), 2),
-            h.formatPct(rp, 1)
-          ]
+          x: h.meanOf(sub, "futurePct"),
+          y: h.meanOf(sub, "riskPct"),
+          series: o[0],
+          r: 8,
+          label: o[1]
         };
+      }),
+      tableHeaders: ["Population", "n", "Tomorrow choices (/5)", "Future share (%)", "Risky choices (/5)", "Risk share (%)"],
+      tableRows: order.map(function (o) {
+        var sub = rows.filter(function (r) { return r.societyShort === o[0]; });
+        return [
+          sub[0].society,
+          String(sub.length),
+          h.formatNum(h.meanOf(sub, "futureChoices"), 2),
+          h.formatPct(h.meanOf(sub, "futurePct"), 1),
+          h.formatNum(h.meanOf(sub, "riskyChoices"), 2),
+          h.formatPct(h.meanOf(sub, "riskPct"), 1)
+        ];
       })
     });
 
-    var bands = ["4–7 yrs", "8–11 yrs", "12–18 yrs"].filter(function (b) {
-      return rows.some(function (r) { return r.ageBand === b; });
-    });
-    h.renderBarChart({
+    h.renderLineGridChart({
       hostId: "chart-age",
-      tableHostId: "chart-age-table",
-      yMax: 100,
-      yTicks: [0, 25, 50, 75, 100],
-      yUnit: "%",
-      referenceLine: 50,
-      valueDigits: 1,
-      series: series,
-      tableHeaders: ["Age band", "n", "Future share (%)", "Risk share (%)"],
-      groups: bands.map(function (b) {
-        var sub = rows.filter(function (r) { return r.ageBand === b; });
-        var fp = h.meanOf(sub, "futurePct");
-        var rp = h.meanOf(sub, "riskPct");
-        return {
-          lines: [b, "n = " + sub.length],
-          values: { fut: fp, rsk: rp },
-          tableRow: [b, String(sub.length), h.formatPct(fp, 1), h.formatPct(rp, 1)]
-        };
-      })
+      rows: rows,
+      groupField: "societyShort",
+      xField: "age",
+      xMin: 4,
+      xMax: 18,
+      xTicks: [5, 8, 11, 14, 17],
+      xLabel: "Age",
+      legendTitle: "Society",
+      ariaLabel: "Future-oriented and risk-seeking choices fitted across age, with one line and 95% band per society",
+      series: order.map(function (o) { return { key: o[0], label: o[1], color: o[2] }; }),
+      panels: [
+        {
+          title: "Tomorrow",
+          yLabel: "Future-oriented share",
+          yMin: 0,
+          yMax: 100,
+          yTicks: [0, 25, 50, 75, 100],
+          getY: function (r) { return r.futurePct; }
+        },
+        {
+          title: "Risky bag",
+          yLabel: "Risk-seeking share",
+          yMin: 0,
+          yMax: 100,
+          yTicks: [0, 25, 50, 75, 100],
+          getY: function (r) { return r.riskPct; }
+        }
+      ]
     });
   }
 };

@@ -34,28 +34,34 @@ window.STUDY_EXPLORER_CONFIG = {
     var sites = ["USA", "Bolivia (Tsimané)", "Iran"].filter(function (s) {
       return rows.some(function (r) { return r.site === s; });
     });
-    h.renderBarChart({
+    var siteStats = sites.map(function (s) {
+      return h.statsOf(rows.filter(function (r) { return r.site === s; }), "epistemicPct");
+    });
+    h.renderMarkedLines({
       hostId: "chart-site",
       tableHostId: "chart-site-table",
+      connect: false,
+      yMin: 0,
       yMax: 100,
       yTicks: [0, 25, 50, 75, 100],
       yUnit: "%",
       referenceLine: 50,
-      series: [
-        { key: "ep", label: "Roll-Then-Guess (Epistemic)", color: "#285c3f" },
-        { key: "ph", label: "Guess-Then-Roll (Physical)", color: "#d9842b" }
-      ],
+      ariaLabel: "Share choosing Roll-Then-Guess by culture, with 95% confidence intervals and a 50% chance line",
+      xLabels: sites.map(function (s, i) { return s + "\nn = " + (siteStats[i] ? siteStats[i].n : 0); }),
+      series: [{
+        key: "ep",
+        label: "Roll-Then-Guess (epistemic)",
+        color: "#285c3f",
+        values: siteStats.map(function (s) { return s && s.mean; }),
+        lo: siteStats.map(function (s) { return s && s.lo; }),
+        hi: siteStats.map(function (s) { return s && s.hi; })
+      }],
       tableHeaders: ["Site", "n", "Roll-Then-Guess (Epistemic)", "Guess-Then-Roll (Physical)", "Had seen dice"],
-      groups: sites.map(function (s) {
+      tableRows: sites.map(function (s, i) {
         var sub = rows.filter(function (r) { return r.site === s; });
-        var ep = h.meanOf(sub, "epistemicPct");
-        var ph = ep != null ? 100 - ep : null;
+        var st = siteStats[i];
         var seen = sub.filter(function (r) { return r.seenDice === "Yes"; }).length;
-        return {
-          lines: [s, "n = " + sub.length],
-          values: { ep: ep, ph: ph },
-          tableRow: [s, String(sub.length), h.formatPct(ep, 1), h.formatPct(ph, 1), seen + " / " + sub.length]
-        };
+        return [s, String(sub.length), h.formatPct(st && st.mean, 1), h.formatPct(st ? 100 - st.mean : null, 1), seen + " / " + sub.length];
       })
     });
 
@@ -66,23 +72,32 @@ window.STUDY_EXPLORER_CONFIG = {
     ].filter(function (b) {
       return rows.some(function (r) { return r.ageBand === b[0]; });
     });
-    h.renderBarChart({
+    var ageStats = bands.map(function (b) {
+      return h.statsOf(rows.filter(function (r) { return r.ageBand === b[0]; }), "epistemicPct");
+    });
+    h.renderMarkedLines({
       hostId: "chart-age",
       tableHostId: "chart-age-table",
+      yMin: 0,
       yMax: 100,
       yTicks: [0, 25, 50, 75, 100],
       yUnit: "%",
       referenceLine: 50,
-      series: [{ key: "ep", label: "Roll-Then-Guess (Epistemic)", color: "#4e8f69" }],
+      ariaLabel: "Share choosing Roll-Then-Guess across age, with 95% confidence intervals. The dashed line is 50%.",
+      xLabels: bands.map(function (b, i) { return b[1] + "\nn = " + (ageStats[i] ? ageStats[i].n : 0); }),
+      series: [{
+        key: "ep",
+        label: "Roll-Then-Guess (epistemic)",
+        color: "#4e8f69",
+        values: ageStats.map(function (s) { return s && s.mean; }),
+        lo: ageStats.map(function (s) { return s && s.lo; }),
+        hi: ageStats.map(function (s) { return s && s.hi; })
+      }],
       tableHeaders: ["Age band", "n", "Mean age (yrs)", "Epistemic (Roll-Then-Guess)", "Physical (Guess-Then-Roll)"],
-      groups: bands.map(function (b) {
+      tableRows: bands.map(function (b, i) {
         var sub = rows.filter(function (r) { return r.ageBand === b[0]; });
-        var ep = h.meanOf(sub, "epistemicPct");
-        return {
-          lines: [b[1], "n = " + sub.length],
-          values: { ep: ep },
-          tableRow: [b[1], String(sub.length), h.formatNum(h.meanOf(sub, "age"), 1), h.formatPct(ep, 1), h.formatPct(100 - ep, 1)]
-        };
+        var st = ageStats[i];
+        return [b[1], String(sub.length), h.formatNum(h.meanOf(sub, "age"), 1), h.formatPct(st && st.mean, 1), h.formatPct(st ? 100 - st.mean : null, 1)];
       })
     });
   }

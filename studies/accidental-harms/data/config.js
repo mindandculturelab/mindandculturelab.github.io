@@ -33,70 +33,88 @@ window.STUDY_EXPLORER_CONFIG = {
     var ages = ["5-6 year olds", "7-8 year olds", "9-10 year olds"].filter(function (a) {
       return rows.some(function (r) { return r.ageGroup === a; });
     });
-    h.renderBarChart({
+    var intents = [
+      { key: "base", label: "Baseline", intent: "Baseline", color: "#5d748a" },
+      { key: "acc", label: "Accidental harm", intent: "Accidental", color: "#285c3f" },
+      { key: "int", label: "Intentional harm", intent: "Intentional", color: "#d9842b" }
+    ];
+    function intentStats(intent, age) {
+      return h.statsOf(rows.filter(function (r) { return r.ageGroup === age && r.intent === intent; }), "givenBack");
+    }
+    h.renderMarkedLines({
       hostId: "chart-intent-age",
       tableHostId: "chart-intent-age-table",
+      yMin: 0,
       yMax: 5,
       yTicks: [0, 1, 2, 3, 4, 5],
       yUnit: "",
       referenceLine: 2.5,
-      valueDigits: 2,
-      series: [
-        { key: "base", label: "Baseline", color: "#5d748a" },
-        { key: "acc", label: "Accidental harm", color: "#285c3f" },
-        { key: "int", label: "Intentional harm", color: "#d9842b" }
-      ],
-      tableHeaders: ["Age group", "Baseline (/5)", "Accidental harm (/5)", "Intentional harm (/5)"],
-      groups: ages.map(function (ag) {
-        var sb = rows.filter(function (r) { return r.ageGroup === ag && r.intent === "Baseline"; });
-        var sa = rows.filter(function (r) { return r.ageGroup === ag && r.intent === "Accidental"; });
-        var si = rows.filter(function (r) { return r.ageGroup === ag && r.intent === "Intentional"; });
-        var mb = h.meanOf(sb, "givenBack");
-        var ma = h.meanOf(sa, "givenBack");
-        var mi = h.meanOf(si, "givenBack");
+      ariaLabel: "Mean scratch sheets returned by age, with separate lines for baseline, accidental, and intentional harm",
+      xLabels: ages,
+      series: intents.map(function (series) {
+        var stats = ages.map(function (age) { return intentStats(series.intent, age); });
         return {
-          lines: [ag, "n = " + (sb.length + sa.length + si.length)],
-          values: { base: mb, acc: ma, int: mi },
-          tableRow: [
-            ag,
-            mb != null ? h.formatNum(mb, 2) + " (n=" + sb.length + ")" : "—",
-            ma != null ? h.formatNum(ma, 2) + " (n=" + sa.length + ")" : "—",
-            mi != null ? h.formatNum(mi, 2) + " (n=" + si.length + ")" : "—"
-          ]
+          key: series.key,
+          label: series.label,
+          color: series.color,
+          values: stats.map(function (s) { return s && s.mean; }),
+          lo: stats.map(function (s) { return s && s.lo; }),
+          hi: stats.map(function (s) { return s && s.hi; })
         };
+      }),
+      tableHeaders: ["Age group", "Baseline (/5)", "Accidental harm (/5)", "Intentional harm (/5)"],
+      tableRows: ages.map(function (ag) {
+        return [ag].concat(intents.map(function (series) {
+          var st = intentStats(series.intent, ag);
+          return st ? h.formatNum(st.mean, 2) + " (n=" + st.n + ")" : "—";
+        }));
       })
     });
 
     var condOrder = [
       ["Baseline (No Harm)", "Baseline"],
-      ["Accidental + Remorse", "Acc. + Remorse"],
-      ["Accidental + No Remorse", "Acc. + No Rem."],
-      ["Intentional + Remorse", "Int. + Remorse"],
-      ["Intentional + No Remorse", "Int. + No Rem."]
+      ["Accidental + Remorse", "Accidental\n+ remorse"],
+      ["Accidental + No Remorse", "Accidental\nno remorse"],
+      ["Intentional + Remorse", "Intentional\n+ remorse"],
+      ["Intentional + No Remorse", "Intentional\nno remorse"]
     ].filter(function (c) {
       return rows.some(function (r) { return r.condition === c[0]; });
     });
-    h.renderBarChart({
+    var condStats = condOrder.map(function (c) {
+      var sub = rows.filter(function (r) { return r.condition === c[0]; });
+      return {
+        label: c[1],
+        n: sub.length,
+        returned: h.statsOf(sub, "givenBack"),
+        badness: h.statsOf(sub, "badnessScore")
+      };
+    });
+    h.renderScatter({
       hostId: "chart-badness",
       tableHostId: "chart-badness-table",
+      xMin: 0,
+      xMax: 5,
+      yMin: 1,
       yMax: 6,
-      yTicks: [0, 1, 2, 3, 4, 5, 6],
-      yUnit: "",
-      valueDigits: 2,
-      series: [
-        { key: "ret", label: "Sheets returned (0–5)", color: "#2f6b4a" },
-        { key: "bad", label: "Badness judgment (1–6)", color: "#c9643b" }
-      ],
-      tableHeaders: ["Condition", "n", "Mean sheets returned (/5)", "Mean badness score (1–6)"],
-      groups: condOrder.map(function (c) {
-        var sub = rows.filter(function (r) { return r.condition === c[0]; });
-        var mr = h.meanOf(sub, "givenBack");
-        var mb = h.meanOf(sub, "badnessScore");
+      xTicks: [0, 1, 2, 3, 4, 5],
+      yTicks: [1, 2, 3, 4, 5, 6],
+      xLabel: "Mean sheets returned (of 5)",
+      yLabel: "Mean badness (1–6)",
+      ariaLabel: "Each point is one condition: how many sheets children returned, against how bad they said the act was",
+      series: [{ key: "cond", label: "Condition mean", color: "#c9643b" }],
+      points: condStats.map(function (c) {
         return {
-          lines: [c[1], "n = " + sub.length],
-          values: { ret: mr, bad: mb },
-          tableRow: [c[0], String(sub.length), h.formatNum(mr, 2), h.formatNum(mb, 2)]
+          x: c.returned && c.returned.mean,
+          y: c.badness && c.badness.mean,
+          series: "cond",
+          r: 7,
+          label: c.label.replace("\n", " ")
         };
+      }),
+      tableHeaders: ["Condition", "n", "Mean sheets returned (/5)", "Mean badness score (1–6)"],
+      tableRows: condOrder.map(function (c, i) {
+        var st = condStats[i];
+        return [c[0], String(st.n), h.formatNum(st.returned && st.returned.mean, 2), h.formatNum(st.badness && st.badness.mean, 2)];
       })
     });
   }

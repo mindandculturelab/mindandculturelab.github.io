@@ -47,15 +47,32 @@
     return rounded.toFixed(d).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
   }
 
-  function meanOf(rows, getter) {
+  function numericValues(rows, getter) {
     var vals = [];
     rows.forEach(function (r) {
       var v = typeof getter === "function" ? getter(r) : r[getter];
       if (v != null && v !== "" && !isNaN(Number(v))) vals.push(Number(v));
     });
+    return vals;
+  }
+
+  function meanOf(rows, getter) {
+    var vals = numericValues(rows, getter);
     if (!vals.length) return null;
     var sum = vals.reduce(function (a, b) { return a + b; }, 0);
     return sum / vals.length;
+  }
+
+  function statsOf(rows, getter) {
+    var vals = numericValues(rows, getter);
+    if (!vals.length) return null;
+    var n = vals.length;
+    var mean = vals.reduce(function (a, b) { return a + b; }, 0) / n;
+    if (n < 2) return { n: n, mean: mean, lo: mean, hi: mean };
+    var ss = 0;
+    vals.forEach(function (v) { ss += (v - mean) * (v - mean); });
+    var se = Math.sqrt(ss / (n - 1)) / Math.sqrt(n);
+    return { n: n, mean: mean, lo: mean - 1.96 * se, hi: mean + 1.96 * se };
   }
 
   function countValid(rows, getter) {
@@ -488,6 +505,345 @@
     host.appendChild(svg);
   }
 
+  var plotFont = "Source Sans 3, Helvetica, sans-serif";
+
+  function appendChartTable(spec, tableHost) {
+    if (!tableHost || !spec.tableHeaders || !spec.tableRows) return;
+    tableHost.appendChild(buildTable(spec.tableHeaders, spec.tableRows));
+  }
+
+  function yScale(yMin, yMax, plotTop, plotHeight) {
+    var span = yMax - yMin || 1;
+    return function (y) {
+      return plotTop + plotHeight - ((y - yMin) / span) * plotHeight;
+    };
+  }
+
+  /*
+   * Means across ordered categories, drawn as points with 95% CI whiskers.
+   * connect: false leaves the points unjoined (societies). connect defaults to true (age).
+   */
+  function renderMarkedLines(spec) {
+    var host = document.getElementById(spec.hostId);
+    var tableHost = document.getElementById(spec.tableHostId);
+    clear(host);
+    clear(tableHost);
+    if (!host || !spec.series || !spec.xLabels || !spec.xLabels.length) return;
+
+    var series = spec.series.filter(function (s) {
+      return (s.values || []).some(function (v) { return v != null && !isNaN(v); });
+    });
+    var width = 760;
+    var height = 360;
+    var margin = { top: 46, right: 22, bottom: 64, left: 58 };
+    var plotWidth = width - margin.left - margin.right;
+    var plotHeight = height - margin.top - margin.bottom;
+    var yMin = spec.yMin;
+    var yMax = spec.yMax;
+    var sy = yScale(yMin, yMax, margin.top, plotHeight);
+    var nX = spec.xLabels.length;
+    var slot = plotWidth / Math.max(nX, 1);
+    function sx(i) { return margin.left + slot * i + slot / 2; }
+
+    var svg = svgEl("svg", {
+      class: "plot plot-lines",
+      viewBox: "0 0 " + width + " " + height,
+      role: "img",
+      "aria-label": spec.ariaLabel || "Means with confidence intervals"
+    });
+
+    var cursorX = margin.left;
+    series.forEach(function (s) {
+      svg.appendChild(svgEl("circle", { cx: cursorX + 6, cy: 16, r: 5, fill: s.color }));
+      text(svg, s.label, {
+        x: cursorX + 16, y: 21, "font-size": "12.5", "font-weight": "600",
+        fill: "#1c1a17", "font-family": plotFont
+      });
+      cursorX += Math.max(120, s.label.length * 7.2 + 36);
+    });
+
+    (spec.yTicks || []).forEach(function (tick) {
+      var y = sy(tick);
+      var isRef = spec.referenceLine != null && Math.abs(tick - spec.referenceLine) < 0.001;
+      svg.appendChild(svgEl("line", {
+        x1: margin.left, x2: width - margin.right, y1: y, y2: y,
+        stroke: isRef ? "rgba(28, 26, 23, 0.28)" : "rgba(28, 26, 23, 0.1)",
+        "stroke-dasharray": isRef ? "5 4" : "none", "stroke-width": "1"
+      }));
+      text(svg, formatNum(tick, spec.yUnit === "%" ? 0 : 1) + (spec.yUnit || ""), {
+        x: margin.left - 8, y: y + 4, "text-anchor": "end", "font-size": "12",
+        fill: "#5e584f", "font-family": plotFont
+      });
+    });
+    if (spec.referenceLine != null) {
+      var ry = sy(spec.referenceLine);
+      svg.appendChild(svgEl("line", {
+        x1: margin.left, x2: width - margin.right, y1: ry, y2: ry,
+        stroke: "rgba(28, 26, 23, 0.35)", "stroke-dasharray": "5 4", "stroke-width": "1.25"
+      }));
+    }
+
+    var connect = spec.connect !== false;
+    var dodge = series.length > 1 ? Math.min(10, slot * 0.08) : 0;
+    series.forEach(function (s, sIdx) {
+      var shift = (sIdx - (series.length - 1) / 2) * dodge;
+      var d = [];
+      s.values.forEach(function (v, i) {
+        if (v == null || isNaN(v)) {
+          d.push(null);
+          return;
+        }
+        var x = sx(i) + shift;
+        var y = sy(v);
+        if (s.lo && s.hi && s.lo[i] != null && s.hi[i] != null) {
+          svg.appendChild(svgEl("line", {
+            x1: x, x2: x, y1: sy(s.lo[i]), y2: sy(s.hi[i]),
+            stroke: s.color, "stroke-width": "1.6", "stroke-linecap": "round"
+          }));
+        }
+        svg.appendChild(svgEl("circle", {
+          cx: x, cy: y, r: 5.5, fill: "#fffefb", stroke: s.color, "stroke-width": "2.6"
+        }));
+        if (connect) d.push(x.toFixed(1) + "," + y.toFixed(1));
+      });
+      if (connect && d.length > 1) {
+        var path = "";
+        var open = false;
+        s.values.forEach(function (v, i) {
+          if (v == null || isNaN(v)) { open = false; return; }
+          var x = sx(i) + shift;
+          var y = sy(v);
+          path += (open ? " L" : " M") + x.toFixed(1) + "," + y.toFixed(1);
+          open = true;
+        });
+        svg.insertBefore(svgEl("path", {
+          d: path, fill: "none", stroke: s.color, "stroke-width": "2.4",
+          "stroke-linejoin": "round", "stroke-linecap": "round"
+        }), svg.querySelector("circle"));
+      }
+    });
+
+    spec.xLabels.forEach(function (label, i) {
+      var lines = String(label).split("\n");
+      lines.forEach(function (line, li) {
+        text(svg, line, {
+          x: sx(i), y: margin.top + plotHeight + 22 + li * 16,
+          "text-anchor": "middle", "font-size": "12.5",
+          "font-weight": li === 0 ? "600" : "500",
+          fill: li === 0 ? "#1c1a17" : "#5e584f", "font-family": plotFont
+        });
+      });
+    });
+
+    host.appendChild(svg);
+    appendChartTable(spec, tableHost);
+  }
+
+  function renderScatter(spec) {
+    var host = document.getElementById(spec.hostId);
+    var tableHost = document.getElementById(spec.tableHostId);
+    clear(host);
+    clear(tableHost);
+    if (!host || !spec.points || !spec.points.length) return;
+
+    var width = 760;
+    var height = 420;
+    var margin = { top: 48, right: 24, bottom: 58, left: 64 };
+    var plotWidth = width - margin.left - margin.right;
+    var plotHeight = height - margin.top - margin.bottom;
+    var xMin = spec.xMin;
+    var xMax = spec.xMax;
+    var yMin = spec.yMin;
+    var yMax = spec.yMax;
+    function sx(x) { return margin.left + ((x - xMin) / (xMax - xMin || 1)) * plotWidth; }
+    var sy = yScale(yMin, yMax, margin.top, plotHeight);
+    var series = spec.series || [{ key: "all", label: "", color: "#285c3f" }];
+    var colorOf = {};
+    series.forEach(function (s) { colorOf[s.key] = s.color; });
+
+    var svg = svgEl("svg", {
+      class: "plot plot-scatter",
+      viewBox: "0 0 " + width + " " + height,
+      role: "img",
+      "aria-label": spec.ariaLabel || "Scatter plot"
+    });
+
+    var cursorX = margin.left;
+    series.forEach(function (s) {
+      if (!s.label) return;
+      svg.appendChild(svgEl("circle", { cx: cursorX + 5, cy: 16, r: 5, fill: s.color }));
+      text(svg, s.label, {
+        x: cursorX + 16, y: 21, "font-size": "12.5", "font-weight": "600",
+        fill: "#1c1a17", "font-family": plotFont
+      });
+      cursorX += Math.max(100, s.label.length * 7 + 32);
+    });
+
+    (spec.xTicks || []).forEach(function (tick) {
+      var x = sx(tick);
+      svg.appendChild(svgEl("line", {
+        x1: x, x2: x, y1: margin.top, y2: margin.top + plotHeight,
+        stroke: "rgba(28, 26, 23, 0.08)", "stroke-width": "1"
+      }));
+      text(svg, String(tick), {
+        x: x, y: margin.top + plotHeight + 20, "text-anchor": "middle",
+        "font-size": "12", fill: "#5e584f", "font-family": plotFont
+      });
+    });
+    (spec.yTicks || []).forEach(function (tick) {
+      var y = sy(tick);
+      svg.appendChild(svgEl("line", {
+        x1: margin.left, x2: width - margin.right, y1: y, y2: y,
+        stroke: "rgba(28, 26, 23, 0.08)", "stroke-width": "1"
+      }));
+      text(svg, String(tick), {
+        x: margin.left - 8, y: y + 4, "text-anchor": "end", "font-size": "12",
+        fill: "#5e584f", "font-family": plotFont
+      });
+    });
+
+    if (spec.identity) {
+      var a = Math.max(xMin, yMin);
+      var b = Math.min(xMax, yMax);
+      svg.appendChild(svgEl("line", {
+        x1: sx(a), y1: sy(a), x2: sx(b), y2: sy(b),
+        stroke: "rgba(28, 26, 23, 0.35)", "stroke-dasharray": "5 4", "stroke-width": "1.25"
+      }));
+    }
+
+    if (spec.fit) {
+      var pts = spec.points.filter(function (p) { return p.x != null && p.y != null && !isNaN(p.x) && !isNaN(p.y); });
+      var fit = fitLine(pts);
+      if (fit) {
+        var xs = pts.map(function (p) { return p.x; });
+        var xa = Math.min.apply(null, xs);
+        var xb = Math.max.apply(null, xs);
+        svg.appendChild(svgEl("line", {
+          x1: sx(xa), y1: sy(fit.intercept + fit.slope * xa),
+          x2: sx(xb), y2: sy(fit.intercept + fit.slope * xb),
+          stroke: "#1c1a17", "stroke-width": "2", "stroke-linecap": "round"
+        }));
+      }
+    }
+
+    var labeled = [];
+    spec.points.forEach(function (p) {
+      if (p.x == null || p.y == null || isNaN(p.x) || isNaN(p.y)) return;
+      svg.appendChild(svgEl("circle", {
+        cx: sx(p.x), cy: sy(p.y), r: p.r || 4.2,
+        fill: colorOf[p.series] || "#285c3f", "fill-opacity": p.opacity || "0.72"
+      }));
+      if (p.label) labeled.push(p);
+    });
+    var taken = [];
+    labeled.slice().sort(function (a, b) { return sy(a.y) - sy(b.y); }).forEach(function (p) {
+      var placeLeft = sx(p.x) > margin.left + plotWidth * 0.62;
+      var ly = sy(p.y) - 4;
+      taken.forEach(function (slot) {
+        if (Math.abs(slot - ly) < 16) ly = slot + 16;
+      });
+      ly = Math.max(margin.top + 8, Math.min(margin.top + plotHeight - 6, ly));
+      taken.push(ly);
+      text(svg, p.label, {
+        x: sx(p.x) + (placeLeft ? -10 : 10),
+        y: ly,
+        "text-anchor": placeLeft ? "end" : "start",
+        "font-size": "12",
+        "font-weight": "700",
+        fill: "#1c1a17",
+        "font-family": plotFont
+      });
+    });
+
+    text(svg, spec.xLabel || "", {
+      x: margin.left + plotWidth / 2, y: height - 12, "text-anchor": "middle",
+      "font-size": "13", "font-weight": "600", fill: "#1c1a17", "font-family": plotFont
+    });
+    var yLab = text(svg, spec.yLabel || "", {
+      x: 0, y: 0, "text-anchor": "middle", "font-size": "13", "font-weight": "600",
+      fill: "#1c1a17", "font-family": plotFont
+    });
+    yLab.setAttribute("transform", "translate(16 " + (margin.top + plotHeight / 2) + ") rotate(-90)");
+
+    host.appendChild(svg);
+    appendChartTable(spec, tableHost);
+  }
+
+  function renderStrip(spec) {
+    var host = document.getElementById(spec.hostId);
+    var tableHost = document.getElementById(spec.tableHostId);
+    clear(host);
+    clear(tableHost);
+    if (!host || !spec.groups || !spec.groups.length) return;
+
+    var series = spec.series || [];
+    var width = 760;
+    var height = 360;
+    var margin = { top: 46, right: 20, bottom: 58, left: 54 };
+    var plotWidth = width - margin.left - margin.right;
+    var plotHeight = height - margin.top - margin.bottom;
+    var sy = yScale(spec.yMin, spec.yMax, margin.top, plotHeight);
+    var slot = plotWidth / spec.groups.length;
+    function sx(i) { return margin.left + slot * i + slot / 2; }
+
+    var svg = svgEl("svg", {
+      class: "plot plot-strip",
+      viewBox: "0 0 " + width + " " + height,
+      role: "img",
+      "aria-label": spec.ariaLabel || "Individual values with means"
+    });
+    var cursorX = margin.left;
+    series.forEach(function (s) {
+      svg.appendChild(svgEl("circle", { cx: cursorX + 5, cy: 16, r: 5, fill: s.color }));
+      text(svg, s.label, {
+        x: cursorX + 16, y: 21, "font-size": "12.5", "font-weight": "600",
+        fill: "#1c1a17", "font-family": plotFont
+      });
+      cursorX += Math.max(130, s.label.length * 7.2 + 34);
+    });
+    (spec.yTicks || []).forEach(function (tick) {
+      var y = sy(tick);
+      svg.appendChild(svgEl("line", {
+        x1: margin.left, x2: width - margin.right, y1: y, y2: y,
+        stroke: "rgba(28, 26, 23, 0.1)", "stroke-width": "1"
+      }));
+      text(svg, String(tick), {
+        x: margin.left - 8, y: y + 4, "text-anchor": "end", "font-size": "12",
+        fill: "#5e584f", "font-family": plotFont
+      });
+    });
+
+    spec.groups.forEach(function (group, gi) {
+      series.forEach(function (s, si) {
+        var values = (group.points && group.points[s.key]) || [];
+        var shift = (si - (series.length - 1) / 2) * Math.min(36, slot * 0.22);
+        values.forEach(function (v, i) {
+          if (v == null || isNaN(v)) return;
+          var jitter = ((i * 17) % 9 - 4) * 1.6;
+          svg.appendChild(svgEl("circle", {
+            cx: sx(gi) + shift + jitter, cy: sy(v), r: 3.4,
+            fill: s.color, "fill-opacity": "0.45"
+          }));
+        });
+        var mean = group.means ? group.means[s.key] : null;
+        if (mean != null && !isNaN(mean)) {
+          svg.appendChild(svgEl("line", {
+            x1: sx(gi) + shift - 14, x2: sx(gi) + shift + 14,
+            y1: sy(mean), y2: sy(mean),
+            stroke: s.color, "stroke-width": "3.2", "stroke-linecap": "round"
+          }));
+        }
+      });
+      text(svg, group.label, {
+        x: sx(gi), y: margin.top + plotHeight + 24, "text-anchor": "middle",
+        "font-size": "13", "font-weight": "600", fill: "#1c1a17", "font-family": plotFont
+      });
+    });
+
+    host.appendChild(svg);
+    appendChartTable(spec, tableHost);
+  }
+
   function selectedFilters() {
     var out = {};
     (cfg.filters || []).forEach(function (f) {
@@ -638,11 +994,15 @@
     if (views) views.hidden = false;
     var helpers = {
       meanOf: meanOf,
+      statsOf: statsOf,
       countValid: countValid,
       formatPct: formatPct,
       formatNum: formatNum,
       renderBarChart: renderBarChart,
       renderLineGridChart: renderLineGridChart,
+      renderMarkedLines: renderMarkedLines,
+      renderScatter: renderScatter,
+      renderStrip: renderStrip,
       meta: meta
     };
     if (summary && typeof cfg.summaryText === "function") {
