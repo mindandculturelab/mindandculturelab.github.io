@@ -19,56 +19,6 @@ import {
  * 8. SUBJECTIVE SOCIAL STATUS (Amir et al., 2019, PLOS ONE)
  *    Modeled directly after Figure 1: 10-Rung MacArthur Ladder & 4-Item SCI
  * ========================================================================== */
-function makeSciBoardTexture(activeTier) {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 380;
-  const ctx = c.getContext("2d");
-
-  ctx.fillStyle = "#fdfbf6";
-  ctx.fillRect(0, 0, 512, 380);
-  ctx.strokeStyle = "#bfb4a0";
-  ctx.lineWidth = 5;
-  ctx.strokeRect(4, 4, 504, 372);
-
-  ctx.fillStyle = "#1d1b18";
-  ctx.font = "700 20px 'Source Sans 3', sans-serif";
-  ctx.fillText("Compared with other families in my country:", 22, 36);
-  ctx.font = "600 16px 'Source Sans 3', sans-serif";
-  ctx.fillText("my family has…", 26, 58);
-
-  const rows = [
-    ["Nicer house", "Same house", "Less nice house"],
-    ["More food", "Same food", "Less food"],
-    ["More money", "Same money", "Less money"],
-    ["More things", "Same things", "Less things"]
-  ];
-  rows.forEach(function (r, rIdx) {
-    const y = 78 + rIdx * 72;
-    r.forEach(function (label, cIdx) {
-      const x = 24 + cIdx * 158;
-      ctx.fillStyle = "#f5f1e8";
-      ctx.strokeStyle = "#d3c9b7";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(x, y, 146, 52, 10);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#3f3b35";
-      ctx.font = "500 15px 'Source Sans 3', sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(label, x + 73, y + 26);
-      ctx.textAlign = "left";
-    });
-  });
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 export function buildLadderProcedure() {
   const root = new THREE.Group();
   const inspectables = [];
@@ -133,22 +83,6 @@ export function buildLadderProcedure() {
   ladderGroup.add(marker);
   root.add(ladderGroup);
 
-  // RIGHT: Figure 1 Four-Item Social Comparison Index (SCI) Board (House, Food, Money, Things)
-  const sciMat = new THREE.MeshStandardMaterial({
-    map: makeSciBoardTexture("young"),
-    roughness: 0.62
-  });
-  const sciStand = new THREE.Group();
-  sciStand.position.set(0.26, 0.622, -0.02);
-  const sciBoard = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.36, 0.018), [
-    materials.walnut, materials.walnut, materials.walnut, materials.walnut, sciMat, materials.walnut
-  ]);
-  sciBoard.position.y = 0.2;
-  sciBoard.rotation.x = -0.22;
-  sciBoard.castShadow = true;
-  sciStand.add(sciBoard);
-  root.add(sciStand);
-
   let stepIndex = 0;
   let animStart = -1;
   let targetRungIdx = 5;
@@ -164,14 +98,6 @@ export function buildLadderProcedure() {
       function () {
         targetRungIdx = (targetRungIdx + 3) % 10;
       }
-    ),
-    tagInspectable(
-      sciStand,
-      "sci-board",
-      "Social Comparison Index (House · Food · Money · Things)",
-      "Four questions: house, food, money, and things. For each one the child says their family has more, the same, or less than other families.",
-      [0.34, 1.32, 0.98],
-      [0.26, 0.82, -0.02]
     )
   );
 
@@ -190,7 +116,7 @@ export function buildLadderProcedure() {
       badge: "Nicer, the same, or less",
       body: "On the same worksheet, the child answers four questions about other families in the same country. Is their house nicer, the same, or less nice? Do they have more, the same, or less food, money, and things?",
       why: "The experimenter reads each question out loud.",
-      camera: { pos: [0.14, 1.12, 0.55], look: [0.22, 0.82, 0.02] }
+      camera: { pos: [-0.06, 1.14, 0.55], look: [-0.22, 0.86, -0.02] }
     },
     {
       short: "3. Same worksheet",
@@ -209,7 +135,7 @@ export function buildLadderProcedure() {
     dataHref: "../studies/subjective-social-status/data/",
     paperHref: "../studies/subjective-social-status/files/Amir-et-al-2019-subjective-social-status.pdf",
     playLabel: "Place family on ladder",
-    clickTip: "Click the 10-rung ladder or 4-item comparison board to inspect",
+    clickTip: "Click the 10-rung ladder to inspect",
     steps: steps,
     root: root,
     inspectables: inspectables,

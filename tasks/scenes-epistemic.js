@@ -55,112 +55,6 @@ function makeDieMesh(size = 0.078) {
   return die;
 }
 
-function makeFigure1DiagramCard(activeMode) {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 360;
-  const ctx = c.getContext("2d");
-
-  ctx.fillStyle = "#fdfbf6";
-  ctx.fillRect(0, 0, 512, 360);
-  ctx.strokeStyle = "#c8bea9";
-  ctx.lineWidth = 6;
-  ctx.strokeRect(4, 4, 504, 352);
-
-  function drawDieIcon(cx, cy) {
-    ctx.save();
-    ctx.fillStyle = "#ffffff";
-    ctx.strokeStyle = "#1d1b18";
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.roundRect(cx - 32, cy - 32, 64, 64, 10);
-    ctx.fill();
-    ctx.stroke();
-    [[-14, -14], [14, -14], [0, 0], [-14, 14], [14, 14]].forEach(function (p) {
-      ctx.fillStyle = "#1d1b18";
-      ctx.beginPath();
-      ctx.arc(cx + p[0], cy + p[1], 4.8, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.restore();
-  }
-
-  function drawChildBubbleIcon(cx, cy) {
-    ctx.save();
-    // Black silhouette head + shoulders (matching Figure 1)
-    ctx.fillStyle = "#1e1c19";
-    ctx.beginPath();
-    ctx.arc(cx - 8, cy + 8, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(cx - 10, cy + 40, 28, 15, 0, Math.PI, Math.PI * 2);
-    ctx.fill();
-    // Yellow speech bubble (matching Figure 1)
-    ctx.fillStyle = "#f4d046";
-    ctx.strokeStyle = "#1e1c19";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(cx + 28, cy - 16, 26, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#1e1c19";
-    ctx.font = "700 18px 'Source Sans 3', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("?", cx + 28, cy - 10);
-    ctx.restore();
-  }
-
-  function drawArrow(x1, x2, y) {
-    ctx.strokeStyle = "#1e1c19";
-    ctx.fillStyle = "#1e1c19";
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(x1, y);
-    ctx.lineTo(x2 - 14, y);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x2, y);
-    ctx.lineTo(x2 - 18, y - 10);
-    ctx.lineTo(x2 - 18, y + 10);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Top panel: Roll-Then-Guess (Epistemic)
-  ctx.fillStyle = activeMode === "epistemic" ? "#e5f0e9" : "#f5f1e8";
-  ctx.strokeStyle = activeMode === "epistemic" ? "#285c3f" : "#d5cbb9";
-  ctx.lineWidth = activeMode === "epistemic" ? 5 : 2.5;
-  ctx.beginPath();
-  ctx.roundRect(24, 22, 464, 146, 14);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = "#285c3f";
-  ctx.font = "700 18px 'Source Sans 3', sans-serif";
-  ctx.fillText("1. Roll-Then-Guess", 42, 48);
-  drawDieIcon(122, 104);
-  drawArrow(196, 304, 104);
-  drawChildBubbleIcon(378, 100);
-
-  // Bottom panel: Guess-Then-Roll (Physical)
-  ctx.fillStyle = activeMode === "physical" ? "#faecd8" : "#f5f1e8";
-  ctx.strokeStyle = activeMode === "physical" ? "#cf7a40" : "#d5cbb9";
-  ctx.lineWidth = activeMode === "physical" ? 5 : 2.5;
-  ctx.beginPath();
-  ctx.roundRect(24, 190, 464, 146, 14);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = "#9d5420";
-  ctx.font = "700 18px 'Source Sans 3', sans-serif";
-  ctx.fillText("2. Guess-Then-Roll", 42, 216);
-  drawChildBubbleIcon(122, 268);
-  drawArrow(196, 304, 272);
-  drawDieIcon(386, 272);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 export function buildEpistemicProcedure() {
   const root = new THREE.Group();
   const inspectables = [];
@@ -220,23 +114,6 @@ export function buildEpistemicProcedure() {
   cupRim.position.y = 0.005;
   cupGroup.add(cupOuter, cupRim);
   root.add(cupGroup);
-
-  // Figure 1 Two-Panel Sequence Diagram Card on the right of the table
-  const cardMat = new THREE.MeshStandardMaterial({
-    map: makeFigure1DiagramCard("epistemic"),
-    roughness: 0.65
-  });
-  const diagramCard = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.008, 0.3), [
-    materials.creamMat,
-    materials.creamMat,
-    cardMat,
-    materials.creamMat,
-    materials.creamMat,
-    materials.creamMat
-  ]);
-  diagramCard.position.set(0.25, 0.625, 0.03);
-  diagramCard.castShadow = true;
-  root.add(diagramCard);
 
   // Sticker / Candy Reward Tray
   const rewardGroup = new THREE.Group();
@@ -301,10 +178,10 @@ export function buildEpistemicProcedure() {
     {
       short: "3. Guess & roll",
       title: "Two game versions & practice rounds",
-      badge: "Counterbalanced diagram (Figure 1)",
+      badge: "Roll-Then-Guess and Guess-Then-Roll",
       body: "Children were shown two ways of playing the game in counterbalanced order: Roll-Then-Guess and Guess-Then-Roll. Then, children pick which version to play.",
       why: "",
-      camera: childPov.right,
+      camera: childPov.overview,
       covered: false,
       bubble: false
     },
@@ -333,11 +210,6 @@ export function buildEpistemicProcedure() {
       condition: "physical"
     }
   ];
-
-  function syncCard() {
-    cardMat.map = makeFigure1DiagramCard(mode);
-    cardMat.needsUpdate = true;
-  }
 
   function resetPose() {
     const st = steps[stepIndex];
@@ -387,7 +259,6 @@ export function buildEpistemicProcedure() {
     inspectables: inspectables,
     setCondition: function (val, nowSec) {
       mode = val;
-      syncCard();
       animStart = nowSec;
     },
     setStep: function (idx, nowSec) {
