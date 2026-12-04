@@ -251,11 +251,30 @@ a {
 }
 
 .participate-choice h2 {
-  margin: 0 0 1rem;
+  margin: 0 0 1.15rem;
   font-family: var(--display);
   font-size: clamp(1.45rem, 2vw, 1.8rem);
   font-weight: 700;
   letter-spacing: -0.03em;
+}
+
+.participate-group + .participate-group {
+  margin-top: 1.2rem;
+}
+
+.participate-group h3 {
+  margin: 0 0 0.55rem;
+  color: var(--sage-ink);
+  font-size: 0.79rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.participate-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 .participate-option {
@@ -277,9 +296,10 @@ a {
 
 .participate-option-name {
   font-family: var(--display);
-  font-size: 1.35rem;
+  font-size: 1.22rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .participate-option-meta {
