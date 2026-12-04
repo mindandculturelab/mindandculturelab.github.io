@@ -1855,7 +1855,7 @@ export function buildCoopBatteryProcedure() {
       id: "bags",
       station: null,
       rig: true,
-      label: "The bags",
+      label: "Intro",
       tag: "Before the tasks",
       animOffset: 0,
       animEnd: 0,
@@ -1901,15 +1901,6 @@ export function buildCoopBatteryProcedure() {
           camera: bagsCam.talk,
           stage: "later"
         },
-        {
-          short: "5. Two questions",
-          title: "Two comprehension questions",
-          badge: "Checked before the tasks begin",
-          body: "The experimenter then asks two questions, to make sure the child understands that the other children also like candy, and that the other children will get their bags later.",
-          why: "The rest of the battery depends on the child knowing both of those things.",
-          camera: bagsCam.row,
-          stage: "check"
-        }
       ]
     },
     fairness: {
@@ -1928,7 +1919,7 @@ export function buildCoopBatteryProcedure() {
           title: "A gray-sticker bag stands in",
           badge: "Skittles · two trays · one rejection bowl",
           body: "The other child is not in the room. The paper bag with the gray sticker stands in for them. Skittles on the near tray are for this child. Skittles on the far tray are for the gray-sticker bag. Pulling the green handle tilts both trays outward into the two bowls. Pulling the red handle tilts them inward, and nobody gets those Skittles.",
-          why: "The experimenter shows this first with one Skittle on each tray, then asks two questions about which tray belongs to which child.",
+          why: "The experimenter shows this first with one Skittle on each tray.",
           camera: fairCam.wide,
           station: 0,
           trial: "EQ",
@@ -1939,7 +1930,7 @@ export function buildCoopBatteryProcedure() {
           short: "2. Practice",
           title: "Three real practice trials",
           badge: "1–1, then 0–1 and 1–0",
-          body: "The first practice trial is always one Skittle each. The next two, in either order, are zero for this child and one for the other, and one for this child and zero for the other. The experimenter narrates what the handle did. These trials pay real Skittles. If the child pulls the same handle all three times, they are asked which handle does the other thing.",
+          body: "The first practice trial is always one Skittle each. The next two, in either order, are zero for this child and one for the other, and one for this child and zero for the other. The experimenter narrates what the handle did. These trials pay real Skittles.",
           why: "The practice trials teach both handles before the test trials begin.",
           camera: fairCam.trays,
           station: 0,
@@ -2077,7 +2068,7 @@ export function buildCoopBatteryProcedure() {
           short: "6. The gift",
           title: "They gave you their tool",
           badge: "Two short tools become one long tool",
-          body: "That child knew this child could share some of the six Starbursts. The experimenter asks two questions: that the other child chose to give the tool, and that they got no Starburst for it.",
+          body: "That child gives this child their short tool. Joined with this child's tool, it can reach the six Starbursts. The other child gets no Starburst for giving the tool away.",
           why: "Giving up their own tool is a costly act of trust: they cannot get any candies themselves, and they rely on you to share.",
           camera: trustCam.work,
           stage: "gift",
@@ -2147,8 +2138,8 @@ export function buildCoopBatteryProcedure() {
           2,
           "3. The choice",
           "White-sticker bag or the trash",
-          "Two questions, then the bell",
-          "The child can throw sheets into a small trash can or put them in the other child's white-sticker bag. After two questions about those two choices, the experimenter turns around. The child rings a bell when they are done. The sheets this child returns are the ones that go to the child who drew on them.",
+          "Bag or trash, then the bell",
+          "The child can throw sheets into a small trash can or put them in the other child's white-sticker bag. The experimenter turns around. The child rings a bell when they are done. The sheets this child returns are the ones that go to the child who drew on them.",
           "Returning sheets to the child who used them is forgiveness. Throwing them away withholds them, and this child gets nothing either way.",
           soloCam.angle,
           { autoPlay: true }
@@ -2265,8 +2256,8 @@ export function buildCoopBatteryProcedure() {
   const taskCardInfo = {
     bags: {
       tag: "Start here",
-      label: "The bags",
-      heading: "Setting up the bags",
+      label: "Intro",
+      heading: "Intro",
       blurb: "Your brown bag, and three bags for other children"
     },
     fairness: {
@@ -2648,9 +2639,9 @@ export function buildForgivenessProcedure() {
     },
     {
       short: "3. Moral Judgment",
-      title: "Recall check and a 1–6 badness rating",
+      title: "A 1–6 badness rating",
       badge: "After the bell",
-      body: "After the bell, the child is asked whether the previous child meant to use the sheets and whether they were sorry. Those two questions are skipped when the note only says that a kid drew on the sheets. Then the child rates the action from \"very, very good\" (1) to \"very, very bad\" (6).",
+      body: "After the bell, the child rates the action from \"very, very good\" (1) to \"very, very bad\" (6).",
       why: "The rating is about using the scratch sheets, which is the same event in every condition. The note is what differs.",
       camera: childPov.overview,
       expTurned: false

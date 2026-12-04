@@ -382,7 +382,7 @@ function bindActiveGuide() {
 let walkMode = false;
 
 function walkNeighbors() {
-  if (!walkMode || !activeProc.taskViews || typeof activeProc.getTaskView !== "function") return null;
+  if (!activeProc || !activeProc.taskViews || typeof activeProc.getTaskView !== "function") return null;
   const ids = activeProc.taskViews.map(function (tv) {
     return tv.id;
   });
@@ -403,7 +403,7 @@ function updateNavForWalk() {
   nextBtn.disabled = last && !(walk && walk.next);
   prevBtn.textContent = stepIndex === 0 && walk && walk.prev ? "Previous task" : "Previous";
   nextBtn.textContent = last && walk && walk.next ? "Next task" : "Next";
-  if (walkStartBtn) walkStartBtn.setAttribute("aria-pressed", walk ? "true" : "false");
+  if (walkStartBtn) walkStartBtn.setAttribute("aria-pressed", walkMode ? "true" : "false");
 }
 
 function updateExploreLink() {

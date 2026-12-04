@@ -1061,7 +1061,7 @@ export function buildEpistemicProcedure() {
       short: "2. Cup Check",
       title: "The cup hides the roll",
       badge: "Shake, then flip the cup down",
-      body: "The researcher shakes the die inside the opaque cup, flips it upside-down on the mat so the number stays hidden, and checks that the child understands how to win a prize.",
+      body: "The researcher shakes the die inside the opaque cup and flips it upside-down on the mat so the number stays hidden.",
       why: "The cup makes a finished roll, and a roll that has not happened yet, look different.",
       camera: childPov.left,
       covered: true,
