@@ -58,6 +58,13 @@ export const STUDY_META = [
     studyHref: "../studies/subjective-social-status/"
   },
   {
+    id: "peers-double-edged-sword",
+    category: "in-person",
+    tabName: "Play with Tools!",
+    studyTitle: "Do peers wield the double-edged sword of pedagogy?",
+    studyHref: "../studies/peers-double-edged-sword/"
+  },
+  {
     id: "search",
     category: "online",
     tabName: "Volcano Escape Game",

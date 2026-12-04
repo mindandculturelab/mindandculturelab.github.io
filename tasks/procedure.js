@@ -13,6 +13,7 @@ import {
   buildLadderProcedure
 } from "./scenes-cross-cultural.js";
 import { buildSearchProcedure } from "./scenes-search.js";
+import { buildPedagogyProcedure } from "./scenes-pedagogy.js";
 
 const stage = document.querySelector("[data-stage]");
 const kicker = document.querySelector("[data-kicker]");
@@ -122,6 +123,7 @@ const procedures = [
   buildForgivenessProcedure(),
   buildRiskTimeProcedure(),
   buildLadderProcedure(),
+  buildPedagogyProcedure(),
   buildSearchProcedure()
 ];
 
