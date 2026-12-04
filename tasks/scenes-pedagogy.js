@@ -17,10 +17,9 @@ import { STUDY_META_BY_ID } from "./study-meta.js";
  * tube and squeaks. The mirror, the light, and the piano (a tap on the green
  * piece on the board) are on the toy and are not demonstrated.
  * The toy starts off the table, on a high shelf. The mirror is the end of the
- * yellow tube. The iPad shows one teacher video. That video is between subjects:
- * each child sees an adult, a peer, or a peer expert, and does not see the other
- * two. The child video is the manipulation, and the peer expert is that child
- * video. Then the toy comes down and the child plays with it.
+ * yellow tube. Children first watch a video of a teacher demonstrating the
+ * squeaker. The next step is a still of the child: that video is the
+ * manipulation. Then the toy comes down and the child plays with it.
  */
 export function buildPedagogyProcedure() {
   const root = new THREE.Group();
@@ -312,6 +311,18 @@ export function buildPedagogyProcedure() {
   const toyGoal = toyShelf.clone();
   toy.position.copy(toyShelf);
 
+  const video = document.createElement("video");
+  video.src = "../studies/peers-double-edged-sword/files/explore-adult.mp4";
+  video.preload = "auto";
+  video.playsInline = true;
+  video.setAttribute("playsinline", "");
+  video.hidden = true;
+  document.body.appendChild(video);
+  const videoTex = new THREE.VideoTexture(video);
+  videoTex.colorSpace = THREE.SRGBColorSpace;
+  videoTex.minFilter = THREE.LinearFilter;
+  videoTex.magFilter = THREE.LinearFilter;
+
   const peerTex = new THREE.TextureLoader().load(
     "../studies/peers-double-edged-sword/files/peer-still.png"
   );
@@ -319,7 +330,7 @@ export function buildPedagogyProcedure() {
 
   const ipad = new THREE.Group();
   const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.42, metalness: 0.25 });
-  const screenMat = new THREE.MeshBasicMaterial({ map: peerTex, toneMapped: false });
+  const screenMat = new THREE.MeshBasicMaterial({ map: videoTex, toneMapped: false });
   const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 0.02), bezelMat);
   bezel.castShadow = true;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.28), screenMat);
@@ -335,7 +346,26 @@ export function buildPedagogyProcedure() {
   ipad.visible = false;
   root.add(ipad);
 
+  function showAdult() {
+    if (!video.parentNode) document.body.appendChild(video);
+    screenMat.map = videoTex;
+    screenMat.needsUpdate = true;
+    const start = function () {
+      try { video.currentTime = 0; } catch (err) { /* not ready yet */ }
+      const pending = video.play();
+      if (pending && pending.catch) {
+        pending.catch(function () {
+          video.muted = true;
+          video.play().catch(function () {});
+        });
+      }
+    };
+    if (video.readyState >= 2) start();
+    else video.addEventListener("loadeddata", start, { once: true });
+  }
+
   function showPeer() {
+    if (!video.paused) video.pause();
     screenMat.map = peerTex;
     screenMat.needsUpdate = true;
   }
@@ -343,8 +373,10 @@ export function buildPedagogyProcedure() {
   function placeLesson() {
     const onTable = stepIndex === steps.length - 1;
     toyGoal.copy(onTable ? toyTable : toyShelf);
-    ipad.visible = stepIndex === 1;
-    if (stepIndex === 1) showPeer();
+    ipad.visible = stepIndex === 1 || stepIndex === 2;
+    if (stepIndex === 1) showAdult();
+    else if (stepIndex === 2) showPeer();
+    else if (!video.paused) video.pause();
   }
 
   const CHILD_Z = 0.72;
@@ -512,7 +544,7 @@ export function buildPedagogyProcedure() {
   );
 
   const shelfCam = { pos: [0.85, 1.95, -0.1], look: [0.02, 1.55, -0.78] };
-  const tableCam = { pos: [0.72, 1.58, 1.38], look: [0.0, 0.84, 0.08] };
+  const ipadCam = { pos: [0.02, 1.28, 0.58], look: [0, 0.84, 0.02] };
   const steps = [
     {
       short: "1. At the table",
@@ -523,15 +555,25 @@ export function buildPedagogyProcedure() {
       camera: { pos: [0.55, 1.7, 1.35], look: [0, 1.45, -0.55] }
     },
     {
-      short: "2. One video",
-      title: "One teacher, on the iPad",
-      badge: "Between subjects",
-      body: "The child video is the manipulation and the peer expert. This is between subjects. Each child saw one video and did not see all three: an adult, a peer, or a peer expert. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
-      why: "Each child saw one teacher. The squeaker demonstration was the same.",
-      camera: tableCam
+      short: "2. Teacher video",
+      title: "A teacher demonstrates the squeaker",
+      badge: "On an iPad",
+      body: "Children watch a video of a teacher demonstrating the squeaker function.",
+      why: "",
+      camera: ipadCam,
+      holdCamera: true
     },
     {
-      short: "3. Other functions",
+      short: "3. The manipulation",
+      title: "A still of the child",
+      badge: "What we manipulated",
+      body: "This is a still of the child. That is what we are manipulating. Each child saw one video, an adult, a peer, or a peer expert, and did not see the other two. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
+      why: "",
+      camera: ipadCam,
+      holdCamera: true
+    },
+    {
+      short: "4. Other functions",
       title: "A mirror, a light, and a piano",
       badge: "Not demonstrated",
       body: "Even though only one function of the toy was taught (the squeaker), the toy also has several, non-obvious functions that can be discovered through exploration: a mirror, a light, and a piano.",
@@ -539,7 +581,7 @@ export function buildPedagogyProcedure() {
       camera: shelfCam
     },
     {
-      short: "4. Free play",
+      short: "5. Free play",
       title: "Up to five minutes with the toy",
       badge: "The experimenter steps away",
       body: "After the video demonstration, the children had up to 5 minutes to freely explore the toy while the experimenter leaves to do work in the corner.",
@@ -572,7 +614,8 @@ export function buildPedagogyProcedure() {
       placeLesson();
       const labels = [
         "Try this part",
-        "Show the child video",
+        "Play the video",
+        "Show the still",
         "Try this part",
         "Watch the child play"
       ];
@@ -583,7 +626,8 @@ export function buildPedagogyProcedure() {
       if (el && showing) el.textContent = label;
     },
     playAction: function (now) {
-      if (stepIndex === 1) showPeer();
+      if (stepIndex === 1) showAdult();
+      if (stepIndex === 2) showPeer();
       if (stepIndex === steps.length - 1) {
         explorePlay = now;
         exploreMark = -1;
@@ -596,11 +640,15 @@ export function buildPedagogyProcedure() {
       musicPlay = -1;
       explorePlay = -1;
       exploreMark = -1;
+      if (!video.paused) video.pause();
       restChild();
       syncStep();
       placeLesson();
     },
-    unmount: function () {},
+    unmount: function () {
+      video.pause();
+      if (video.parentNode) video.parentNode.removeChild(video);
+    },
     update: function (t) {
       const squeakT = squeakPlay < 0 ? -1 : t - squeakPlay;
       if (squeakT >= 0 && squeakT < 4.4) {

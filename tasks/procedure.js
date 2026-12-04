@@ -355,6 +355,7 @@ function syncFlatStage(proc) {
     }
   } else {
     loadedProcedures().forEach(function (p) {
+      if (p === proc) return;
       if (typeof p.unmount === "function") p.unmount();
     });
     searchFlatHost.innerHTML = "";
@@ -655,7 +656,7 @@ function applyStep(idx) {
     activeProc.setCondition(st.condition, nowSeconds);
   }
   activeProc.setStep(stepIndex, nowSeconds);
-  if (!isFlat2d(activeProc) && activeProc.root) {
+  if (!isFlat2d(activeProc) && activeProc.root && !st.holdCamera) {
     widenCameraToTask(activeProc.root, basePos, lookTarget, stageAspect());
   }
   renderFrame(true);
