@@ -16,6 +16,8 @@ import { STUDY_META_BY_ID } from "./study-meta.js";
  * A peer demonstrates the squeaker: the green end slides in and out of the blue
  * tube and squeaks. The mirror, the light, and the piano (a tap on the green
  * piece on the board) are on the toy and are not demonstrated.
+ * Then the toy is set aside, Sam's video plays on an iPad, and the toy
+ * comes back for up to five minutes of free play.
  */
 export function buildPedagogyProcedure() {
   const root = new THREE.Group();
@@ -191,6 +193,71 @@ export function buildPedagogyProcedure() {
   const musicNote = makeNoteSprite("♪", "#3d7a56");
   musicNote.position.set(0.02, 0.16, 0.16);
   toy.add(musicNote);
+
+  const toyHome = new THREE.Vector3(0, 0.62, 0.02);
+  const toyAside = new THREE.Vector3(0.34, 1.02, -0.55);
+  const toyGoal = toyHome.clone();
+
+  const ipad = new THREE.Group();
+  const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.42, metalness: 0.25 });
+  const screenMat = new THREE.MeshStandardMaterial({ color: 0x14181c, roughness: 0.25, metalness: 0.08 });
+  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.02), bezelMat);
+  bezel.castShadow = true;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.26), screenMat);
+  screen.position.z = 0.011;
+  const lens = new THREE.Mesh(
+    new THREE.SphereGeometry(0.006, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xd7dde2, roughness: 0.3 })
+  );
+  lens.position.set(0, 0.145, 0.012);
+  ipad.add(bezel, screen, lens);
+  ipad.position.set(0, 0.8, 0.06);
+  ipad.rotation.x = -0.62;
+  ipad.visible = false;
+  root.add(ipad);
+
+  const stage = document.querySelector("[data-stage]");
+  const videoLayer = document.createElement("div");
+  videoLayer.className = "pedagogy-video";
+  videoLayer.hidden = true;
+  const video = document.createElement("video");
+  video.className = "pedagogy-video-player";
+  video.src = "../studies/peers-double-edged-sword/files/explore-adult.mp4";
+  video.preload = "none";
+  video.playsInline = true;
+  video.setAttribute("playsinline", "");
+  videoLayer.appendChild(video);
+  if (stage) stage.appendChild(videoLayer);
+
+  function ensureVideo() {
+    const host = document.querySelector("[data-stage]");
+    if (host && videoLayer.parentNode !== host) host.appendChild(videoLayer);
+  }
+
+  function showClip(play) {
+    ensureVideo();
+    videoLayer.hidden = false;
+    if (!play) return;
+    const pending = video.play();
+    if (pending && pending.catch) pending.catch(function () {});
+  }
+
+  function placeLesson() {
+    const aside = stepIndex >= 5 && stepIndex <= 7;
+    toyGoal.copy(aside ? toyAside : toyHome);
+    ipad.visible = aside;
+    if (stepIndex === 6) {
+      ensureVideo();
+      if (video.preload === "none") {
+        video.preload = "auto";
+        video.load();
+      }
+      videoLayer.hidden = false;
+    } else {
+      videoLayer.hidden = true;
+      if (!video.paused) video.pause();
+    }
+  }
 
   let stepIndex = 0;
   let squeakPlay = -1;
@@ -375,6 +442,38 @@ export function buildPedagogyProcedure() {
       body: "A green piece lies on the front of the board. Tapping it plays piano. Nobody shows this function.",
       why: "The piano is a tap on the board, separate from sliding the squeaker.",
       camera: { pos: [0.06, 1.0, 0.62], look: [-0.02, 0.66, 0.1] }
+    },
+    {
+      short: "6. Sam's video",
+      title: "Sam made a video about the toy",
+      badge: "On an iPad",
+      body: "The toy is set aside, out of reach. An iPad on the table plays a video from Sam. The experimenter says the toy looks fun, but they are not sure how it works, and that Sam has the same toy and made a video about it.",
+      why: "Children hear about the squeaker from the video before they play.",
+      camera: { pos: [0.42, 1.2, 1.08], look: [0.02, 0.78, 0] }
+    },
+    {
+      short: "7. Watch Sam",
+      title: "Sam shows the squeaker",
+      badge: "Watch this",
+      body: "Sam says he has the same toy and shows how it works. He slides the squeaker and says it makes a cool noise. Then he says it is the child's turn.",
+      why: "The video demonstrates only the squeaker.",
+      camera: { pos: [0.2, 1.12, 0.92], look: [0, 0.78, 0.04] }
+    },
+    {
+      short: "8. Who taught",
+      title: "Who taught the squeaker",
+      badge: "Adult · peer · peer expert",
+      body: "What we manipulated was who taught children about the squeaker: an adult, a peer, or a peer expert. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
+      why: "Each child saw one teacher. The squeaker demonstration was the same.",
+      camera: { pos: [0.42, 1.2, 1.08], look: [0.02, 0.78, 0] }
+    },
+    {
+      short: "9. Free play",
+      title: "Up to five minutes with the toy",
+      badge: "The toy comes back",
+      body: "The toy comes back to the table, and the iPad is put away. After the video, children had up to 5 minutes to freely explore the toy. The experimenter steps away.",
+      why: "Free play is the time they have the toy after the video.",
+      camera: { pos: [0.48, 1.12, 0.98], look: [0.02, 0.74, 0] }
     }
   ];
 
@@ -397,7 +496,18 @@ export function buildPedagogyProcedure() {
       mirrorPlay = -1;
       musicPlay = -1;
       syncStep();
-      const labels = ["Try this part", "Play the squeak", "Show the mirror", "Turn on the light", "Play the piano"];
+      placeLesson();
+      const labels = [
+        "Try this part",
+        "Play the squeak",
+        "Show the mirror",
+        "Turn on the light",
+        "Play the piano",
+        "Set the toy aside",
+        "Play the video",
+        "Try this part",
+        "Bring the toy back"
+      ];
       const label = labels[idx] || "Try this part";
       this.playLabel = label;
       const el = document.querySelector("[data-play-label]");
@@ -412,13 +522,20 @@ export function buildPedagogyProcedure() {
       if (stepIndex === 2) beginMirror(nowSec);
       if (stepIndex === 3) beginLight(nowSec);
       if (stepIndex === 4) beginMusic(nowSec, true);
+      if (stepIndex === 6) showClip(true);
     },
     resetAction: function () {
       squeakPlay = -1;
       lightPlay = -1;
       mirrorPlay = -1;
       musicPlay = -1;
+      video.pause();
       syncStep();
+      placeLesson();
+    },
+    unmount: function () {
+      video.pause();
+      if (videoLayer.parentNode) videoLayer.parentNode.removeChild(videoLayer);
     },
     update: function (t) {
       const squeakT = squeakPlay < 0 ? -1 : t - squeakPlay;
@@ -455,6 +572,7 @@ export function buildPedagogyProcedure() {
         musicNote.material.opacity = 0;
         if (musicT >= 1.1) musicPlay = -1;
       }
+      toy.position.lerp(toyGoal, 0.1);
     }
   };
 }
