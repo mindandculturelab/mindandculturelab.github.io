@@ -206,8 +206,18 @@ export function buildPedagogyProcedure() {
   const lightR = 0.048;
   const lightZ = zHigh;
   const lightY = yHigh - blueR - lightR;
-  const lightTube = capped(0.36, lightR, orangeMat, 0.06, lightY, lightZ);
-  toy.add(lightTube);
+  const yellowTube = capped(0.36, lightR, yellowMat, 0.06, lightY, lightZ);
+  const mirrorMat = new THREE.MeshStandardMaterial({
+    color: 0xd7dde3,
+    roughness: 0.08,
+    metalness: 0.92,
+    emissive: 0xc5ced6,
+    emissiveIntensity: 0.2
+  });
+  const mirrorFace = new THREE.Mesh(new THREE.CircleGeometry(lightR * 0.7, 24), mirrorMat);
+  mirrorFace.position.set(0.04, 0.01, lightR + 0.004);
+  yellowTube.add(mirrorFace);
+  toy.add(yellowTube);
 
   const strapY = (yHigh + lightY) / 2;
   const strapZ = (zHigh + lightZ) / 2;
@@ -237,17 +247,8 @@ export function buildPedagogyProcedure() {
   });
   const exit = new THREE.Vector3(xMirror - elbowR, yElbow + elbowR, zMirror);
   yellowPoints.push(new THREE.Vector3(exit.x - 0.035, exit.y, exit.z));
-  mirrorPipe.add(collar, along(yellowPoints, 0.044, yellowMat));
-  const ball = new THREE.Mesh(
-    new THREE.SphereGeometry(0.05, 22, 16),
-    new THREE.MeshStandardMaterial({
-      color: 0xd7dde3,
-      roughness: 0.12,
-      metalness: 0.88,
-      emissive: 0xc5ced6,
-      emissiveIntensity: 0.2
-    })
-  );
+  mirrorPipe.add(collar, along(yellowPoints, 0.044, orangeMat));
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.05, 22, 16), redMat);
   ball.position.set(exit.x - 0.07, exit.y, exit.z);
   ball.castShadow = true;
   mirrorPipe.add(ball);
@@ -288,6 +289,19 @@ export function buildPedagogyProcedure() {
   const toyGoal = toyShelf.clone();
   toy.position.copy(toyShelf);
 
+  const video = document.createElement("video");
+  video.src = "../studies/peers-double-edged-sword/files/explore-adult.mp4";
+  video.preload = "auto";
+  video.playsInline = true;
+  video.setAttribute("playsinline", "");
+  video.crossOrigin = "anonymous";
+  video.hidden = true;
+  document.body.appendChild(video);
+  const videoTex = new THREE.VideoTexture(video);
+  videoTex.colorSpace = THREE.SRGBColorSpace;
+  videoTex.minFilter = THREE.LinearFilter;
+  videoTex.magFilter = THREE.LinearFilter;
+
   const peerTex = new THREE.TextureLoader().load(
     "../studies/peers-double-edged-sword/files/peer-still.png"
   );
@@ -295,7 +309,7 @@ export function buildPedagogyProcedure() {
 
   const ipad = new THREE.Group();
   const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.42, metalness: 0.25 });
-  const screenMat = new THREE.MeshBasicMaterial({ map: peerTex, toneMapped: false });
+  const screenMat = new THREE.MeshBasicMaterial({ map: videoTex, toneMapped: false });
   const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 0.02), bezelMat);
   bezel.castShadow = true;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.28), screenMat);
@@ -311,10 +325,27 @@ export function buildPedagogyProcedure() {
   ipad.visible = false;
   root.add(ipad);
 
+  function showAdult() {
+    screenMat.map = videoTex;
+    screenMat.needsUpdate = true;
+    try { video.currentTime = 0; } catch (err) { /* not ready yet */ }
+    const pending = video.play();
+    if (pending && pending.catch) pending.catch(function () {});
+  }
+
+  function showPeer() {
+    if (!video.paused) video.pause();
+    screenMat.map = peerTex;
+    screenMat.needsUpdate = true;
+  }
+
   function placeLesson() {
     const onTable = stepIndex === steps.length - 1;
     toyGoal.copy(onTable ? toyTable : toyShelf);
-    ipad.visible = stepIndex === 5;
+    ipad.visible = stepIndex === 5 || stepIndex === 6;
+    if (stepIndex === 5) showAdult();
+    else if (stepIndex === 6) showPeer();
+    else if (!video.paused) video.pause();
   }
 
   let stepIndex = 0;
@@ -404,8 +435,8 @@ export function buildPedagogyProcedure() {
   }
 
   function syncStep() {
-    if (lightPlay < 0) orangeMat.emissiveIntensity = 0;
-    if (mirrorPlay < 0) yellowMat.emissiveIntensity = 0;
+    if (lightPlay < 0) yellowMat.emissiveIntensity = 0;
+    if (mirrorPlay < 0) mirrorMat.emissiveIntensity = 0.2;
     if (musicPlay < 0) music.position.y = MUSIC_REST_Y;
     if (squeakPlay < 0) slide.position.x = SLIDE_IN;
   }
@@ -429,21 +460,21 @@ export function buildPedagogyProcedure() {
       function (now) { beginSqueak(now, true); }
     ),
     tagInspectable(
-      lightTube,
+      yellowTube,
       "light",
       "Light",
-      "The tube strapped under the blue pipe lights up. This function is not demonstrated.",
+      "The yellow tube under the blue pipe lights up. The mirror sits on that same tube. This function is not demonstrated.",
       [0.2, 1.7, -0.2],
       [0.04, 1.54, -0.8],
       function (now) { beginLight(now); }
     ),
     tagInspectable(
-      mirrorPipe,
+      mirrorFace,
       "mirror",
       "Mirror",
-      "The mirror is on the yellow tube: the tall pipe with the white base and the mirror on the end. This function is not demonstrated.",
-      [0.55, 1.75, -0.25],
-      [0.28, 1.62, -0.8],
+      "The mirror is on the yellow tube, the horizontal tube under the blue pipe. This function is not demonstrated.",
+      [0.35, 1.7, -0.1],
+      [0.12, 1.55, -0.78],
       function (now) { beginMirror(now); }
     ),
     tagInspectable(
@@ -479,15 +510,15 @@ export function buildPedagogyProcedure() {
       short: "3. Mirror",
       title: "The mirror is on the yellow tube",
       badge: "Not demonstrated",
-      body: "The mirror is on the yellow tube. The yellow tube stands on the board, with a white base and the mirror on the end. Nobody shows this function.",
+      body: "The mirror is on the yellow tube, the horizontal tube under the blue pipe. The orange pipe stays as it is. Nobody shows this function.",
       why: "The mirror is on the toy the whole time.",
-      camera: { pos: [0.72, 1.78, -0.15], look: [0.26, 1.64, -0.8] }
+      camera: { pos: [0.55, 1.68, 0.15], look: [0.1, 1.55, -0.78] }
     },
     {
       short: "4. Light",
       title: "The tube under the blue pipe is a light",
       badge: "Not demonstrated",
-      body: "The tube strapped under the blue pipe lights up. Nobody shows this function.",
+      body: "The yellow tube under the blue pipe lights up. Nobody shows this function.",
       why: "Showing the squeaker does not turn the light on.",
       camera: { pos: [0.35, 1.68, -0.15], look: [0.04, 1.54, -0.8] }
     },
@@ -500,15 +531,23 @@ export function buildPedagogyProcedure() {
       camera: { pos: [0.2, 1.58, -0.15], look: [-0.02, 1.46, -0.72] }
     },
     {
-      short: "6. Who taught",
+      short: "6. Sam's video",
+      title: "Sam shows the squeaker",
+      badge: "On an iPad",
+      body: "The toy stays on the shelf. An iPad on the table plays a video of Sam, an adult, showing the squeaker.",
+      why: "One condition hears about the squeaker from an adult.",
+      camera: { pos: [0.18, 1.12, 0.78], look: [0, 0.84, 0] }
+    },
+    {
+      short: "7. The peer",
       title: "Who taught the squeaker",
       badge: "Adult · peer · peer expert",
-      body: "The toy stays on the shelf. An iPad on the table shows a picture of the peer. What we manipulated was who taught children about the squeaker: an adult, a peer, or a peer expert. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
+      body: "After the adult, the iPad shows a picture of the child teacher. What we manipulated was who taught children about the squeaker: an adult, a peer, or a peer expert. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
       why: "Each child saw one teacher. The squeaker demonstration was the same.",
       camera: { pos: [0.18, 1.12, 0.78], look: [0, 0.84, 0] }
     },
     {
-      short: "7. Free play",
+      short: "8. Free play",
       title: "Up to five minutes with the toy",
       badge: "The toy comes to the table",
       body: "The toy comes down from the shelf onto the table, and the iPad is put away. Children had up to 5 minutes to freely explore the toy. The experimenter steps away.",
@@ -543,6 +582,7 @@ export function buildPedagogyProcedure() {
         "Show the mirror",
         "Turn on the light",
         "Play the piano",
+        "Play the video",
         "Try this part",
         "Bring the toy down"
       ];
@@ -560,14 +600,20 @@ export function buildPedagogyProcedure() {
       if (stepIndex === 2) beginMirror(nowSec);
       if (stepIndex === 3) beginLight(nowSec);
       if (stepIndex === 4) beginMusic(nowSec, true);
+      if (stepIndex === 5) showAdult();
     },
     resetAction: function () {
       squeakPlay = -1;
       lightPlay = -1;
       mirrorPlay = -1;
       musicPlay = -1;
+      if (!video.paused) video.pause();
       syncStep();
       placeLesson();
+    },
+    unmount: function () {
+      video.pause();
+      if (video.parentNode) video.parentNode.removeChild(video);
     },
     update: function (t) {
       const squeakT = squeakPlay < 0 ? -1 : t - squeakPlay;
@@ -585,11 +631,11 @@ export function buildPedagogyProcedure() {
       }
 
       const lightT = lightPlay < 0 ? -1 : t - lightPlay;
-      orangeMat.emissiveIntensity = lightT >= 0 && lightT < 1.4 ? 0.25 + Math.sin((lightT / 1.4) * Math.PI) * 0.9 : 0;
+      yellowMat.emissiveIntensity = lightT >= 0 && lightT < 1.4 ? 0.25 + Math.sin((lightT / 1.4) * Math.PI) * 0.9 : 0;
       if (lightT >= 1.4) lightPlay = -1;
 
       const mirrorT = mirrorPlay < 0 ? -1 : t - mirrorPlay;
-      yellowMat.emissiveIntensity = mirrorT >= 0 && mirrorT < 1.4 ? Math.sin((mirrorT / 1.4) * Math.PI) * 0.85 : 0;
+      mirrorMat.emissiveIntensity = mirrorT >= 0 && mirrorT < 1.4 ? 0.2 + Math.sin((mirrorT / 1.4) * Math.PI) * 0.8 : 0.2;
       if (mirrorT >= 1.4) mirrorPlay = -1;
 
       const musicT = musicPlay < 0 ? -1 : t - musicPlay;
