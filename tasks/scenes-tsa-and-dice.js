@@ -1051,7 +1051,7 @@ export function buildEpistemicProcedure() {
       short: "1. Die & Dots",
       title: "Count the dots, then practice a roll",
       badge: "Dots from 1 to 6",
-      body: "The session starts by asking whether the child has seen a die, counting the dots from 1 to 6 together, and practicing open rolls.",
+      body: "The researcher asks whether the child has seen a die, shows each side of a white six-sided die, and counts the dots from 1 to 6 with the child. The researcher rolls it twice and says the top number is the outcome. Then the child rolls it twice.",
       why: "Every child, including a child who has never seen a die, starts from the same practice.",
       camera: childPov.overview,
       covered: false,
@@ -1071,8 +1071,8 @@ export function buildEpistemicProcedure() {
       short: "3. Figure 1 Card",
       title: "Two game versions & practice rounds",
       badge: "Counterbalanced diagram (Figure 1)",
-      body: "Using the printed two-panel diagram on the table, the researcher explains Roll-Then-Guess (top) and Guess-Then-Roll (bottom), then plays one practice round of each version in random order.",
-      why: "Experiencing both timing sequences firsthand before the critical choice eliminates order confounds and verbal ambiguity across languages.",
+      body: "A printed card shows Roll-Then-Guess on top and Guess-Then-Roll below, in either order. The child plays one practice round of each, in random order. Then there is one test: the child picks which version to play, and that game is played. A matching number wins a sticker or a candy.",
+      why: "Both versions are practiced before the child chooses which one to play.",
       camera: childPov.right,
       covered: false,
       bubble: false
@@ -1423,7 +1423,7 @@ export function buildTrustProcedure() {
       short: "1. Two Channels",
       title: "Two dishes under a cover",
       badge: "2 candies near · 6 candies far",
-      body: "A short white rod reaches the yellow dish, with 2 candies, and does not reach the blue dish, with 6. Another child can give up their rod so the two pieces join.",
+      body: "A clear cover sits over two channels. A short hooked tool reaches the closer metal dish, which holds 2 Starbursts, and does not reach the farther dish, which holds 6. Two short tools join with a red attachment piece.",
       why: "The child can see 2 and 6 without having to add.",
       camera: { pos: [1.35, 2.7, 1.55], look: [0, 0.66, 0] },
       assembled: false,
@@ -1433,7 +1433,7 @@ export function buildTrustProcedure() {
       short: "2. Red Connector",
       title: "The other child gives up their rod",
       badge: "Their short tool, so you can reach 6",
-      body: "The other child gives up their own short rod. The two rods join inside the red connector, and the long tool can reach the dish of 6.",
+      body: "In the trustworthiness version, a child who played before could take the 2 Starbursts with their own short tool, or give that tool away. They give it away, and get nothing, knowing this child can share some of the 6.",
       why: "Giving up the rod means that child cannot get the candies unless this child shares.",
       camera: { pos: [-1.25, 2.6, 1.35], look: [-0.05, 0.68, -0.05] },
       assembled: true,
@@ -1443,7 +1443,7 @@ export function buildTrustProcedure() {
       short: "3. Retrieve & Share",
       title: "Hook the far dish, then share",
       badge: "Six candies, two bags",
-      body: "The joined tool slides under the cover, hooks the dish of 6 candies, and the child decides how many go in each bag.",
+      body: "The child joins the tools, hooks the dish of 6, and puts Starbursts into two marked paper bags. The experimenter turns away. The child rings a bell when they are done.",
       why: "The other child is not in the room. The bags are how the candies get back to them.",
       camera: { pos: [1.2, 2.7, 1.55], look: [-0.06, 0.66, 0] },
       assembled: true,
@@ -1454,7 +1454,7 @@ export function buildTrustProcedure() {
       short: "4. Generosity",
       title: "The generosity control",
       badge: "The child already has both rods",
-      body: "In the other version, nobody gives up a rod. The child already has both pieces, reaches the 6 candies, and decides how many to put in the other child's bag.",
+      body: "In the generosity version, the experimenter hands over the second tool and does not mention another child until the 6 Starbursts are already out. Then the child hears that another child who likes candy could not be here, and that they may share if they want.",
       why: "The candies and the tool are the same. What changes is whether another child first gave something up.",
       camera: { pos: [1.2, 2.7, 1.55], look: [-0.06, 0.66, 0] },
       assembled: true,
@@ -1779,8 +1779,8 @@ export function buildInequityProcedure() {
   function populateTrays() {
     leftCandies.clear();
     rightCandies.clear();
-    const actorCount = cond === "AI" ? 4 : 1;
-    const recipCount = cond === "AI" ? 1 : 4;
+    const actorCount = cond === "EQ" ? 1 : cond === "AI" ? 4 : 1;
+    const recipCount = cond === "EQ" ? 1 : cond === "AI" ? 1 : 4;
     for (let i = 0; i < actorCount; i += 1) {
       const c = makeCandy(0x7c4f2b, 0.015);
       c.position.set(((i % 2) - 0.5) * 0.032, 0.016, (Math.floor(i / 2) - 0.5) * 0.032);
@@ -1816,7 +1816,7 @@ export function buildInequityProcedure() {
       gameBoard,
       "seesaw-bowls",
       "Pivoting Seesaw Trays & Three Outcome Bowls",
-      "The trays show either 4 candies for the actor and 1 for the other child, or 1 for the actor and 4 for the other child.",
+      "Two children sit face to face. A stick rests on the trays until the experimenter lifts it. Green accepts the food into the two bowls. Red sends it to the center bowl, and neither child keeps it. Accepted food is moved to side bowls.",
       [0.12, 1.48, 1.25],
       [0, 0.68, 0.08]
     )
@@ -1827,35 +1827,44 @@ export function buildInequityProcedure() {
       short: "1. Apparatus",
       title: "Two trays and three bowls",
       badge: "Green accepts · Red rejects",
-      body: "Two children face each other across seesaw trays. The actor has a yellow bowl, the other child a blue bowl, with a green handle, a red handle, and a center bowl for discarded candies.",
-      why: "Green tips the trays outward, so each child keeps what is on their tray. Red tips them into the center.",
+      body: "Two children sit face to face. They do not touch the trays while the food is placed, they do not talk, and they wait until the end to eat. A stick rests across the trays. The child may pull a handle only after the experimenter lifts the stick. Green tips the food into the two bowls. Red drops it into the center, and nobody keeps it. Food that is kept is moved to side bowls.",
+      why: "The experimenter shows both handles before any choice: green, the treats fall into the bowls; red, they drop into the middle.",
       camera: { pos: [1.25, 2.7, 1.65], look: [0, 0.78, 0] },
-      condition: "AI"
+      condition: "EQ"
     },
     {
-      short: "2. Four and one",
-      title: "The actor would get 4",
-      badge: "4 candies and 1 candy",
-      body: "The actor's tray has 4 candies and the other child's tray has 1. Pulling red rejects that split, and both trays dump into the center.",
-      why: "Rejecting costs the actor their own larger share.",
+      short: "2. Practice",
+      title: "One each, then one and none",
+      badge: "1–1, then 1–0 and 0–1",
+      body: "Practice starts with one treat for each child. Then, in either order, one for the actor and none for the other child, and none for the actor and one for the other child. The experimenter always places the other child's treats first. If the actor uses only one handle, they get one more one-each trial and are asked to show the handle they have not used.",
+      why: "These three trials are real treats, and they teach both handles.",
+      camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
+      condition: "EQ"
+    },
+    {
+      short: "3. Four and one",
+      title: "Some pairs: the actor would get 4",
+      badge: "Assigned to one pair",
+      body: "Each pair is assigned one kind of unequal trial. In this one, the actor's tray has 4 treats and the other child's tray has 1. Equal trials of 1 and 1 are mixed in with those.",
+      why: "Rejecting 4 and 1 costs the actor their own larger share, and the other child gets nothing either.",
       camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
       condition: "AI"
     },
     {
-      short: "3. One and four",
-      title: "The actor would get 1",
-      badge: "1 candy and 4 candies",
-      body: "The trays switch. The actor would get 1 candy and the other child would get 4. Pulling red stops the other child from getting more.",
-      why: "The handles and bowls are the same. Only the split on the trays changes.",
+      short: "4. One and four",
+      title: "Other pairs: the actor would get 1",
+      badge: "The other assigned split",
+      body: "Other pairs see the opposite split: 1 treat for the actor and 4 for the other child, again mixed with trials of 1 and 1. A child sees only one of these two unequal splits.",
+      why: "The handles, the stick, and the bowls stay the same. Only the numbers on the trays change.",
       camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
       condition: "DI"
     },
     {
-      short: "4. The lever",
-      title: "Pull the red handle",
-      badge: "Reject dumps the candies",
-      body: "Press Play to watch the red handle pull and the candies fall into the center bowl.",
-      why: "The pull is the decision, made after both trays are visible.",
+      short: "5. The blocks",
+      title: "Equal trials are mixed in",
+      badge: "12 trials, or 16",
+      body: "In India and Peru, children do a block of 6 equal trials and a block of 6 unequal trials, in either order. At the other sites, children do 16 trials: eight with a higher-value food and eight with a lower-value food, and within each of those, four equal and four unequal.",
+      why: "Pull the red handle to see a rejection: both trays empty into the center bowl.",
       camera: { pos: [1.15, 2.7, 1.55], look: [0, 0.86, -0.06] },
       autoPlay: true,
       condition: "DI"

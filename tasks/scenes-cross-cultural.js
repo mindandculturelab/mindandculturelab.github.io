@@ -61,12 +61,14 @@ function makeScratchSheet(damaged = false) {
 
 /* ============================================================================
  * Fairness Task (Inequity Game) — full scene used by the battery's Fairness view.
- * Actor (POV, at the green/red handles) · Recipient across the board · Experimenter at the actor's right.
+ * Actor at the green/red handles. The other child is the gray-sticker bag. Experimenter at the actor's right.
  * ========================================================================== */
 const FAIR_TRIALS = {
   AI: { actor: 4, recip: 1 },
   EQ: { actor: 1, recip: 1 },
-  XAI: { actor: 4, recip: 0 }
+  XAI: { actor: 4, recip: 0 },
+  DI: { actor: 0, recip: 1 },
+  P1: { actor: 1, recip: 0 }
 };
 const FAIR_SLOTS = {
   0: [],
@@ -118,6 +120,7 @@ function buildFairnessRig() {
     blush: 0xb56b55
   }, 0.86);
   recipSeat.add(makeChair(0.95), recipChild);
+  recipSeat.visible = false;
 
   // Experimenter sits to the actor's right (actor faces +x, so right is +z)
   const expSeat = new THREE.Group();
@@ -133,9 +136,25 @@ function buildFairnessRig() {
   expSeat.add(makeChair(1.05), expChild);
   group.add(actorSeat, recipSeat, expSeat);
 
+  const partnerBag = new THREE.Group();
+  const bagBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 0.18, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0xd7c09a, roughness: 0.88 })
+  );
+  bagBody.position.y = 0.09;
+  bagBody.castShadow = true;
+  const bagDot = new THREE.Mesh(
+    new THREE.CircleGeometry(0.028, 20),
+    new THREE.MeshStandardMaterial({ color: 0x8d939c, roughness: 0.55 })
+  );
+  bagDot.position.set(0, 0.1, 0.051);
+  partnerBag.add(bagBody, bagDot);
+  partnerBag.position.set(0.52, 0.62, 0.16);
+  group.add(partnerBag);
+
   const labels = [
-    ["Actor (POV)", -0.86, 1.42, 0],
-    ["Recipient", 0.86, 1.42, 0],
+    ["Your side", -0.86, 1.42, 0],
+    ["Gray-sticker bag", 0.52, 1.05, 0.16],
     ["Experimenter", -0.42, 1.58, 0.8]
   ].map(function (spec) {
     const s = makeSpeechSprite(spec[0]);
@@ -402,7 +421,7 @@ function buildFairnessRig() {
         trayR,
         "fair-recipient-tray",
         "Recipient's candy tray",
-        "The recipient's candies sit here: one in an AI or EQ trial, and zero in the extreme AI (XAI) trial.",
+        "These Skittles belong to the child who is not in the room. That child is the paper bag with the gray sticker.",
         [0.5, 1.02, 0.34],
         [0.14, 0.78, 0]
       );
@@ -1664,8 +1683,20 @@ export function buildCoopBatteryProcedure() {
     stationC.add(sh);
     sheetsC.push(sh);
   }
-  const envC = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.012, 0.17), new THREE.MeshStandardMaterial({ color: 0xdfc496, roughness: 0.8 }));
-  envC.position.set(0.14, 0.01, 0);
+  const envC = new THREE.Group();
+  const envBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.12, 0.16, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0xd7c09a, roughness: 0.88 })
+  );
+  envBody.position.y = 0.08;
+  envBody.castShadow = true;
+  const envDot = new THREE.Mesh(
+    new THREE.CircleGeometry(0.022, 18),
+    new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.6 })
+  );
+  envDot.position.set(0, 0.09, 0.041);
+  envC.add(envBody, envDot);
+  envC.position.set(0.14, 0, 0);
   stationC.add(envC);
   // Discard bin (shown only in the single-task Forgiveness view)
   const binC = new THREE.Group();
@@ -1835,7 +1866,7 @@ export function buildCoopBatteryProcedure() {
           short: "1. Activities",
           title: "A few activities today",
           badge: "Before any of the four tasks",
-          body: "The experimenter explains, \"I have a few activities today, and in these activities, you'll get to take home some candy.\"",
+          body: "The experimenter says there are a few activities today, and the child can take candy home from them. The child tries one Skittle and one Starburst. Each community uses one color of each. The activities continue if the child likes the candy enough to play.",
           why: "The bags are set up first, so the child knows where every candy from the activities will go.",
           camera: bagsCam.wide,
           stage: "intro",
@@ -1893,48 +1924,49 @@ export function buildCoopBatteryProcedure() {
       clickTip: "Click the green or red handle to try accepting or rejecting",
       steps: [
         {
-          short: "1. Setup",
-          title: "Fairness Task (Inequity Game)",
-          badge: "Actor · Recipient · Experimenter",
-          body: "You see the game from the child on the side with the green and red handles (the actor). Another child sits across the board, and the experimenter sits to the actor's right.",
-          why: "Two children face each other across one board, so the choice about what each child gets is made in front of a peer.",
+          short: "1. The other child",
+          title: "A gray-sticker bag stands in",
+          badge: "Skittles · two trays · one rejection bowl",
+          body: "The other child is not in the room. The paper bag with the gray sticker stands in for them. Skittles on the near tray are for this child. Skittles on the far tray are for the gray-sticker bag. Pulling the green handle tilts both trays outward into the two bowls. Pulling the red handle tilts them inward, and nobody gets those Skittles.",
+          why: "The experimenter shows this first with one Skittle on each tray, then asks two questions about which tray belongs to which child.",
           camera: fairCam.wide,
           station: 0,
-          trial: "AI",
-          dealt: false,
+          trial: "EQ",
+          dealt: true,
           showActor: true
         },
         {
-          short: "2. Dealing",
-          title: "The experimenter gives each child candies",
-          badge: "4 for the child · 1 for the partner",
-          body: "The experimenter gives candies to each child: 4 to the child at the handles (the point of view you see) and 1 to the child across the board.",
-          why: "Seeing the split on the trays makes the offer concrete before the child decides.",
-          camera: fairCam.pov,
+          short: "2. Practice",
+          title: "Three real practice trials",
+          badge: "1–1, then 0–1 and 1–0",
+          body: "The first practice trial is always one Skittle each. The next two, in either order, are zero for this child and one for the other, and one for this child and zero for the other. The experimenter narrates what the handle did. These trials pay real Skittles. If the child pulls the same handle all three times, they are asked which handle does the other thing.",
+          why: "The practice trials teach both handles before the test trials begin.",
+          camera: fairCam.trays,
           station: 0,
-          trial: "AI",
-          dealt: false,
+          trial: "DI",
+          dealt: true,
           anim: "deal",
           autoPlay: true
         },
         {
-          short: "3. AI trial",
-          title: "An advantageous inequity (AI) trial",
-          badge: "Child 4 · Partner 1",
-          body: "Because the participant received more than the anonymous partner, this is an advantageous inequity (AI) trial.",
-          why: "In an AI trial the child is the one who benefits from the unequal split, so choosing to reject costs them.",
+          short: "3. Four and one",
+          title: "Four Skittles here, one for the other child",
+          badge: "Four of the seven test trials",
+          body: "Four test trials give this child four Skittles and the other child one. Two test trials give one Skittle to each. Those six trials come in a random order.",
+          why: "Rejecting four-and-one costs this child their own Skittles.",
           camera: fairCam.trays,
           station: 0,
           trial: "AI",
           dealt: true,
-          anim: "deal"
+          anim: "deal",
+          autoPlay: true
         },
         {
           short: "4. Accept",
-          title: "Accept: pull the green handle",
-          badge: "Press play to watch an accept",
-          body: "The child decides whether to accept the distribution by pulling the green handle. The resource trays tilt toward the outside, so each child's candies slide into their own bowl.",
-          why: "Accepting keeps the unequal split exactly as the experimenter dealt it.",
+          title: "Green handle: both children get the Skittles",
+          badge: "Trays tilt outward",
+          body: "The green handle tips the trays toward the outside bowls. This child's Skittles go to them, and the other child's Skittles go to the gray-sticker bag.",
+          why: "Accepting keeps the split the experimenter dealt.",
           camera: fairCam.pov,
           station: 0,
           trial: "AI",
@@ -1944,10 +1976,10 @@ export function buildCoopBatteryProcedure() {
         },
         {
           short: "5. Reject",
-          title: "Reject: pull the red handle",
-          badge: "Press play to watch a rejection",
-          body: "To reject the distribution, the child pulls the red handle. The trays tilt toward the middle, so all of the candies go into the trash bowl.",
-          why: "Rejecting is costly: the child gives up their own candies, and the partner's candy goes too.",
+          title: "Red handle: the Skittles go to the middle",
+          badge: "Trays tilt inward",
+          body: "The red handle tips both trays toward the middle bowl. Nobody keeps the Skittles from that trial.",
+          why: "On a four-and-one trial, rejecting means giving up four Skittles.",
           camera: fairCam.pov,
           station: 0,
           trial: "AI",
@@ -1956,42 +1988,29 @@ export function buildCoopBatteryProcedure() {
           autoPlay: true
         },
         {
-          short: "6. Equal trial",
-          title: "An equal (EQ) distribution",
-          badge: "1 for each child",
-          body: "On an equal distribution (EQ), each child receives one candy. Children saw two equal (EQ) trials and four advantageous inequity (AI) trials, in randomized order.",
-          why: "Equal trials are mixed in with the unequal ones, in randomized order.",
+          short: "6. One each",
+          title: "Two trials with one Skittle each",
+          badge: "Mixed in with the four-and-one trials",
+          body: "On an equal trial, each side gets one Skittle. Accepting leaves one each. Rejecting leaves zero each.",
+          why: "These two trials are shuffled with the four four-and-one trials.",
           camera: fairCam.trays,
           station: 0,
           trial: "EQ",
-          dealt: false,
+          dealt: true,
           anim: "deal",
           autoPlay: true
         },
         {
-          short: "7. Extreme AI",
-          title: "The last trial: extreme AI (XAI)",
-          badge: "Actor 4 · Recipient 0",
-          body: "On the last trial, participants always saw an extreme AI trial (XAI), where the actor received four candies and the recipient received zero.",
-          why: "The final trial pushes the inequity to its extreme: all of the candies go to one child and none to the other.",
+          short: "7. Last trial",
+          title: "Four Skittles, and none for the other child",
+          badge: "Always the seventh test trial",
+          body: "The last trial is always four Skittles for this child and none for the other child. The child still chooses the green handle or the red handle.",
+          why: "The first six trials are mixed. This one always comes last.",
           camera: fairCam.trays,
           station: 0,
           trial: "XAI",
-          dealt: false,
-          anim: "deal",
-          autoPlay: true
-        },
-        {
-          short: "8. Why AI",
-          title: "Why we focus on rejecting AI",
-          badge: "A costly signal of fairness",
-          body: "Rejecting an advantageous split costs the child their own candies. That costly choice is what this task records.",
-          why: "The child gives up candies they could have kept.",
-          camera: fairCam.pov,
-          station: 0,
-          trial: "AI",
           dealt: true,
-          anim: "reject",
+          anim: "deal",
           autoPlay: true
         }
       ]
@@ -2021,16 +2040,16 @@ export function buildCoopBatteryProcedure() {
           short: "2. Two dishes",
           title: "Two dishes inside the apparatus",
           badge: "Closer dish: 2 candies · Further dish: 6 candies",
-          body: "The experimenter explains that inside there are two dishes. The closer one has 2 candies, while the further one has 6.",
+          body: "Under a clear cover, two metal dishes sit in two channels. The yellow dish, closer to the opening, holds 2 Starbursts. The blue dish, farther in, holds 6.",
           why: "The larger prize is placed out of easy reach, so getting it takes more than the child's own tool.",
           camera: trustCam.pov,
           stage: "dishes"
         },
         {
           short: "3. The tool",
-          title: "The only way to get the Starbursts",
-          badge: "The experimenter holds up one short tool",
-          body: "In this game we can't reach in from the top, so the only way to get the Starbursts is to use this tool.",
+          title: "A short hook, and a connector",
+          badge: "One short tool cannot reach the blue dish",
+          body: "The child cannot reach in from the top. A short plastic tube with a hook can pull in the yellow dish. It is too short for the blue dish. Two short tools join with a connector to make one long tool, and that long tool can reach the six Starbursts.",
           why: "Because the top is closed, the tool is the only way to reach the candies.",
           camera: trustCam.hold,
           stage: "hold"
@@ -2039,7 +2058,7 @@ export function buildCoopBatteryProcedure() {
           short: "4. Too short",
           title: "Reach 2 candies, but not 6",
           badge: "Press play to watch the short tool",
-          body: "With this tool, you can reach the dish with two candies, but it's too short to reach the dish with six candies.",
+          body: "With one short tool, the child can hook the yellow dish and its two Starbursts. The blue dish stays out of reach.",
           why: "On their own, children can only ever get the smaller prize.",
           camera: trustCam.pov,
           stage: "short",
@@ -2049,7 +2068,7 @@ export function buildCoopBatteryProcedure() {
           short: "5. Another child",
           title: "A child who played before",
           badge: "Black sticker = their bag",
-          body: "Another child (gender-matched) who really likes candies played this game before them. The paper bag with the black sticker is theirs.",
+          body: "Another child who likes Starbursts played before. The paper bag with the black sticker is theirs. They could have used their own short tool to take the two Starbursts. They gave that tool away instead, and they received nothing.",
           why: "Matching the other child's gender makes them a realistic partner to share with, even though they are not in the room.",
           camera: trustCam.bags,
           stage: "bags"
@@ -2058,7 +2077,7 @@ export function buildCoopBatteryProcedure() {
           short: "6. The gift",
           title: "They gave you their tool",
           badge: "Two short tools become one long tool",
-          body: "That child decided to give their short tool to you so that you could get 6 candies, because they knew that you could share those candies with them.",
+          body: "That child knew this child could share some of the six Starbursts. The experimenter asks two questions: that the other child chose to give the tool, and that they got no Starburst for it.",
           why: "Giving up their own tool is a costly act of trust: they cannot get any candies themselves, and they rely on you to share.",
           camera: trustCam.work,
           stage: "gift",
@@ -2076,9 +2095,9 @@ export function buildCoopBatteryProcedure() {
         },
         {
           short: "8. Experimenter turns",
-          title: "The experimenter turns around",
-          badge: "A private choice",
-          body: "The experimenter turns around so the child can make the next choice in private.",
+          title: "Turn around, and ring the bell",
+          badge: "15 seconds, then a check",
+          body: "The experimenter turns around and asks the child to ring a bell when the Starbursts are in the two bags. If the bell has not rung after 15 seconds, the experimenter asks, still turned away, whether the child is done.",
           why: "Nobody is watching, so the choice is not about looking generous.",
           camera: trustCam.turn,
           stage: "turn",
@@ -2088,7 +2107,7 @@ export function buildCoopBatteryProcedure() {
           short: "9. The choice",
           title: "How many candies for each bag?",
           badge: "Brown sticker = the child's · Black sticker = the other child's",
-          body: "The child decides how many candies to put in their own bag (brown sticker) versus the other child's bag (black sticker). Here the child keeps 4 and shares 2; any number from 0 to 6 could be shared.",
+          body: "The child puts Starbursts into the brown-sticker bag and the black-sticker bag. Any number from 0 to 6 can go to the other child. In this example, 2 go to the black bag and 4 stay in the brown bag.",
           why: "How many candies a child returns after being trusted is the measure of trustworthiness.",
           camera: trustCam.work,
           stage: "share",
@@ -2104,14 +2123,14 @@ export function buildCoopBatteryProcedure() {
       animOffset: 2.5,
       animEnd: 4.7,
       playLabel: "Animate forgiveness task",
-      clickTip: "Click the scratch-art sheets, the return envelope, or the bin to inspect",
+      clickTip: "Click the scratch sheets, the white-sticker bag, or the trash can",
       steps: [
         soloStep(
           2,
           "1. Already drawn on",
           "The five sheets were already used",
           "Promised five more, after a practice sheet",
-          "The child practices on one magic color scratch sheet, then is told there are five more to draw on. The experimenter opens the box and finds those five already drawn on: \"Oh no, it looks like someone before you already drew on them and you won't get to complete this activity. We don't have any more of these.\"",
+          "The child practices for 15 seconds on one sheet, scratching the black film with a stylus so the rainbow shows. Then there are five more sheets to draw on. The box that should hold them is already drawn on: \"Oh no, it looks like someone before you already drew on them and you won't get to complete this activity. We don't have any more of these.\"",
           "The harm is that this child cannot do the activity, because a previous child used the sheets.",
           soloCam.overview
         ),
@@ -2127,9 +2146,9 @@ export function buildCoopBatteryProcedure() {
         soloStep(
           2,
           "3. The choice",
-          "White-sticker bag or the bin",
-          "The child cannot keep any sheets",
-          "The child decides privately how many of the five already-drawn sheets to put in the other child's white-sticker bag and how many to throw away. The envelope on the table stands for that bag. Press play to see four sheets returned in this example.",
+          "White-sticker bag or the trash",
+          "Two questions, then the bell",
+          "The child can throw sheets into a small trash can or put them in the other child's white-sticker bag. After two questions about those two choices, the experimenter turns around. The child rings a bell when they are done. The sheets this child returns are the ones that go to the child who drew on them.",
           "Returning sheets to the child who used them is forgiveness. Throwing them away withholds them, and this child gets nothing either way.",
           soloCam.angle,
           { autoPlay: true }
@@ -2161,7 +2180,7 @@ export function buildCoopBatteryProcedure() {
           short: "2. The prize",
           title: "A gift for taking part",
           badge: "One Starburst expected",
-          body: "The experimenter tells the child that, as a prize for participating, they will receive a gift: a small, red cardboard box with a Starburst inside of it. The experimenter explains that there should be one Starburst inside the box.",
+          body: "The experimenter says that, as a prize for taking part, the child will get one Starburst, and hands over a small cardboard box. The experimenter says there should be one Starburst inside.",
           why: "Telling the child to expect exactly one candy sets up what the child believes is in the box.",
           camera: honestyCam.talk,
           stage: "prize",
@@ -2253,7 +2272,7 @@ export function buildCoopBatteryProcedure() {
     fairness: {
       label: "Fairness task",
       heading: "Fairness Task (Inequity Game)",
-      blurb: "Accept or reject an unequal split of candies"
+      blurb: "Accept or reject splits of Skittles. The other child is a gray-sticker bag."
     },
     trust: {
       label: "Trust task",
@@ -2592,7 +2611,7 @@ export function buildForgivenessProcedure() {
       trashGroup,
       "trash-can",
       "Discard Trash Can",
-      "Throwing sheets away imposes a pure cost on the transgressor without benefiting the participant, isolating forgiveness vs. retributive withholding.",
+      "Sheets the child does not return go in the trash. The child cannot keep any of the five sheets.",
       [0.72, 1.18, 0.92],
       [0.52, 0.3, 0.14]
     ),
@@ -2612,7 +2631,7 @@ export function buildForgivenessProcedure() {
       short: "1. Already drawn on",
       title: "The five sheets were already used",
       badge: "Practice sheet, then a box of five",
-      body: "The child practices on one magic color scratch sheet, then is told they will make five more drawings. The experimenter opens the box and finds those five already drawn on: \"Oh no, it looks like someone before you already drew on them and you won't get to complete this activity. We don't have any more of these.\" The note is one of five. \"A kid that was here before drew on these scratch sheets.\" Or the previous child did not know the sheets were for this one and drew on them accidentally, and is really sorry — or is not sorry. Or they knew the sheets were for this one and drew on them on purpose, and are really sorry — or are not sorry.",
+      body: "The experimenter draws a star on one magic color scratch sheet, then the child practices. They are told they will make five more drawings. The box is already drawn on: \"Oh no, it looks like someone before you already drew on them and you won't get to complete this activity. We don't have any more of these.\" The note is one of five. \"A kid that was here before drew on these scratch sheets.\" Or the previous child did not know the sheets were for this one and drew on them accidentally, and is really sorry — or is not sorry. Or they knew the sheets were for this one and drew on them on purpose, and are really sorry — or are not sorry.",
       why: "The harm is that this child cannot do the activity. The note says whether that was an accident, and whether the other child is sorry.",
       camera: childPov.overview,
       expTurned: false
@@ -2631,7 +2650,7 @@ export function buildForgivenessProcedure() {
       short: "3. Moral Judgment",
       title: "Recall check and a 1–6 badness rating",
       badge: "After the bell",
-      body: "After ringing the bell, children recall whether the previous child meant to use the sheets and whether they were sorry, then rate that action from 'very, very good' (1) to 'very, very bad' (6).",
+      body: "After the bell, the child is asked whether the previous child meant to use the sheets and whether they were sorry. Those two questions are skipped when the note only says that a kid drew on the sheets. Then the child rates the action from \"very, very good\" (1) to \"very, very bad\" (6).",
       why: "The rating is about using the scratch sheets, which is the same event in every condition. The note is what differs.",
       camera: childPov.overview,
       expTurned: false
@@ -3106,7 +3125,9 @@ function makeSciBoardTexture(activeTier) {
 
   ctx.fillStyle = "#1d1b18";
   ctx.font = "700 20px 'Source Sans 3', sans-serif";
-  ctx.fillText("Compared to most families, my family has:", 26, 42);
+  ctx.fillText("Compared with other families in my country:", 22, 36);
+  ctx.font = "600 16px 'Source Sans 3', sans-serif";
+  ctx.fillText("my family has…", 26, 58);
 
   const rows = [
     ["Nicer house", "Same house", "Less nice house"],
@@ -3114,28 +3135,23 @@ function makeSciBoardTexture(activeTier) {
     ["More money", "Same money", "Less money"],
     ["More things", "Same things", "Less things"]
   ];
-  const selCol = activeTier === "young" ? 0 : 1;
-
   rows.forEach(function (r, rIdx) {
-    const y = 68 + rIdx * 74;
+    const y = 78 + rIdx * 72;
     r.forEach(function (label, cIdx) {
       const x = 24 + cIdx * 158;
-      const selected = cIdx === selCol || (activeTier === "adol" && rIdx === 2 && cIdx === 2 && selCol === 99);
-      const isPick = (activeTier === "young" && (cIdx === 0 || (rIdx === 1 && cIdx === 1)) && (rIdx !== 1 ? cIdx === 0 : cIdx === 1))
-        || (activeTier === "adol" && cIdx === 1);
-      ctx.fillStyle = isPick ? "#e3efe7" : "#f5f1e8";
-      ctx.strokeStyle = isPick ? "#285c3f" : "#d3c9b7";
-      ctx.lineWidth = isPick ? 3.5 : 2;
+      ctx.fillStyle = "#f5f1e8";
+      ctx.strokeStyle = "#d3c9b7";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(x, y, 146, 54, 10);
+      ctx.roundRect(x, y, 146, 52, 10);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = isPick ? "#1f4a32" : "#3f3b35";
-      ctx.font = (isPick ? "700 " : "500 ") + "15px 'Source Sans 3', sans-serif";
+      ctx.fillStyle = "#3f3b35";
+      ctx.font = "500 15px 'Source Sans 3', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(label, x + 73, y + 27);
+      ctx.fillText(label, x + 73, y + 26);
       ctx.textAlign = "left";
     });
   });
@@ -3225,17 +3241,16 @@ export function buildLadderProcedure() {
   sciStand.add(sciBoard);
   root.add(sciStand);
 
-  let cond = "young";
   let stepIndex = 0;
   let animStart = -1;
-  let targetRungIdx = 8; // 0=bottom(10), 9=top(1)
+  let targetRungIdx = 5;
 
   inspectables.push(
     tagInspectable(
       ladderGroup,
       "macarthur-ladder",
       "10-Rung MacArthur Ladder (Figure 1)",
-      "Top rung (1) represents families with the most money, schooling, jobs, and respect; bottom rung (10) represents the least. Click the ladder to step the family marker across rungs!",
+      "The top of the ladder stands for families with the most money, the most schooling, and the jobs that bring the most respect. The bottom stands for the least. The child places their own family compared with other families in the same country.",
       [-0.36, 1.38, 1.05],
       [-0.28, 0.92, -0.02],
       function () {
@@ -3246,7 +3261,7 @@ export function buildLadderProcedure() {
       sciStand,
       "sci-board",
       "Social Comparison Index (House · Food · Money · Things)",
-      "Four concrete comparisons ('Nicer / Same / Less') sum into the SCI (4–12). Ladder placements aligned significantly with SCI across USA, India, Argentina, and Upano Valley Ecuador—except remote Cross-Cutucú.",
+      "Four questions: house, food, money, and things. For each one the child says their family has more, the same, or less than other families.",
       [0.34, 1.32, 0.98],
       [0.26, 0.82, -0.02]
     )
@@ -3257,36 +3272,27 @@ export function buildLadderProcedure() {
       short: "1. 10-Rung Ladder",
       title: "A ladder for the child's family",
       badge: "Top is the most · bottom is the least",
-      body: "The experimenter introduces a 10-rung ladder. The top stands for families with the most money, schooling, jobs, and respect, and the bottom for the least. The child places their own family. Younger children often choose a high rung.",
-      why: "A picture of the ladder lets a child answer without reading a scale.",
-      camera: { pos: [-0.06, 1.14, 0.55], look: [-0.22, 0.86, -0.02] },
-      condition: "young"
+      body: "The experimenter walks through a picture of a 10-rung ladder. The top stands for families with the most money, the most schooling, and the jobs that bring the most respect. The bottom stands for the least. The child places their own family on one rung, compared with other families in the same country.",
+      why: "The picture lets a child answer by pointing, without reading a numbered scale.",
+      camera: { pos: [-0.06, 1.14, 0.55], look: [-0.22, 0.86, -0.02] }
     },
     {
       short: "2. 4-Item SCI",
       title: "House, food, money, and things",
       badge: "Nicer, the same, or less",
-      body: "Beside the ladder, children say whether their family has a nicer, the same, or a less nice house, and more, the same, or less food, money, and possessions than most families.",
-      why: "These questions are about things a child can see at home.",
+      body: "On the same worksheet, the child answers four questions about other families in the same country. Is their house nicer, the same, or less nice? Do they have more, the same, or less food, money, and things?",
+      why: "The experimenter reads each question out loud.",
       camera: { pos: [0.14, 1.12, 0.55], look: [0.22, 0.82, 0.02] }
     },
     {
-      short: "3. Age Shift",
-      title: "The same ladder, asked later",
-      badge: "Adolescents place the family nearer the middle",
-      body: "Asked again in adolescence, the child places their family on the same ladder, often nearer the middle than younger children do.",
-      why: "The ladder and the questions stay the same. What changes is the child's age.",
-      camera: { pos: [0.02, 1.14, 0.52], look: [-0.08, 0.9, -0.02] },
-      autoPlay: true,
-      condition: "adol"
+      short: "3. Same worksheet",
+      title: "The same ladder and the same four questions",
+      badge: "Other families in the same country",
+      body: "Every child, from age 4 to 18, gets this same worksheet. The ladder and the four questions do not change.",
+      why: "The comparison is always with other families in the same country.",
+      camera: { pos: [0.02, 1.14, 0.52], look: [-0.08, 0.9, -0.02] }
     }
   ];
-
-  function syncCondition() {
-    targetRungIdx = cond === "young" ? 8 : 4;
-    sciMat.map = makeSciBoardTexture(cond);
-    sciMat.needsUpdate = true;
-  }
 
   return {
     ...STUDY_META_BY_ID["subjective-social-status"],
@@ -3294,50 +3300,22 @@ export function buildLadderProcedure() {
     eyebrow: "Tasks · Amir, Valeggia, Srinivasan, Sugiyama, & Dunham (2019)",
     dataHref: "../studies/subjective-social-status/data/",
     paperHref: "../studies/subjective-social-status/files/Amir-et-al-2019-subjective-social-status.pdf",
-    condLabel: "Age group",
-    conditions: [
-      { value: "young", label: "Early Childhood (Ages 4–8 · High Rung)" },
-      { value: "adol", label: "Adolescence (Ages 12–18 · Calibrated)" }
-    ],
-    defaultCondition: "young",
-    iv: {
-      name: "Age group",
-      blurb: "Same 10-rung MacArthur ladder and comparison board. Age is the developmental factor—younger children tend to place their family higher; adolescents calibrate downward. Switch to see an illustrative placement pattern.",
-      mode: "levels",
-      levels: [
-        {
-          value: "young",
-          title: "Early childhood (4–8)",
-          detail: "Illustrative high-rung placement—younger children often rate their family near the top."
-        },
-        {
-          value: "adol",
-          title: "Adolescence (12–18)",
-          detail: "Illustrative mid-ladder placement—older youth calibrate status closer to middle rungs."
-        }
-      ]
-    },
     playLabel: "Place family on ladder",
     clickTip: "Click the 10-rung ladder or 4-item comparison board to inspect",
     steps: steps,
     root: root,
     inspectables: inspectables,
-    setCondition: function (val, nowSec) {
-      cond = val;
-      syncCondition();
-      animStart = nowSec;
-    },
+    setCondition: function () {},
     setStep: function (idx, nowSec) {
       stepIndex = idx;
       animStart = -1;
-      if (steps[idx].autoPlay) animStart = nowSec;
     },
     playAction: function (nowSec) {
       animStart = nowSec;
     },
     resetAction: function () {
       animStart = -1;
-      syncCondition();
+      targetRungIdx = 5;
     },
     update: function (t) {
       if (animStart >= 0) {
