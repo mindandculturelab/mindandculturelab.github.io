@@ -90,7 +90,7 @@ export function buildInequityProcedure() {
   const table = makeCompactTable(1.32, 0.96, 0.62);
   root.add(table);
 
-  // The actor sits at the handles. The other child is not in the room.
+  // Actor (left, controls Green & Red handles) and Recipient (right, face-to-face)
   const actorGroup = new THREE.Group();
   actorGroup.position.set(-0.82, 0, 0.06);
   actorGroup.rotation.y = Math.PI / 2;
@@ -104,6 +104,23 @@ export function buildInequityProcedure() {
   }, 0.86);
   actorGroup.add(makeChair(0.95), actorChild);
   root.add(actorGroup);
+
+  const recipGroup = new THREE.Group();
+  recipGroup.position.set(0.82, 0, 0.06);
+  recipGroup.rotation.y = -Math.PI / 2;
+  recipGroup.add(
+    makeChair(0.95),
+    makeChild({
+      gender: "girl",
+      shirt: 0x5c738a,
+      pants: 0xc45b7a,
+      skin: 0x8d5524,
+      hair: 0x1a1210,
+      hairStyle: "puffs",
+      blush: 0xb56b55
+    }, 0.86)
+  );
+  root.add(recipGroup);
 
   // Figure 2: Wooden Inequity Game Platform + 3 Colored Bowls + 2 Pivoting Seesaw Trays + Green & Red Handles
   const gameBoard = new THREE.Group();
@@ -246,7 +263,7 @@ export function buildInequityProcedure() {
       gameBoard,
       "seesaw-bowls",
       "Pivoting Seesaw Trays & Three Outcome Bowls",
-      "The other child is not at the table. A stick rests on the trays until the experimenter lifts it. Green accepts the food into the two bowls. Red sends it to the center bowl, and nobody keeps it. Accepted food is moved to side bowls.",
+      "Two children sit face to face. A stick rests on the trays until the experimenter lifts it. Green accepts the food into the two bowls. Red sends it to the center bowl, and neither child keeps it. Accepted food is moved to side bowls.",
       [0.12, 1.48, 1.25],
       [0, 0.68, 0.08]
     )
@@ -257,7 +274,7 @@ export function buildInequityProcedure() {
       short: "1. Apparatus",
       title: "Two trays and three bowls",
       badge: "Green accepts · Red rejects",
-      body: "The child sits at the table. The other child is not there. They do not touch the trays while the food is placed, they do not talk, and they wait until the end to eat. A stick rests across the trays. The child may pull a handle only after the experimenter lifts the stick. Green tips the food into the two bowls. Red drops it into the center, and nobody keeps it. Food that is kept is moved to side bowls.",
+      body: "Two children sit face to face. They do not touch the trays while the food is placed, they do not talk, and they wait until the end to eat. A stick rests across the trays. The child may pull a handle only after the experimenter lifts the stick. Green tips the food into the two bowls. Red drops it into the center, and nobody keeps it. Food that is kept is moved to side bowls.",
       why: "The experimenter shows both handles before any choice: green, the treats fall into the bowls; red, they drop into the middle.",
       camera: { pos: [1.25, 2.7, 1.65], look: [0, 0.78, 0] },
       condition: "EQ"
