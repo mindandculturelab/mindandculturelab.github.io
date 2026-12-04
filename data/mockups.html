@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data page drafts — Mind &amp; Culture Lab</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/styles.css" />
+    <style>
+      .draft-bar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--ink);
+        color: #faf8f4;
+      }
+
+      .draft-bar-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.55rem 1.1rem;
+        padding: 0.55rem 0;
+      }
+
+      .draft-bar p {
+        margin: 0;
+        font-size: 0.92rem;
+      }
+
+      .draft-switch {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.15rem 0.15rem;
+        margin-left: auto;
+      }
+
+      .draft-switch button {
+        margin: 0;
+        padding: 0.28rem 0.55rem;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: rgba(250, 248, 244, 0.72);
+        font: inherit;
+        font-size: 0.92rem;
+        cursor: pointer;
+      }
+
+      .draft-switch button[aria-selected="true"] {
+        color: #faf8f4;
+        box-shadow: inset 0 -2px 0 #faf8f4;
+      }
+
+      .draft-note {
+        margin: 0;
+        padding: 0.7rem 0 0;
+        color: var(--muted);
+        font-size: 0.98rem;
+      }
+
+      .mock-hero {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem 2rem;
+        padding: 2.4rem 0 1.4rem;
+      }
+
+      .mock-hero h1 {
+        white-space: normal;
+      }
+
+      .mock-search {
+        width: min(18rem, 100%);
+        margin: 0;
+        padding: 0.35rem 0;
+        border: 0;
+        border-bottom: 1px solid var(--ink);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--ink);
+        font: inherit;
+        font-size: 1.05rem;
+      }
+
+      .mock-search:focus {
+        outline: none;
+        border-bottom-color: var(--sage-ink);
+      }
+
+      .mock-stage {
+        padding-bottom: 4.5rem;
+      }
+
+      .mock-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 1.15rem;
+        margin: 0 0 1.4rem;
+        padding: 0;
+        list-style: none;
+      }
+
+      .mock-links button {
+        margin: 0;
+        padding: 0 0 0.12rem;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 1.05rem;
+        cursor: pointer;
+      }
+
+      .mock-links button[aria-current="true"] {
+        box-shadow: inset 0 -1.5px 0 var(--ink);
+      }
+
+      .journal-row,
+      .contents-row,
+      .dir-study {
+        display: grid;
+        grid-template-columns: 2rem minmax(0, 1fr);
+        gap: 0.15rem 1rem;
+        padding: 0.85rem 0;
+        border-top: 1px solid var(--line);
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .contents-row,
+      .dir-study {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .journal-row:last-child,
+      .contents-row:last-child,
+      .dir-study:last-child {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .row-num {
+        padding-top: 0.2rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.92rem;
+      }
+
+      .row-title {
+        font-family: var(--display);
+        font-size: 1.28rem;
+        font-weight: 560;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+        color: var(--ink);
+        text-decoration: none;
+      }
+
+      .row-title:hover {
+        color: var(--sage-deep);
+      }
+
+      .row-meta {
+        margin: 0.22rem 0 0;
+        color: var(--muted);
+        font-size: 0.98rem;
+        line-height: 1.4;
+      }
+
+      .mock-table-wrap {
+        overflow-x: auto;
+      }
+
+      .mock-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 1.02rem;
+      }
+
+      .mock-table th {
+        padding: 0.35rem 0.75rem 0.5rem 0;
+        border-bottom: 1px solid var(--ink);
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-align: left;
+        text-transform: uppercase;
+      }
+
+      .mock-table td {
+        padding: 0.72rem 0.9rem 0.72rem 0;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+
+      .mock-table a {
+        color: var(--ink);
+        font-family: var(--display);
+        font-size: 1.12rem;
+        font-weight: 560;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+        text-decoration: none;
+      }
+
+      .mock-table a:hover {
+        color: var(--sage-deep);
+      }
+
+      .mock-table .ages,
+      .mock-table .lead,
+      .mock-table .topic {
+        white-space: nowrap;
+        color: var(--muted);
+      }
+
+      .shelf {
+        display: grid;
+        grid-template-columns: 13.5rem minmax(0, 1fr);
+        gap: 2.4rem;
+        align-items: start;
+      }
+
+      .shelf-index {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .shelf-index button {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        width: 100%;
+        margin: 0;
+        padding: 0.38rem 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 1.02rem;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .shelf-index button[aria-current="true"] {
+        color: var(--sage-ink);
+        font-weight: 700;
+      }
+
+      .shelf-count {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+      }
+
+      .shelf h2 {
+        margin: 0 0 0.35rem;
+        font-size: 1.7rem;
+      }
+
+      .dir-person {
+        padding: 0.85rem 0 0.15rem;
+        border-top: 1px solid var(--line);
+      }
+
+      .dir-person:last-child {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .dir-name {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font-family: var(--display);
+        font-size: 1.45rem;
+        font-weight: 560;
+        letter-spacing: -0.02em;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .dir-count {
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 0.95rem;
+        font-weight: 500;
+      }
+
+      .dir-studies {
+        margin: 0.35rem 0 0.4rem;
+      }
+
+      .front-lead {
+        max-width: 40rem;
+        padding-bottom: 1.4rem;
+        border-bottom: 1px solid var(--ink);
+      }
+
+      .front-kicker {
+        margin: 0 0 0.45rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .front-lead h2 {
+        margin: 0;
+        font-size: clamp(1.8rem, 3vw, 2.45rem);
+        line-height: 1.15;
+      }
+
+      .front-lead h2 a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .front-lead h2 a:hover {
+        color: var(--sage-deep);
+      }
+
+      .front-lead p {
+        margin: 0.7rem 0 0;
+        color: var(--muted);
+        font-size: 1.08rem;
+        line-height: 1.5;
+      }
+
+      .front-lead a.open-data {
+        color: var(--sage-ink);
+        font-weight: 700;
+      }
+
+      .contents-label {
+        margin: 1.5rem 0 0.2rem;
+        color: var(--muted);
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .memo dt {
+        margin: 1.15rem 0 0;
+        font-family: var(--display);
+        font-size: 1.22rem;
+        font-weight: 560;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      .memo dt a {
+        color: var(--ink);
+        text-decoration: none;
+      }
+
+      .memo dt a:hover {
+        color: var(--sage-deep);
+      }
+
+      .memo dd {
+        margin: 0.18rem 0 0;
+        color: var(--muted);
+        font-size: 1.02rem;
+      }
+
+      .empty-note {
+        margin: 1rem 0;
+        color: var(--muted);
+      }
+
+      @media (max-width: 720px) {
+        .shelf {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+
+        .shelf-index {
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 0.15rem 0.9rem;
+        }
+
+        .mock-table .ages,
+        .mock-table .lead {
+          white-space: normal;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="logo" href="../index.html">
+          <img src="../assets/images/maclab-mark.png" alt="" width="280" height="254" />
+          <span class="logo-lockup">
+            <span class="logo-name">Mind &amp; Culture Lab</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav id="site-nav" class="site-nav" data-nav aria-label="Primary">
+          <a href="./">Data</a>
+          <a href="../tasks/">Tasks</a>
+          <a href="../sites/">Testing Sites</a>
+          <a href="../index.html#about">About</a>
+          <a href="../index.html#contact">Contact</a>
+          <a class="nav-participate" href="../participate/">Participate</a>
+          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Site <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+      <div class="stripe" aria-hidden="true"></div>
+    </header>
+
+    <div class="draft-bar">
+      <div class="wrap draft-bar-inner">
+        <p>Drafts of the data page. The live page is unchanged.</p>
+        <div class="draft-switch" role="tablist" aria-label="Layout drafts" id="switch"></div>
+      </div>
+    </div>
+
+    <main id="main">
+      <div class="wrap">
+        <p class="draft-note" id="draft-note"></p>
+        <div class="mock-hero">
+          <h1>Explore our data</h1>
+          <form role="search" id="search-form">
+            <label class="visually-hidden" for="q">Search</label>
+            <input class="mock-search" id="q" type="search" placeholder="Study, person, or topic" autocomplete="off" />
+          </form>
+        </div>
+        <div class="mock-stage" id="stage"></div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <p class="footer-title">© <span data-year>2026</span> Mind &amp; Culture Lab · Duke University</p>
+          <p class="footer-sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</p>
+          <p class="footer-contact">
+            <a href="mailto:dukemaclab@gmail.com">dukemaclab@gmail.com</a>
+            <span aria-hidden="true"> · </span>
+            <a href="../index.html#contact">Contact</a>
+          </p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="./">Data</a>
+          <a href="../tasks/">Tasks</a>
+          <a href="../sites/">Testing Sites</a>
+          <a href="./researchers/">Researchers</a>
+          <a href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Website ↗</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="../assets/js/main.js"></script>
+    <script>
+      (function () {
+        var studies = [
+          { id: "has", name: "The development of randomization and strategic behavior", leads: ["Julia Bainbridge", "Gita Paladugu"], topic: "Randomization", ages: "3–8 and 18+", data: false },
+          { id: "search", name: "Goals shape children's explore-exploit tendencies", leads: ["Alissa Rivero", "Dorsa Amir"], topic: "Exploration", ages: "4–9", data: false },
+          { id: "true-self", name: "The Essential Moral Self Across Cultures", leads: ["Julia Smith"], topic: "Exploration", ages: "5–12", data: false },
+          { id: "create", name: "Children 'reset' more than adults in creative tasks", leads: ["Alissa Rivero"], topic: "Creativity", ages: "4–6, 18+", data: false },
+          { id: "sas", name: "Social accounting (SAS)", leads: ["Serena Spada"], topic: "Creativity", ages: "4–7 and 18+", data: false },
+          { id: "peers-double-edged-sword", name: "Do peers wield the double-edged sword of pedagogy?", leads: ["Alissa Rivero"], topic: "Exploration", ages: "5–6", data: false },
+          { id: "directive-adults", name: "Do directive adults lead children to persist less after instruction goes away?", leads: ["Alissa Rivero"], topic: "Persistence", ages: "5–6", data: false },
+          { id: "tsa", name: "Two- and three-year-olds coordinate decisions in dyads and triads", leads: ["Alissa Rivero"], topic: "Cooperation", ages: "2–3", data: true },
+          { id: "epistemic-uncertainty", name: "No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures", leads: ["Julia Smith", "Dorsa Amir"], topic: "Decision-making", ages: "6–19", data: true },
+          { id: "cooperative-behaviors", name: "The emergence of cooperative behaviors, norms, and strategies across five diverse societies", leads: ["Dorsa Amir"], topic: "Cooperation", ages: "5–13 and 18+", data: true },
+          { id: "trustworthiness-generosity", name: "Trustworthiness is distinct from generosity in children", leads: ["Dorsa Amir"], topic: "Morality", ages: "5–8", data: true },
+          { id: "accidental-harms", name: "Children are more forgiving of accidental harms across development", leads: ["Dorsa Amir"], topic: "Morality", ages: "5–10", data: true },
+          { id: "inequity-aversion", name: "Computational signatures of inequity aversion in children across seven societies", leads: ["Dorsa Amir"], topic: "Morality", ages: "4–15", data: true },
+          { id: "risk-time-preferences", name: "The developmental origins of risk and time preferences across diverse societies", leads: ["Dorsa Amir"], topic: "Decision-making", ages: "5–17", data: true },
+          { id: "subjective-social-status", name: "Measuring subjective social status in children of diverse societies", leads: ["Dorsa Amir"], topic: "Social Cognition", ages: "4–18", data: true }
+        ];
+
+        var topicOrder = ["Exploration", "Morality", "Decision-making", "Cooperation", "Social Cognition", "Randomization", "Creativity", "Persistence"];
+        var people = ["Dorsa Amir", "Julia Smith", "Alissa Rivero", "Julia Bainbridge", "Gita Paladugu", "Serena Spada"];
+        var layouts = [
+          { id: "journal", label: "Journal", note: "A numbered list. Each row is the title, then authors, topic, and ages." },
+          { id: "table", label: "Table", note: "One table. The topic words filter the rows. Researchers filter the lead column the same way." },
+          { id: "shelf", label: "Shelf", note: "Topics sit in a left index. The column beside it is only that topic. Researchers use the same index, with names." },
+          { id: "directory", label: "Directory", note: "A name list. Open a name to see that person’s studies. Topics are the words along the top." },
+          { id: "front", label: "Front matter", note: "One study set in large type, then the rest as a contents list." },
+          { id: "memo", label: "Lab memo", note: "Studies, Researchers, and Topics are text links. Each study is a title and one line." }
+        ];
+
+        var state = {
+          layout: "journal",
+          query: "",
+          topic: "Exploration",
+          person: "Dorsa Amir",
+          lead: "",
+          tableTopic: "",
+          mode: "topic"
+        };
+
+        var stage = document.getElementById("stage");
+        var note = document.getElementById("draft-note");
+        var input = document.getElementById("q");
+        var switcher = document.getElementById("switch");
+
+        function leadsOf(study) {
+          if (study.leads.length === 1) return study.leads[0];
+          if (study.leads.length === 2) return study.leads[0] + " & " + study.leads[1];
+          return study.leads.slice(0, -1).join(", ") + ", & " + study.leads[study.leads.length - 1];
+        }
+
+        function metaOf(study) {
+          return leadsOf(study) + " · " + study.topic + " · ages " + study.ages;
+        }
+
+        function matches(study) {
+          if (!state.query) return true;
+          var hay = [study.name, study.topic, study.ages].concat(study.leads).join(" ").toLowerCase();
+          return hay.indexOf(state.query) !== -1;
+        }
+
+        function visible() {
+          return studies.filter(matches);
+        }
+
+        function el(tag, className, text) {
+          var node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text != null) node.textContent = text;
+          return node;
+        }
+
+        function titleLink(study) {
+          var a = document.createElement("a");
+          a.className = "row-title";
+          a.href = "../studies/" + study.id + "/";
+          a.textContent = study.name;
+          return a;
+        }
+
+        function wordButton(label, current, onClick) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          if (current) button.setAttribute("aria-current", "true");
+          button.addEventListener("click", onClick);
+          return button;
+        }
+
+        function journal(list) {
+          if (!list.length) return el("p", "empty-note", "No studies match.");
+          var wrap = el("div", "journal");
+          list.forEach(function (study, index) {
+            var row = el("div", "journal-row");
+            row.appendChild(el("span", "row-num", String(index + 1)));
+            var body = el("div");
+            body.appendChild(titleLink(study));
+            body.appendChild(el("p", "row-meta", metaOf(study)));
+            row.appendChild(body);
+            wrap.appendChild(row);
+          });
+          return wrap;
+        }
+
+        function table(list) {
+          var wrap = el("div");
+          var words = el("ul", "mock-links");
+          words.appendChild(el("li")).appendChild(wordButton("All topics", state.tableTopic === "", function () {
+            state.tableTopic = "";
+            draw();
+          }));
+          topicOrder.forEach(function (topic) {
+            var item = el("li");
+            item.appendChild(wordButton(topic, state.tableTopic === topic, function () {
+              state.tableTopic = topic;
+              draw();
+            }));
+            words.appendChild(item);
+          });
+          wrap.appendChild(words);
+          var peopleRow = el("ul", "mock-links");
+          peopleRow.appendChild(el("li")).appendChild(wordButton("All leads", state.lead === "", function () {
+            state.lead = "";
+            draw();
+          }));
+          people.forEach(function (name) {
+            var item = el("li");
+            item.appendChild(wordButton(name, state.lead === name, function () {
+              state.lead = name;
+              draw();
+            }));
+            peopleRow.appendChild(item);
+          });
+          wrap.appendChild(peopleRow);
+          var rows = list.filter(function (study) {
+            var topicOk = !state.tableTopic || study.topic === state.tableTopic;
+            var leadOk = !state.lead || study.leads.indexOf(state.lead) !== -1;
+            return topicOk && leadOk;
+          });
+          if (!rows.length) {
+            wrap.appendChild(el("p", "empty-note", "No studies match."));
+            return wrap;
+          }
+          var scroller = el("div", "mock-table-wrap");
+          var tableEl = el("table", "mock-table");
+          var head = document.createElement("thead");
+          var hr = document.createElement("tr");
+          ["Study", "Topic", "Ages", "Lead"].forEach(function (label) {
+            hr.appendChild(el("th", "", label));
+          });
+          head.appendChild(hr);
+          tableEl.appendChild(head);
+          var body = document.createElement("tbody");
+          rows.forEach(function (study) {
+            var tr = document.createElement("tr");
+            var titleCell = document.createElement("td");
+            var a = document.createElement("a");
+            a.href = "../studies/" + study.id + "/";
+            a.textContent = study.name;
+            titleCell.appendChild(a);
+            tr.appendChild(titleCell);
+            tr.appendChild(el("td", "topic", study.topic));
+            tr.appendChild(el("td", "ages", study.ages));
+            tr.appendChild(el("td", "lead", leadsOf(study)));
+            body.appendChild(tr);
+          });
+          tableEl.appendChild(body);
+          scroller.appendChild(tableEl);
+          wrap.appendChild(scroller);
+          return wrap;
+        }
+
+        function shelf(list) {
+          var wrap = el("div");
+          var modes = el("ul", "mock-links");
+          modes.appendChild(el("li")).appendChild(wordButton("Topics", state.mode !== "person", function () {
+            state.mode = "topic";
+            draw();
+          }));
+          modes.appendChild(el("li")).appendChild(wordButton("Researchers", state.mode === "person", function () {
+            state.mode = "person";
+            draw();
+          }));
+          wrap.appendChild(modes);
+          var grid = el("div", "shelf");
+          var index = el("ul", "shelf-index");
+          var byPerson = state.mode === "person";
+          var selected = byPerson ? state.person : state.topic;
+          var entries = byPerson ? people : topicOrder;
+          entries.forEach(function (label) {
+            var countAll = studies.filter(function (study) {
+              return byPerson ? study.leads.indexOf(label) !== -1 : study.topic === label;
+            }).length;
+            var countShown = list.filter(function (study) {
+              return byPerson ? study.leads.indexOf(label) !== -1 : study.topic === label;
+            }).length;
+            if (!countShown && state.query) return;
+            var item = el("li");
+            var button = document.createElement("button");
+            button.type = "button";
+            button.appendChild(document.createTextNode(label + " "));
+            button.appendChild(el("span", "shelf-count", String(countAll)));
+            if (label === selected) button.setAttribute("aria-current", "true");
+            button.addEventListener("click", function () {
+              if (byPerson) state.person = label;
+              else state.topic = label;
+              draw();
+            });
+            item.appendChild(button);
+            index.appendChild(item);
+          });
+          grid.appendChild(index);
+          var column = el("div");
+          column.appendChild(el("h2", "", selected));
+          var rows = list.filter(function (study) {
+            return byPerson ? study.leads.indexOf(selected) !== -1 : study.topic === selected;
+          });
+          if (!rows.length) column.appendChild(el("p", "empty-note", "No studies match."));
+          rows.forEach(function (study) {
+            var row = el("div", "contents-row");
+            row.appendChild(titleLink(study));
+            var line = byPerson ? study.topic + " · ages " + study.ages : leadsOf(study) + " · ages " + study.ages;
+            row.appendChild(el("p", "row-meta", line));
+            column.appendChild(row);
+          });
+          grid.appendChild(column);
+          wrap.appendChild(grid);
+          return wrap;
+        }
+
+        function directory(list) {
+          var wrap = el("div");
+          var words = el("ul", "mock-links");
+          words.appendChild(el("li")).appendChild(wordButton("All people", state.mode !== "topic", function () {
+            state.mode = "person";
+            draw();
+          }));
+          topicOrder.forEach(function (topic) {
+            var item = el("li");
+            item.appendChild(wordButton(topic, state.mode === "topic" && state.topic === topic, function () {
+              state.mode = "topic";
+              state.topic = topic;
+              draw();
+            }));
+            words.appendChild(item);
+          });
+          wrap.appendChild(words);
+
+          if (state.mode === "topic") {
+            var rows = list.filter(function (study) { return study.topic === state.topic; });
+            if (!rows.length) wrap.appendChild(el("p", "empty-note", "No studies match."));
+            rows.forEach(function (study) {
+              var row = el("div", "contents-row");
+              row.appendChild(titleLink(study));
+              row.appendChild(el("p", "row-meta", leadsOf(study) + " · ages " + study.ages));
+              wrap.appendChild(row);
+            });
+            return wrap;
+          }
+
+          people.forEach(function (name) {
+            var own = list.filter(function (study) { return study.leads.indexOf(name) !== -1; });
+            if (!own.length) return;
+            var block = el("div", "dir-person");
+            var button = el("button", "dir-name");
+            button.type = "button";
+            button.appendChild(document.createTextNode(name));
+            button.appendChild(el("span", "dir-count", own.length === 1 ? "1 study" : own.length + " studies"));
+            var open = state.person === name;
+            button.setAttribute("aria-expanded", open ? "true" : "false");
+            button.addEventListener("click", function () {
+              state.person = state.person === name ? "" : name;
+              draw();
+            });
+            block.appendChild(button);
+            if (open) {
+              var studiesWrap = el("div", "dir-studies");
+              own.forEach(function (study) {
+                var row = el("div", "dir-study");
+                row.appendChild(titleLink(study));
+                row.appendChild(el("p", "row-meta", study.topic + " · ages " + study.ages));
+                studiesWrap.appendChild(row);
+              });
+              block.appendChild(studiesWrap);
+            }
+            wrap.appendChild(block);
+          });
+          return wrap;
+        }
+
+        function front(list) {
+          var wrap = el("div");
+          if (!list.length) {
+            wrap.appendChild(el("p", "empty-note", "No studies match."));
+            return wrap;
+          }
+          var lead = list.filter(function (study) { return study.id === "inequity-aversion"; })[0]
+            || list.filter(function (study) { return study.data; })[0]
+            || list[0];
+          var feature = el("div", "front-lead");
+          feature.appendChild(el("p", "front-kicker", leadsOf(lead) + " · " + lead.topic + " · ages " + lead.ages));
+          var h2 = el("h2");
+          var a = document.createElement("a");
+          a.href = "../studies/" + lead.id + "/";
+          a.textContent = lead.name;
+          h2.appendChild(a);
+          feature.appendChild(h2);
+          var more = el("p");
+          if (lead.data) {
+            var dataLink = document.createElement("a");
+            dataLink.className = "open-data";
+            dataLink.href = "../studies/" + lead.id + "/data/";
+            dataLink.textContent = "Open the data";
+            more.appendChild(dataLink);
+          } else {
+            var studyLink = document.createElement("a");
+            studyLink.className = "open-data";
+            studyLink.href = "../studies/" + lead.id + "/";
+            studyLink.textContent = "Read the study";
+            more.appendChild(studyLink);
+          }
+          feature.appendChild(more);
+          wrap.appendChild(feature);
+          var rest = list.filter(function (study) { return study !== lead; });
+          if (rest.length) {
+            wrap.appendChild(el("p", "contents-label", "Also in the lab"));
+            rest.forEach(function (study) {
+              var row = el("div", "contents-row");
+              row.appendChild(titleLink(study));
+              row.appendChild(el("p", "row-meta", metaOf(study)));
+              wrap.appendChild(row);
+            });
+          }
+          return wrap;
+        }
+
+        function memo(list) {
+          var wrap = el("div");
+          var words = el("ul", "mock-links");
+          [
+            ["Studies", "study"],
+            ["Researchers", "person"],
+            ["Topics", "topic"]
+          ].forEach(function (pair) {
+            var item = el("li");
+            item.appendChild(wordButton(pair[0], state.mode === pair[1] || (pair[1] === "study" && state.mode === "study"), function () {
+              state.mode = pair[1];
+              draw();
+            }));
+            words.appendChild(item);
+          });
+          wrap.appendChild(words);
+
+          var rows = list;
+          if (state.mode === "topic") {
+            rows = list.filter(function (study) { return study.topic === state.topic; });
+            var topics = el("ul", "mock-links");
+            topicOrder.forEach(function (topic) {
+              var item = el("li");
+              item.appendChild(wordButton(topic, state.topic === topic, function () {
+                state.topic = topic;
+                draw();
+              }));
+              topics.appendChild(item);
+            });
+            wrap.appendChild(topics);
+          }
+          if (state.mode === "person") {
+            rows = list.filter(function (study) { return study.leads.indexOf(state.person) !== -1; });
+            var names = el("ul", "mock-links");
+            people.forEach(function (name) {
+              var item = el("li");
+              item.appendChild(wordButton(name, state.person === name, function () {
+                state.person = name;
+                draw();
+              }));
+              names.appendChild(item);
+            });
+            wrap.appendChild(names);
+          }
+
+          if (!rows.length) {
+            wrap.appendChild(el("p", "empty-note", "No studies match."));
+            return wrap;
+          }
+          var dl = el("dl", "memo");
+          rows.forEach(function (study) {
+            var dt = document.createElement("dt");
+            var a = document.createElement("a");
+            a.href = "../studies/" + study.id + "/";
+            a.textContent = study.name;
+            dt.appendChild(a);
+            dl.appendChild(dt);
+            dl.appendChild(el("dd", "", metaOf(study)));
+          });
+          wrap.appendChild(dl);
+          return wrap;
+        }
+
+        var renderers = {
+          journal: journal,
+          table: table,
+          shelf: shelf,
+          directory: directory,
+          front: front,
+          memo: memo
+        };
+
+        function drawSwitch() {
+          switcher.innerHTML = "";
+          layouts.forEach(function (layout) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.setAttribute("role", "tab");
+            button.textContent = layout.label;
+            button.setAttribute("aria-selected", layout.id === state.layout ? "true" : "false");
+            button.addEventListener("click", function () {
+              state.layout = layout.id;
+              if (layout.id === "memo") state.mode = "study";
+              if (layout.id === "directory") state.mode = "person";
+              if (layout.id === "shelf") state.mode = "topic";
+              history.replaceState(null, "", "#" + layout.id);
+              draw();
+            });
+            switcher.appendChild(button);
+          });
+        }
+
+        function draw() {
+          var layout = layouts.filter(function (item) { return item.id === state.layout; })[0] || layouts[0];
+          state.layout = layout.id;
+          note.textContent = layout.note;
+          drawSwitch();
+          stage.innerHTML = "";
+          stage.appendChild(renderers[layout.id](visible()));
+        }
+
+        document.getElementById("search-form").addEventListener("submit", function (event) {
+          event.preventDefault();
+        });
+        input.addEventListener("input", function () {
+          state.query = input.value.trim().toLowerCase();
+          draw();
+        });
+
+        var hash = location.hash.replace("#", "");
+        if (layouts.some(function (layout) { return layout.id === hash; })) state.layout = hash;
+        if (state.layout === "directory") state.mode = "person";
+        if (state.layout === "memo") state.mode = "study";
+        draw();
+      })();
+    </script>
+  </body>
+</html>
