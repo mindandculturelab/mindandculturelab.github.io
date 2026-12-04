@@ -4,15 +4,16 @@ const stage = document.querySelector("[data-hero-task]");
 if (!stage) {
   // no task preview on this page
 } else {
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: true
+    antialias: pixelRatio <= 1,
+    alpha: true,
+    powerPreference: "high-performance"
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
   stage.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -22,7 +23,6 @@ if (!stage) {
   scene.add(new THREE.AmbientLight(0xfff8ef, 0.82));
   const key = new THREE.DirectionalLight(0xfff4e6, 1.15);
   key.position.set(2.4, 3.2, 1.6);
-  key.castShadow = true;
   scene.add(key);
   const fill = new THREE.DirectionalLight(0xd6e4f0, 0.42);
   fill.position.set(-2.2, 1.1, -1.4);
@@ -52,13 +52,13 @@ if (!stage) {
   const birch = woodMaterial("#e6d5b8", "#c2a882");
   const walnut = woodMaterial("#85603f", "#5b3e24");
   const sageFelt = new THREE.MeshStandardMaterial({ color: 0x355f46, roughness: 0.9 });
-  const glass = new THREE.MeshPhysicalMaterial({
+  const glass = new THREE.MeshStandardMaterial({
     color: 0xdde8f2,
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.42,
     roughness: 0.12,
     metalness: 0.05,
-    transmission: 0.55
+    depthWrite: false
   });
   const brass = new THREE.MeshStandardMaterial({ color: 0xd7ae54, roughness: 0.3, metalness: 0.7 });
   const gold = new THREE.MeshStandardMaterial({ color: 0xf0c75e, roughness: 0.28, metalness: 0.65 });
@@ -75,7 +75,7 @@ if (!stage) {
   root.add(table);
 
   [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]].forEach(function (xy) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.58, 10), birch);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.58, 8), birch);
     leg.position.set(xy[0], 0.29, xy[1]);
     leg.castShadow = true;
     root.add(leg);
@@ -117,7 +117,7 @@ if (!stage) {
   box.add(lidPivot);
 
   for (let i = 0; i < 4; i += 1) {
-    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.012, 20), gold);
+    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.012, 12), gold);
     coin.position.set((i % 2) * 0.09 - 0.045, 0.02, Math.floor(i / 2) * 0.09 - 0.045);
     coin.castShadow = true;
     box.add(coin);
@@ -129,7 +129,7 @@ if (!stage) {
     { pos: [0, 0.09, -0.21], rot: [Math.PI / 2, 0, 0], mat: blue.clone() },
     { pos: [0.21, 0.09, 0], rot: [0, 0, -Math.PI / 2], mat: red.clone() }
   ].map(function (spec) {
-    const keyMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.018, 22), spec.mat);
+    const keyMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.018, 14), spec.mat);
     keyMesh.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
     keyMesh.rotation.set(spec.rot[0], spec.rot[1], spec.rot[2]);
     keyMesh.castShadow = true;

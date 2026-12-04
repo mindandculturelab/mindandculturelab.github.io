@@ -6,7 +6,7 @@ if (!stage) {
 } else {
   const GLOBE_R = 1.55;
   const PIN_BASE = 0.045;
-  const EARTH_URL = "assets/images/globe/earth-2k.jpg";
+  const EARTH_URL = "assets/images/globe/earth-hero.jpg";
 
   function latLngToVec3(lat, lng, radius) {
     const phi = (90 - lat) * (Math.PI / 180);
@@ -18,78 +18,13 @@ if (!stage) {
     );
   }
 
-  function stylizeEarthTexture(image) {
-    const c = document.createElement("canvas");
-    c.width = image.width;
-    c.height = image.height;
-    const ctx = c.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(image, 0, 0);
-    const img = ctx.getImageData(0, 0, c.width, c.height);
-    const d = img.data;
-
-    for (let i = 0; i < d.length; i += 4) {
-      const r = d[i];
-      const g = d[i + 1];
-      const b = d[i + 2];
-      const luma = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-      const blueDom = b - Math.max(r, g);
-      const isOcean = blueDom > 8 || (b > 110 && b > g + 15 && b > r + 20);
-      const isIce = luma > 0.86 && Math.abs(r - g) < 24 && Math.abs(g - b) < 28;
-
-      let tr;
-      let tg;
-      let tb;
-      if (isIce) {
-        tr = r * 0.35 + 242 * 0.65;
-        tg = g * 0.35 + 236 * 0.65;
-        tb = b * 0.35 + 224 * 0.65;
-      } else if (isOcean) {
-        // Warm stone water (no blue) — enough contrast against cream page bg
-        const shade = 0.2 + luma * 0.35;
-        tr = r * 0.12 + (186 * (1 - shade) + 168 * shade);
-        tg = g * 0.12 + (180 * (1 - shade) + 172 * shade);
-        tb = b * 0.06 + (162 * (1 - shade) + 152 * shade);
-      } else {
-        tr = r * 0.55 + 72 * 0.45;
-        tg = g * 0.55 + 118 * 0.45;
-        tb = b * 0.55 + 86 * 0.45;
-      }
-      d[i] = Math.round(tr);
-      d[i + 1] = Math.round(tg);
-      d[i + 2] = Math.round(tb);
-    }
-    ctx.putImageData(img, 0, 0);
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-    return tex;
-  }
-
-  function loadEarthTexture() {
-    return new Promise(function (resolve, reject) {
-      const img = new Image();
-      img.decoding = "async";
-      img.onload = function () {
-        try {
-          resolve(stylizeEarthTexture(img));
-        } catch (err) {
-          reject(err);
-        }
-      };
-      img.onerror = function () {
-        reject(new Error("Could not load Earth texture"));
-      };
-      img.src = EARTH_URL;
-    });
-  }
-
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: pixelRatio <= 1,
     alpha: true,
-    preserveDrawingBuffer: true
+    powerPreference: "high-performance"
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -119,12 +54,12 @@ if (!stage) {
     roughness: 0.92,
     metalness: 0.04
   });
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(GLOBE_R, 128, 96), earthMat);
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(GLOBE_R, 64, 48), earthMat);
   globeGroup.add(earth);
 
   // Keep atmosphere/rim inside the earth silhouette so the orb ring stays exact.
   const atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(GLOBE_R * 1.012, 48, 32),
+    new THREE.SphereGeometry(GLOBE_R * 1.012, 32, 24),
     new THREE.MeshBasicMaterial({
       color: 0xd4cfc4,
       transparent: true,
@@ -136,7 +71,7 @@ if (!stage) {
   globeGroup.add(atmosphere);
 
   const rim = new THREE.Mesh(
-    new THREE.SphereGeometry(GLOBE_R * 1.006, 48, 32),
+    new THREE.SphereGeometry(GLOBE_R * 1.006, 32, 24),
     new THREE.MeshBasicMaterial({
       color: 0xe8f2ec,
       transparent: true,
@@ -334,30 +269,28 @@ if (!stage) {
     stage.addEventListener("pointerup", renderOnce);
   }
 
-  Promise.all([
-    loadEarthTexture(),
-    fetch("data/sites.json").then(function (r) {
+  resize();
+  requestAnimationFrame(frame);
+
+  const earthLoader = new THREE.TextureLoader();
+  earthLoader.load(EARTH_URL, function (tex) {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    earthMat.map = tex;
+    earthMat.color.set(0xffffff);
+    earthMat.needsUpdate = true;
+  });
+
+  fetch("data/sites.json")
+    .then(function (r) {
       return r.json();
     })
-  ])
-    .then(function (pair) {
-      const tex = pair[0];
-      earthMat.map = tex;
-      earthMat.color.set(0xffffff);
-      earthMat.needsUpdate = true;
-
-      const sites = pair[1].sites || [];
-      sites.forEach(function (site, index) {
+    .then(function (data) {
+      (data.sites || []).forEach(function (site, index) {
         const pin = buildPin(site, index);
         pinsRoot.add(pin);
         pinEntries.push({ site: site, pin: pin });
       });
-
-      resize();
-      requestAnimationFrame(frame);
     })
-    .catch(function () {
-      resize();
-      requestAnimationFrame(frame);
-    });
+    .catch(function () {});
 }
