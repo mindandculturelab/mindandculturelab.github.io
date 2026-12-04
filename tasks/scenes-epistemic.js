@@ -267,11 +267,14 @@ export function buildEpistemicProcedure() {
     },
     setStep: function (idx, nowSec) {
       stepIndex = idx;
+      mode = steps[idx].condition || "";
       animStart = -1;
       resetPose();
-      if (steps[idx].autoPlay) animStart = nowSec;
+      if (steps[idx].autoPlay && steps[idx].condition) animStart = nowSec;
     },
     playAction: function (nowSec) {
+      if (!steps[stepIndex].condition) return;
+      mode = steps[stepIndex].condition;
       animStart = nowSec;
     },
     resetAction: function () {
@@ -283,7 +286,7 @@ export function buildEpistemicProcedure() {
       child.userData.head.rotation.y = Math.sin(t * 1.2) * 0.08;
       experimenter.userData.head.rotation.y = -Math.sin(t * 1.1) * 0.07;
 
-      if (animStart >= 0) {
+      if (animStart >= 0 && (mode === "epistemic" || mode === "physical")) {
         const e = t - animStart;
         if (e <= 5.4) {
           if (mode === "epistemic") {

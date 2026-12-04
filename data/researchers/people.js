@@ -23,7 +23,8 @@
         { label: "Website", href: "https://www.dorsaamir.com/" },
         { label: "Google Scholar", href: "https://scholar.google.com/citations?user=0r5bdCYAAAAJ" },
         { label: "ORCID", href: "https://orcid.org/0000-0003-0255-0228" },
-        { label: "ResearchGate", href: "https://www.researchgate.net/profile/Dorsa_Amir" }
+        { label: "ResearchGate", href: "https://www.researchgate.net/profile/Dorsa_Amir" },
+        { label: "Email", href: "mailto:dorsa.amir@duke.edu" }
       ]
     },
     "Julia Smith": {
@@ -32,7 +33,7 @@
       bio: "Morality and the self · Mind & Culture Lab ('24–'26)",
       links: [
         { label: "ORCID", href: "https://orcid.org/0000-0001-8788-6948" },
-        { label: "Email", href: "mailto:julia.m.smith@duke.edu" }
+        { label: "Email", href: "mailto:julia.smith@duke.edu" }
       ]
     },
     "Alissa Rivero": {
@@ -45,14 +46,23 @@
       ]
     },
     "Julia Bainbridge": {
-      role: "Former lab manager · Mind & Culture Lab ('24–'25)"
+      role: "Former lab manager · Mind & Culture Lab ('24–'25)",
+      links: [
+        { label: "Email", href: "mailto:julia.bainbridge@duke.edu" }
+      ]
     },
     "Gita Paladugu": {
-      role: "Lab manager · Mind & Culture Lab ('25-present)"
+      role: "Lab manager · Mind & Culture Lab ('25-present)",
+      links: [
+        { label: "Email", href: "mailto:gita.paladugu@duke.edu" }
+      ]
     },
     "Serena Spada": {
       role: "PhD Student in Psychology & Neuroscience, Duke University",
-      bio: "Moral development · Mind & Culture Lab ('25-present)"
+      bio: "Moral development · Mind & Culture Lab ('25-present)",
+      links: [
+        { label: "Email", href: "mailto:serena.spada@duke.edu" }
+      ]
     }
   };
   var gallery = document.querySelector("[data-people-gallery]");
@@ -201,8 +211,10 @@
         var ext = document.createElement("a");
         ext.href = entry.href;
         ext.textContent = entry.label;
-        ext.target = "_blank";
-        ext.rel = "noopener";
+        if (entry.href.indexOf("mailto:") !== 0) {
+          ext.target = "_blank";
+          ext.rel = "noopener";
+        }
         linkRow.appendChild(ext);
       });
       body.appendChild(linkRow);

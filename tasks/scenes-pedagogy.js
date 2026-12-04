@@ -346,25 +346,41 @@ export function buildPedagogyProcedure() {
   ipad.visible = false;
   root.add(ipad);
 
+  let adultStart = null;
+
+  function stopAdultPending() {
+    if (!adultStart) return;
+    video.removeEventListener("loadeddata", adultStart);
+    adultStart = null;
+  }
+
   function showAdult() {
+    stopAdultPending();
     if (!video.parentNode) document.body.appendChild(video);
     screenMat.map = videoTex;
     screenMat.needsUpdate = true;
     const start = function () {
+      adultStart = null;
+      if (stepIndex !== 1) return;
       try { video.currentTime = 0; } catch (err) { /* not ready yet */ }
       const pending = video.play();
       if (pending && pending.catch) {
         pending.catch(function () {
+          if (stepIndex !== 1) return;
           video.muted = true;
           video.play().catch(function () {});
         });
       }
     };
     if (video.readyState >= 2) start();
-    else video.addEventListener("loadeddata", start, { once: true });
+    else {
+      adultStart = start;
+      video.addEventListener("loadeddata", start, { once: true });
+    }
   }
 
   function showPeer() {
+    stopAdultPending();
     if (!video.paused) video.pause();
     screenMat.map = peerTex;
     screenMat.needsUpdate = true;
@@ -376,7 +392,10 @@ export function buildPedagogyProcedure() {
     ipad.visible = stepIndex === 1 || stepIndex === 2;
     if (stepIndex === 1) showAdult();
     else if (stepIndex === 2) showPeer();
-    else if (!video.paused) video.pause();
+    else {
+      stopAdultPending();
+      if (!video.paused) video.pause();
+    }
   }
 
   const CHILD_Z = 0.72;
@@ -647,6 +666,7 @@ export function buildPedagogyProcedure() {
       placeLesson();
     },
     unmount: function () {
+      stopAdultPending();
       video.pause();
       if (video.parentNode) video.parentNode.removeChild(video);
     },

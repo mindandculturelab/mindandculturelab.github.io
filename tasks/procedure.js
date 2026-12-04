@@ -506,13 +506,17 @@ function warmRemainingThumbs() {
 
 function hideInspectCard(restoreStepCamera) {
   inspectCard.hidden = true;
-  if (restoreStepCamera) {
+  if (restoreStepCamera && activeProc && activeProc.steps[stepIndex]) {
     const st = activeProc.steps[stepIndex];
     userAzimuth = 0;
     userPolar = 0;
     userZoom = 1;
     basePos.set(st.camera.pos[0], st.camera.pos[1], st.camera.pos[2]);
     lookTarget.set(st.camera.look[0], st.camera.look[1], st.camera.look[2]);
+    if (!isFlat2d(activeProc) && activeProc.root && !st.holdCamera) {
+      widenCameraToTask(activeProc.root, basePos, lookTarget, stageAspect());
+    }
+    renderFrame(true);
   }
 }
 
@@ -1051,23 +1055,10 @@ if (typeof ResizeObserver === "function") {
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function frame(ms) {
-  if (!reduceMotion) {
-    requestAnimationFrame(frame);
-  }
+  requestAnimationFrame(frame);
   nowSeconds = ms * 0.001;
+  // Reduced motion still advances play actions. The camera snaps instead of gliding.
   renderFrame(reduceMotion);
 }
 
-if (reduceMotion) {
-  // Still redraw after user interaction; skip continuous RAF spin/lerp.
-  ["click", "pointerup", "change"].forEach(function (evt) {
-    stage.addEventListener(evt, function () {
-      renderFrame(true);
-    });
-  });
-  window.addEventListener("resize", function () {
-    renderFrame(true);
-  });
-} else {
-  requestAnimationFrame(frame);
-}
+requestAnimationFrame(frame);

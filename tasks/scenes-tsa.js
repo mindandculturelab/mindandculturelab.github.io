@@ -408,7 +408,8 @@ export function buildTsaProcedure() {
       mode: "color",
       boxVisible: true,
       keysAttached: false,
-      bubbles: false
+      bubbles: false,
+      condition: "dyad"
     },
     {
       short: "3. Group Warm-up",

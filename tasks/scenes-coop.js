@@ -835,6 +835,7 @@ function buildTrustRig() {
       render(view.stage, 0);
     },
     play: function (anim, nowSec) {
+      if (anim && stages[anim]) view.stage = anim;
       kind = view.stage;
       startT = nowSec;
       render(view.stage, 0);
