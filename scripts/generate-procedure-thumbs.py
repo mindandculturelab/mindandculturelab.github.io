@@ -23,38 +23,43 @@ THUMB_WIDTH = 960
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    saved = 0
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome")
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         page.add_init_script(f"window.__thumbWidth = {THUMB_WIDTH};")
         page.goto(f"{BASE}/tasks/", wait_until="networkidle")
-        page.wait_for_function(
-            """() => {
-              const tabs = [...document.querySelectorAll('.procedure-tab')];
-              return tabs.length > 0 && tabs.every(t => {
-                const img = t.querySelector('img');
-                return img && img.src && img.naturalWidth > 0;
-              });
-            }""",
-            timeout=60000,
-        )
-        thumbs = page.evaluate(
+        page.wait_for_selector(".procedure-tab")
+        tabs = page.evaluate(
             """() => [...document.querySelectorAll('.procedure-tab')].map(t => ({
               id: t.dataset.studyId,
-              category: t.closest('.procedure-group')?.dataset.category,
-              src: t.querySelector('img').src
+              category: t.closest('.procedure-group')?.dataset.category
             }))"""
         )
+        for item in tabs:
+            if item["category"] == "online":
+                continue
+            page.click(f'.procedure-tab[data-study-id="{item["id"]}"]')
+            page.wait_for_function(
+                """(id) => {
+                  const tab = document.querySelector('.procedure-tab[data-study-id="' + id + '"]');
+                  const img = tab && tab.querySelector('img');
+                  return img && img.src.startsWith('data:image/jpeg') && img.naturalWidth > 0;
+                }""",
+                arg=item["id"],
+                timeout=60000,
+            )
+            src = page.evaluate(
+                """(id) => document.querySelector(
+                  '.procedure-tab[data-study-id="' + id + '"] img'
+                ).src""",
+                item["id"],
+            )
+            data = base64.b64decode(src.split(",", 1)[1])
+            (OUT / f"{item['id']}.jpg").write_bytes(data)
+            saved += 1
+            print("saved", item["id"], f"{len(data) // 1024} KB")
         browser.close()
-
-    saved = 0
-    for item in thumbs:
-        if item["category"] == "online" or not item["src"].startswith("data:image/jpeg"):
-            continue
-        data = base64.b64decode(item["src"].split(",", 1)[1])
-        (OUT / f"{item['id']}.jpg").write_bytes(data)
-        saved += 1
-        print("saved", item["id"], f"{len(data) // 1024} KB")
     if not saved:
         sys.exit("no thumbnails captured")
 

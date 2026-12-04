@@ -1,19 +1,38 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 import { makeWoodTexture } from "./scene-kit.js";
-import {
-  buildTsaProcedure,
-  buildEpistemicProcedure,
-  buildTrustProcedure,
-  buildInequityProcedure
-} from "./scenes-tsa-and-dice.js";
-import {
-  buildCoopBatteryProcedure,
-  buildForgivenessProcedure,
-  buildRiskTimeProcedure,
-  buildLadderProcedure
-} from "./scenes-cross-cultural.js";
-import { buildSearchProcedure } from "./scenes-search.js";
-import { buildPedagogyProcedure } from "./scenes-pedagogy.js";
+
+const PROCEDURE_LOADERS = {
+  tsa: function () {
+    return import("./scenes-tsa.js").then(function (m) { return m.buildTsaProcedure; });
+  },
+  "epistemic-uncertainty": function () {
+    return import("./scenes-epistemic.js").then(function (m) { return m.buildEpistemicProcedure; });
+  },
+  "trustworthiness-generosity": function () {
+    return import("./scenes-trust.js").then(function (m) { return m.buildTrustProcedure; });
+  },
+  "inequity-aversion": function () {
+    return import("./scenes-inequity.js").then(function (m) { return m.buildInequityProcedure; });
+  },
+  "cooperative-behaviors": function () {
+    return import("./scenes-coop.js").then(function (m) { return m.buildCoopBatteryProcedure; });
+  },
+  "accidental-harms": function () {
+    return import("./scenes-forgiveness.js").then(function (m) { return m.buildForgivenessProcedure; });
+  },
+  "risk-time-preferences": function () {
+    return import("./scenes-risk-time.js").then(function (m) { return m.buildRiskTimeProcedure; });
+  },
+  "subjective-social-status": function () {
+    return import("./scenes-ladder.js").then(function (m) { return m.buildLadderProcedure; });
+  },
+  "peers-double-edged-sword": function () {
+    return import("./scenes-pedagogy.js").then(function (m) { return m.buildPedagogyProcedure; });
+  },
+  search: function () {
+    return import("./scenes-search.js").then(function (m) { return m.buildSearchProcedure; });
+  }
+};
 
 const stage = document.querySelector("[data-stage]");
 const kicker = document.querySelector("[data-kicker]");
@@ -113,28 +132,38 @@ thumbWall.position.set(0, 2.2, -2.4);
 thumbWall.visible = false;
 scene.add(thumbWall);
 
-// Instantiate all 8 diagram-faithful study scenes
-const procedures = [
-  buildTsaProcedure(),
-  buildEpistemicProcedure(),
-  buildTrustProcedure(),
-  buildInequityProcedure(),
-  buildCoopBatteryProcedure(),
-  buildForgivenessProcedure(),
-  buildRiskTimeProcedure(),
-  buildLadderProcedure(),
-  buildPedagogyProcedure(),
-  buildSearchProcedure()
-];
-
+// Built procedures, filled as a visitor opens each study.
 const procMap = {};
-procedures.forEach(function (proc) {
-  proc.root.visible = false;
-  scene.add(proc.root);
-  procMap[proc.id] = proc;
-});
+const procLoading = {};
+let activeProc = null;
+let selectToken = 0;
 
-let activeProc = procedures[0];
+function loadedProcedures() {
+  return Object.keys(procMap).map(function (key) {
+    return procMap[key];
+  });
+}
+
+function ensureProcedure(id) {
+  if (procMap[id]) return Promise.resolve(procMap[id]);
+  if (procLoading[id]) return procLoading[id];
+  const loader = PROCEDURE_LOADERS[id];
+  if (!loader) return Promise.reject(new Error("Unknown study"));
+  procLoading[id] = loader().then(function (build) {
+    const proc = build();
+    if (proc.root) {
+      proc.root.visible = false;
+      scene.add(proc.root);
+    }
+    procMap[id] = proc;
+    delete procLoading[id];
+    return proc;
+  }, function (err) {
+    delete procLoading[id];
+    throw err;
+  });
+  return procLoading[id];
+}
 let stepIndex = 0;
 let nowSeconds = 0;
 
@@ -204,7 +233,7 @@ function syncFlatStage(proc) {
       searchFlatHost.dataset.mounted = "1";
     }
   } else {
-    procedures.forEach(function (p) {
+    loadedProcedures().forEach(function (p) {
       if (typeof p.unmount === "function") p.unmount();
     });
     searchFlatHost.innerHTML = "";
@@ -220,8 +249,8 @@ function captureProcedureThumb(proc) {
   if (isFlat2d(proc)) {
     return proc.thumbSrc || "";
   }
-  procedures.forEach(function (p) {
-    p.root.visible = false;
+  loadedProcedures().forEach(function (p) {
+    if (p.root) p.root.visible = false;
   });
   proc.root.visible = true;
   // Tab thumbnails always show a procedure's default (all-tasks) view
@@ -291,23 +320,31 @@ function captureProcedureThumb(proc) {
   return dataUrl;
 }
 
-function populateTabThumbs() {
-  const previouslyActive = activeProc;
-  procedures.forEach(function (proc) {
-    try {
-      const dataUrl = captureProcedureThumb(proc);
-      if (dataUrl && tabThumbs[proc.id] && !proc.thumbSrc) {
-        tabThumbs[proc.id].src = dataUrl;
-      }
-    } catch (err) {
-      // leave placeholder if a scene fails to snapshot
+function snapshotActiveThumb() {
+  const proc = activeProc;
+  if (!proc || !tabThumbs[proc.id]) return;
+  const img = tabThumbs[proc.id];
+  if (img.dataset.snapped === "1") return;
+  if (proc.thumbSrc) {
+    img.src = proc.thumbSrc;
+    img.dataset.snapped = "1";
+    return;
+  }
+  if (isFlat2d(proc) || !proc.root) return;
+  try {
+    const dataUrl = captureProcedureThumb(proc);
+    if (dataUrl) {
+      img.src = dataUrl;
+      img.dataset.snapped = "1";
     }
+  } catch (err) {
+    // leave placeholder if a scene fails to snapshot
+  }
+  if (activeProc !== proc) return;
+  loadedProcedures().forEach(function (p) {
+    if (p.root) p.root.visible = false;
   });
-  procedures.forEach(function (p) {
-    p.root.visible = false;
-  });
-  previouslyActive.root.visible = !isFlat2d(previouslyActive);
-  syncFlatStage(previouslyActive);
+  proc.root.visible = true;
   resize();
   renderFrame(true);
 }
@@ -582,19 +619,20 @@ if (walkStartBtn) {
   });
 }
 
-function selectProcedure(studyId, updateUrl) {
-  const nextProc = procMap[studyId] || procedures[0];
+function presentProcedure(nextProc, updateUrl) {
   walkMode = false;
-  activeProc.root.visible = false;
-  if (typeof activeProc.unmount === "function") {
-    activeProc.unmount();
+  if (activeProc && activeProc !== nextProc) {
+    if (activeProc.root) activeProc.root.visible = false;
+    if (typeof activeProc.unmount === "function") {
+      activeProc.unmount();
+    }
   }
   if (searchFlatHost) {
     searchFlatHost.innerHTML = "";
     delete searchFlatHost.dataset.mounted;
   }
   activeProc = nextProc;
-  activeProc.root.visible = !isFlat2d(activeProc);
+  if (activeProc.root) activeProc.root.visible = !isFlat2d(activeProc);
   syncFlatStage(activeProc);
 
   Object.keys(tabButtons).forEach(function (id) {
@@ -627,9 +665,30 @@ function selectProcedure(studyId, updateUrl) {
   if (updateUrl) {
     syncUrl();
   }
+  if (simBand) simBand.classList.remove("is-loading");
+  resize();
+  renderFrame(true);
+  requestAnimationFrame(function () {
+    if (activeProc !== nextProc || stepIndex !== 0) return;
+    snapshotActiveThumb();
+  });
+}
+
+function selectProcedure(studyId, updateUrl) {
+  const id = PROCEDURE_LOADERS[studyId] ? studyId : "tsa";
+  const token = ++selectToken;
+  if (!procMap[id] && simBand) simBand.classList.add("is-loading");
+  ensureProcedure(id).then(function (nextProc) {
+    if (token !== selectToken) return;
+    presentProcedure(nextProc, updateUrl);
+  }, function () {
+    if (token !== selectToken) return;
+    if (simBand) simBand.classList.remove("is-loading");
+  });
 }
 
 playAnimBtn.addEventListener("click", function () {
+  if (!activeProc) return;
   activeProc.playAction(nowSeconds);
 });
 
@@ -643,6 +702,7 @@ prevBtn.addEventListener("click", function () {
 });
 
 nextBtn.addEventListener("click", function () {
+  if (!activeProc) return;
   if (stepIndex < activeProc.steps.length - 1) {
     applyStep(stepIndex + 1);
     return;
@@ -670,6 +730,7 @@ function updatePointerNDC(event) {
 }
 
 function pickInspectable(event) {
+  if (!activeProc || !activeProc.root) return null;
   updatePointerNDC(event);
   raycaster.setFromCamera(pointerNDC, camera);
   const hits = raycaster.intersectObject(activeProc.root, true);
@@ -765,6 +826,7 @@ window.addEventListener("resize", resize);
 resize();
 
 function renderFrame(snapCamera) {
+  if (!activeProc) return;
   activeProc.update(nowSeconds);
   if (isFlat2d(activeProc)) {
     return;
@@ -793,18 +855,11 @@ function renderFrame(snapCamera) {
 // Initialize from a click made before this module loaded, else ?study=<id>
 const initialParam = new URLSearchParams(window.location.search).get("study");
 const startId = picker.pendingId || picker.initialId || initialParam || "tsa";
-selectProcedure(startId, Boolean(picker.pendingId));
-picker.pendingId = null;
 picker.onSelect = function (id) {
   selectProcedure(id, true);
 };
-resize();
-renderFrame(true);
-if (simBand) simBand.classList.remove("is-loading");
-// Thumbnails render after the first paint so the stage and picker show first.
-requestAnimationFrame(function () {
-  setTimeout(populateTabThumbs, 0);
-});
+selectProcedure(startId, Boolean(picker.pendingId));
+picker.pendingId = null;
 window.__dbg = { scene, camera, renderer, procMap, getActive: () => activeProc };
 
 if (typeof ResizeObserver === "function") {
