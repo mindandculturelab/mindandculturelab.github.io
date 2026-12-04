@@ -16,72 +16,27 @@ import {
 } from "./scene-kit.js";
 
 /* ============================================================================
- * 4. INEQUITY AVERSION & DDM (Amir et al., 2023, JEP: General)
- *    Modeled directly after Figure 1 (DDM) & Figure 2 (Inequity Game Apparatus)
+ * Inequity Game (Amir et al., 2023). Same tilting apparatus as the fairness
+ * task in the cooperation battery: green tips the trays outward into the two
+ * bowls, red tips them inward into the middle bowl.
  * ========================================================================== */
-function drawDdmCanvas(ctx, cond, progress) {
-  ctx.fillStyle = "rgba(253, 251, 246, 0.96)";
-  ctx.fillRect(0, 0, 512, 300);
-  ctx.strokeStyle = "#bfb4a0";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(3, 3, 506, 294);
-
-  // Upper boundary (Accept - green) & Lower boundary (Reject - red)
-  ctx.strokeStyle = "#285c3f";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(64, 54);
-  ctx.lineTo(476, 54);
-  ctx.stroke();
-
-  ctx.strokeStyle = "#c94a3d";
-  ctx.beginPath();
-  ctx.moveTo(64, 246);
-  ctx.lineTo(476, 246);
-  ctx.stroke();
-
-  ctx.fillStyle = "#285c3f";
-  ctx.font = "700 17px 'Source Sans 3', sans-serif";
-  ctx.fillText("Upper boundary: ACCEPT (Green Handle)", 70, 38);
-  ctx.fillStyle = "#c94a3d";
-  ctx.fillText("Lower boundary: REJECT (Red Handle)", 70, 274);
-
-  // Non-decision time t & starting bias z (Figure 1)
-  ctx.strokeStyle = "rgba(28,26,23,0.28)";
-  ctx.setLineDash([5, 5]);
-  ctx.beginPath();
-  ctx.moveTo(128, 54);
-  ctx.lineTo(128, 246);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.fillStyle = "#59534a";
-  ctx.font = "600 14px 'Source Sans 3', sans-serif";
-  ctx.fillText("t (non-decision)", 68, 168);
-  ctx.fillText("z (bias)", 134, 144);
-  ctx.fillText("a (threshold)", 400, 154);
-
-  // Drift trajectory toward Reject boundary (steeper in DI 1-4 than AI 4-1)
-  const pts = [
-    [68, 148], [128, 148], [156, 162], [186, 152], [218, 178],
-    [248, 170], [282, 198], [312, 190], [346, 222], [382, 246]
-  ];
-  const maxIdx = Math.max(1, Math.floor(progress * (pts.length - 1)));
-  ctx.strokeStyle = cond === "DI" ? "#c94a3d" : "#285c3f";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i <= maxIdx; i += 1) {
-    ctx.lineTo(pts[i][0], pts[i][1]);
-  }
-  ctx.stroke();
-
-  const tip = pts[maxIdx];
-  ctx.fillStyle = "#cf7a40";
-  ctx.beginPath();
-  ctx.arc(tip[0], tip[1], 7, 0, Math.PI * 2);
-  ctx.fill();
+function tiltClamp(x) {
+  return Math.max(0, Math.min(1, x));
 }
+function tiltEase(x) {
+  return x * x * (3 - 2 * x);
+}
+const TILT_SLOTS = {
+  0: [],
+  1: [[0, 0]],
+  2: [[-0.02, 0], [0.02, 0]],
+  3: [[-0.02, -0.02], [0.02, -0.02], [0, 0.02]],
+  4: [[-0.02, -0.02], [0.02, -0.02], [-0.02, 0.02], [0.02, 0.02]]
+};
+const TILT_BOWL_SLOTS = [
+  [-0.02, -0.02], [0.02, -0.02], [-0.02, 0.02], [0.02, 0.02],
+  [0, 0], [0, -0.034], [0, 0.034], [0.034, 0]
+];
 
 export function buildInequityProcedure() {
   const root = new THREE.Group();
@@ -122,142 +77,199 @@ export function buildInequityProcedure() {
   );
   root.add(recipGroup);
 
-  // Figure 2: Wooden Inequity Game Platform + 3 Colored Bowls + 2 Pivoting Seesaw Trays + Green & Red Handles
+  // Same see-saw as the fairness task: two trays on posts, three bowls, green and red handles.
   const gameBoard = new THREE.Group();
-  gameBoard.position.set(0, 0.622, 0.08);
-
-  const baseBoard = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.02, 0.44), materials.birch);
+  gameBoard.position.set(0, 0.62, 0);
+  const baseBoard = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.02, 0.42), materials.birch);
   baseBoard.position.y = 0.01;
   baseBoard.receiveShadow = true;
+  baseBoard.castShadow = true;
   gameBoard.add(baseBoard);
 
-  // Three bowls in a row across the front: Yellow (Actor left), Red (Discard center), Blue (Recipient right)
   function makeBowl(x, colorHex) {
     const bowl = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.072, 0.052, 0.042, 24),
-      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42 })
+      new THREE.SphereGeometry(0.075, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42, side: THREE.DoubleSide })
     );
-    bowl.position.set(x, 0.04, 0.09);
+    bowl.scale.y = 0.6;
+    bowl.position.set(x, 0.065, 0);
     bowl.castShadow = true;
+    bowl.receiveShadow = true;
     return bowl;
   }
-  const yellowBowl = makeBowl(-0.24, 0xe3be42);
-  const redBowl = makeBowl(0, 0xc94a3d);
-  const blueBowl = makeBowl(0.24, 0x3f74b8);
+  const BOWL_X = { actor: -0.27, trash: 0, recip: 0.27 };
+  const yellowBowl = makeBowl(BOWL_X.actor, 0xe3be42);
+  const redBowl = makeBowl(BOWL_X.trash, 0xc94a3d);
+  const blueBowl = makeBowl(BOWL_X.recip, 0x3f74b8);
   gameBoard.add(yellowBowl, redBowl, blueBowl);
 
-  // Two pivoting seesaw arms behind the bowls
-  const leftArmPivot = new THREE.Group();
-  leftArmPivot.position.set(-0.15, 0.11, -0.05);
-  const leftBeam = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.016, 0.04), materials.walnut);
-  const leftTray = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.064, 0.016, 22), materials.trimWood);
-  leftTray.position.set(-0.07, 0.014, 0.06);
-  const leftCandies = new THREE.Group();
-  leftTray.add(leftCandies);
-  leftArmPivot.add(leftBeam, leftTray);
+  const PIVOT_L = { x: -0.135, y: 0.18 };
+  const PIVOT_R = { x: 0.135, y: 0.18 };
+  const TILT = 0.4;
+  const COIN_Y = 0.011;
 
-  const rightArmPivot = new THREE.Group();
-  rightArmPivot.position.set(0.15, 0.11, -0.05);
-  const rightBeam = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.016, 0.04), materials.walnut);
-  const rightTray = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.064, 0.016, 22), materials.trimWood);
-  rightTray.position.set(0.07, 0.014, 0.06);
-  const rightCandies = new THREE.Group();
-  rightTray.add(rightCandies);
-  rightArmPivot.add(rightBeam, rightTray);
+  function makeTray(pivot) {
+    const tray = new THREE.Group();
+    tray.position.set(pivot.x, pivot.y, 0);
+    const plate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.15, 0.008, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0xe9e4d6, roughness: 0.45 })
+    );
+    plate.castShadow = true;
+    [0.06, -0.06].forEach(function (z) {
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.012, 0.004), materials.silver);
+      lip.position.set(0, 0.006, z);
+      tray.add(lip);
+    });
+    tray.add(plate);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, pivot.y - 0.02, 12), materials.silver);
+    post.position.set(pivot.x, 0.02 + (pivot.y - 0.02) / 2, -0.1);
+    post.castShadow = true;
+    const axle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.11), materials.silver);
+    axle.position.set(pivot.x, pivot.y, -0.05);
+    gameBoard.add(post, axle, tray);
+    return tray;
+  }
+  const trayL = makeTray(PIVOT_L);
+  const trayR = makeTray(PIVOT_R);
 
-  [-0.15, 0.15].forEach(function (px) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.11, 0.028), materials.walnut);
-    post.position.set(px, 0.065, -0.05);
-    gameBoard.add(post);
-  });
-  gameBoard.add(leftArmPivot, rightArmPivot);
-
-  // Upright Green (Accept) & Red (Reject) Handles on the Actor's left side (Figure 2!)
-  const handlesGroup = new THREE.Group();
-  const greenHandle = new THREE.Group();
-  greenHandle.position.set(-0.37, 0.02, -0.08);
-  const ghStick = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.016, 0.016, 0.18, 16),
-    new THREE.MeshStandardMaterial({ color: 0x3b8c58, roughness: 0.38 })
-  );
-  ghStick.position.y = 0.09;
-  ghStick.castShadow = true;
-  greenHandle.add(ghStick);
-
-  const redHandle = new THREE.Group();
-  redHandle.position.set(-0.37, 0.02, 0.08);
-  const rhStick = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.016, 0.016, 0.18, 16),
-    new THREE.MeshStandardMaterial({ color: 0xc94a3d, roughness: 0.38 })
-  );
-  rhStick.position.y = 0.09;
-  rhStick.castShadow = true;
-  redHandle.add(rhStick);
-
-  handlesGroup.add(greenHandle, redHandle);
-  gameBoard.add(handlesGroup);
+  function makeHandle(z, colorHex) {
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.04, 0.03, 20), materials.walnut);
+    foot.position.set(-0.45, 0.035, z);
+    foot.castShadow = true;
+    gameBoard.add(foot);
+    const h = new THREE.Group();
+    h.position.set(-0.45, 0.05, z);
+    const stick = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.013, 0.013, 0.22, 16),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.38 })
+    );
+    stick.position.y = 0.11;
+    stick.castShadow = true;
+    const knob = new THREE.Mesh(
+      new THREE.SphereGeometry(0.02, 14, 12),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.38 })
+    );
+    knob.position.y = 0.225;
+    h.add(stick, knob);
+    gameBoard.add(h);
+    return h;
+  }
+  const greenHandle = makeHandle(-0.075, 0x3b8c58);
+  const redHandle = makeHandle(0.075, 0xc94a3d);
   root.add(gameBoard);
 
-  // Figure 1: Upright Drift-Diffusion Model (DDM) Visual Board behind the table
-  const ddmCanvas = document.createElement("canvas");
-  ddmCanvas.width = 512;
-  ddmCanvas.height = 300;
-  const ddmCtx = ddmCanvas.getContext("2d");
-  drawDdmCanvas(ddmCtx, "AI", 1);
-  const ddmTex = new THREE.CanvasTexture(ddmCanvas);
-  ddmTex.colorSpace = THREE.SRGBColorSpace;
-
-  const ddmBoard = new THREE.Group();
-  ddmBoard.position.set(0, 1.06, -0.34);
-  const ddmFrame = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.5, 0.022), materials.walnut);
-  const ddmScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.8, 0.46),
-    new THREE.MeshBasicMaterial({ map: ddmTex })
-  );
-  ddmScreen.position.z = 0.013;
-  ddmBoard.add(ddmFrame, ddmScreen);
-  ddmBoard.userData.thumbHide = true;
-  root.add(ddmBoard);
+  const CANDY_COLORS = [0xe85d75, 0xf2a93b, 0xf4d348, 0x7c4f2b];
+  const coins = [[], []];
+  for (let i = 0; i < 4; i += 1) {
+    [i, i + 1].forEach(function (colorIndex, side) {
+      const c = makeCandy(CANDY_COLORS[colorIndex % CANDY_COLORS.length], 0.017);
+      gameBoard.add(c);
+      coins[side].push(c);
+    });
+  }
 
   let cond = "AI";
   let stepIndex = 0;
   let animStart = -1;
+  let animKind = null;
 
-  function populateTrays() {
-    leftCandies.clear();
-    rightCandies.clear();
-    const actorCount = cond === "EQ" ? 1 : cond === "AI" ? 4 : 1;
-    const recipCount = cond === "EQ" ? 1 : cond === "AI" ? 1 : 4;
-    for (let i = 0; i < actorCount; i += 1) {
-      const c = makeCandy(0x7c4f2b, 0.015);
-      c.position.set(((i % 2) - 0.5) * 0.032, 0.016, (Math.floor(i / 2) - 0.5) * 0.032);
-      leftCandies.add(c);
-    }
-    for (let i = 0; i < recipCount; i += 1) {
-      const c = makeCandy(0x7c4f2b, 0.015);
-      c.position.set(((i % 2) - 0.5) * 0.032, 0.016, (Math.floor(i / 2) - 0.5) * 0.032);
-      rightCandies.add(c);
-    }
+  function trayCounts() {
+    if (cond === "EQ") return [1, 1];
+    if (cond === "DI") return [1, 4];
+    return [4, 1];
   }
-  populateTrays();
+
+  function renderPose(kind, e) {
+    const counts = trayCounts();
+    let dir = 0;
+    let pull = 0;
+    let tiltP = 0;
+    if (kind === "accept" || kind === "reject") {
+      dir = kind === "accept" ? 1 : -1;
+      pull = tiltEase(tiltClamp(e / 0.5));
+      tiltP = tiltEase(tiltClamp((e - 0.45) / 0.7));
+    }
+    greenHandle.rotation.z = kind === "accept" ? pull * 0.55 : 0;
+    redHandle.rotation.z = kind === "reject" ? pull * 0.55 : 0;
+    actorChild.userData.leftArm.rotation.x = kind === "accept" ? -0.5 * pull : 0;
+    actorChild.userData.rightArm.rotation.x = kind === "reject" ? -0.5 * pull : 0;
+
+    const angL = dir * TILT * tiltP;
+    const angR = -dir * TILT * tiltP;
+    trayL.rotation.z = angL;
+    trayR.rotation.z = angR;
+
+    let idx = 0;
+    [0, 1].forEach(function (side) {
+      const pivot = side === 0 ? PIVOT_L : PIVOT_R;
+      const ang = side === 0 ? angL : angR;
+      const slots = TILT_SLOTS[counts[side]];
+      coins[side].forEach(function (coin, i) {
+        if (i >= counts[side]) {
+          coin.visible = false;
+          return;
+        }
+        const sx = slots[i][0];
+        const sz = slots[i][1];
+        let px = pivot.x + sx * Math.cos(ang) - COIN_Y * Math.sin(ang);
+        let py = pivot.y + sx * Math.sin(ang) + COIN_Y * Math.cos(ang);
+        let pz = sz;
+        if (kind === "accept" || kind === "reject") {
+          const s = tiltEase(tiltClamp((e - (1.1 + idx * 0.12)) / 0.6));
+          if (s > 0) {
+            let bowlX = BOWL_X.trash;
+            let slot = TILT_BOWL_SLOTS[side * 4 + i];
+            if (kind === "accept") {
+              bowlX = side === 0 ? BOWL_X.actor : BOWL_X.recip;
+              slot = TILT_BOWL_SLOTS[i];
+            }
+            px += (bowlX + slot[0] - px) * s;
+            pz += (slot[1] - pz) * s;
+            py = py + (0.03 - py) * s * s;
+          }
+        }
+        coin.position.set(px, py, pz);
+        coin.rotation.z = kind === "accept" || kind === "reject" ? ang * (1 - tiltClamp((e - 1.1) / 0.6)) : ang;
+        coin.visible = true;
+        idx += 1;
+      });
+    });
+  }
+  renderPose(null, 0);
+
+  function playTilt(kind, nowSec) {
+    animKind = kind;
+    animStart = nowSec;
+    renderPose(kind, 0);
+  }
 
   inspectables.push(
     tagInspectable(
-      handlesGroup,
-      "accept-reject-handles",
-      "Green (Accept) & Red (Reject) Upright Levers (Figure 2)",
-      "Pulling the Green handle tilts the trays outward into the Actor's yellow bowl and Recipient's blue bowl. Pulling the Red handle dumps all candies into the center red discard bowl so neither child gets any.",
-      [-0.52, 1.38, 1.15],
-      [-0.32, 0.72, 0.08],
-      function (nowSec) { animStart = nowSec; }
+      greenHandle,
+      "accept-handle",
+      "Green handle (accept)",
+      "Pulling the green handle tilts the trays outward into the actor's yellow bowl and the other child's blue bowl.",
+      [-0.7, 1.15, 0.35],
+      [-0.45, 0.78, -0.02],
+      function (nowSec) { playTilt("accept", nowSec); }
+    ),
+    tagInspectable(
+      redHandle,
+      "reject-handle",
+      "Red handle (reject)",
+      "Pulling the red handle tilts the trays inward, and every treat slides into the center red bowl so neither child keeps any.",
+      [-0.7, 1.15, 0.55],
+      [-0.45, 0.78, 0.08],
+      function (nowSec) { playTilt("reject", nowSec); }
     ),
     tagInspectable(
       gameBoard,
       "seesaw-bowls",
-      "Pivoting Seesaw Trays & Three Outcome Bowls",
-      "Two children sit face to face. A stick rests on the trays until the experimenter lifts it. Green accepts the food into the two bowls. Red sends it to the center bowl, and neither child keeps it. Accepted food is moved to side bowls.",
-      [0.12, 1.48, 1.25],
-      [0, 0.68, 0.08]
+      "Pivoting trays and three bowls",
+      "Two children sit face to face. Green accepts the treats into the two bowls. Red sends them to the center bowl, and neither child keeps them.",
+      [0.2, 1.35, 1.15],
+      [0, 0.78, 0]
     )
   );
 
@@ -268,7 +280,7 @@ export function buildInequityProcedure() {
       badge: "Green accepts · Red rejects",
       body: "Two children sit face to face. They learn how the handles work: if the child pulls the green handle, the treats go into both of their bowls. If the red handle is pulled, the platforms tilt in, and the treats go in the middle bowl and get discarded.",
       why: "Participants can either accept or reject different reward allocations.",
-      camera: { pos: [1.25, 2.7, 1.65], look: [0, 0.78, 0] },
+      camera: { pos: [1.05, 1.62, 1.35], look: [0, 0.72, 0] },
       condition: "EQ"
     },
     {
@@ -277,7 +289,7 @@ export function buildInequityProcedure() {
       badge: "1–1, then 1–0 and 0–1",
       body: "Practice starts with one treat for each child. Then, in either order, one for the actor and none for the other child, and none for the actor and one for the other child. The experimenter always places the other child's treats first. If the actor uses only one handle, they get one more one-each trial and are asked to show the handle they have not used.",
       why: "",
-      camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
+      camera: { pos: [0.95, 1.48, 1.15], look: [0, 0.7, 0] },
       condition: "EQ"
     },
     {
@@ -286,7 +298,7 @@ export function buildInequityProcedure() {
       badge: "Assigned to one pair",
       body: "Each pair is assigned one kind of unequal trial. In one, the actor's tray has 4 treats and the other child's tray has 1. Equal trials of 1 and 1 are mixed in with those.",
       why: "This is known as advantageous inequity (AI), because the actor benefits from the unequal distribution.",
-      camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
+      camera: { pos: [0.95, 1.48, 1.15], look: [0, 0.7, 0] },
       condition: "AI"
     },
     {
@@ -295,19 +307,28 @@ export function buildInequityProcedure() {
       badge: "The other assigned split",
       body: "Other pairs see the opposite split: 1 treat for the actor and 4 for the other child, again mixed with trials of 1 and 1. A child sees only one of these two unequal splits.",
       why: "This is known as disadvantageous inequity (DAI), because the actor receives less than an equal split.",
-      camera: { pos: [1.35, 2.6, 1.45], look: [0, 0.72, 0.04] },
+      camera: { pos: [0.95, 1.48, 1.15], look: [0, 0.7, 0] },
       condition: "DI"
     }
   ];
 
   function resetPose() {
-    leftArmPivot.rotation.z = 0;
-    rightArmPivot.rotation.z = 0;
-    redHandle.rotation.z = 0;
-    greenHandle.rotation.z = 0;
-    populateTrays();
-    drawDdmCanvas(ddmCtx, cond, 1);
-    ddmTex.needsUpdate = true;
+    animKind = null;
+    animStart = -1;
+    renderPose(null, 0);
+  }
+
+  function animDuration() {
+    return animKind === "both" ? 7.2 : 3.4;
+  }
+
+  function poseAt(e) {
+    if (animKind === "both") {
+      if (e < 3.4) return renderPose("accept", e);
+      if (e < 3.8) return renderPose(null, 0);
+      return renderPose("reject", e - 3.8);
+    }
+    return renderPose(animKind, e);
   }
 
   return {
@@ -339,49 +360,31 @@ export function buildInequityProcedure() {
         }
       ]
     },
-    playLabel: "Pull lever & trace DDM",
-    clickTip: "Click the Green/Red handles or seesaw bowls to inspect",
+    playLabel: "Tilt the trays",
+    clickTip: "Click the green or red handle",
     steps: steps,
     root: root,
     inspectables: inspectables,
-    setCondition: function (val, nowSec) {
+    setCondition: function (val) {
       cond = val;
       resetPose();
-      animStart = nowSec;
     },
-    setStep: function (idx, nowSec) {
+    setStep: function (idx) {
       stepIndex = idx;
-      animStart = -1;
       resetPose();
-      if (steps[idx].autoPlay) animStart = nowSec;
     },
     playAction: function (nowSec) {
-      animStart = nowSec;
+      playTilt("both", nowSec);
     },
     resetAction: function () {
-      animStart = -1;
       resetPose();
     },
     update: function (t) {
-      if (animStart >= 0) {
-        const e = t - animStart;
-        if (e <= 4.4) {
-          const ddmP = Math.min(1, e / 2.2);
-          drawDdmCanvas(ddmCtx, cond, ddmP);
-          ddmTex.needsUpdate = true;
-          if (e >= 2.1) {
-            const pullP = Math.min(1, (e - 2.1) / 0.8);
-            redHandle.rotation.z = pullP * 0.42;
-            actorChild.userData.rightArm.rotation.x = -Math.sin(pullP * Math.PI) * 0.42;
-            // Tilt seesaw arms inward so candies dump into center Red discard bowl!
-            leftArmPivot.rotation.z = -pullP * 0.34;
-            rightArmPivot.rotation.z = pullP * 0.34;
-          }
-        } else {
-          animStart = -1;
-          resetPose();
-        }
-      }
+      if (animStart < 0) return;
+      const e = t - animStart;
+      const dur = animDuration();
+      poseAt(Math.min(e, dur));
+      if (e >= dur) animStart = -1;
     }
   };
 }

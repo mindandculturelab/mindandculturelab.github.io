@@ -578,8 +578,9 @@ export function buildPedagogyProcedure() {
       ];
       const label = labels[idx] || "Try this part";
       this.playLabel = label;
+      const showing = window.__dbg && window.__dbg.getActive && window.__dbg.getActive() && window.__dbg.getActive().root === root;
       const el = document.querySelector("[data-play-label]");
-      if (el) el.textContent = label;
+      if (el && showing) el.textContent = label;
     },
     playAction: function (now) {
       if (stepIndex === 1) showPeer();
