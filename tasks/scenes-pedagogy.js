@@ -52,28 +52,25 @@ export function buildPedagogyProcedure() {
   );
   root.add(peerSeat);
 
-  const pvc = new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: 0.38, metalness: 0.02 });
-  const pvcShade = new THREE.MeshStandardMaterial({ color: 0xe4e0d6, roughness: 0.45, metalness: 0.02 });
-  const mouthMat = new THREE.MeshStandardMaterial({ color: 0x2c2c2c, roughness: 0.55 });
-  const strapMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.7 });
-  const capMat = new THREE.MeshStandardMaterial({ color: 0xb9b6b0, roughness: 0.4, metalness: 0.08 });
-  const lightMat = new THREE.MeshStandardMaterial({
-    color: 0xfff4d2,
-    emissive: 0xffd36a,
-    emissiveIntensity: 0.05,
-    roughness: 0.35
-  });
-  const mirrorMat = new THREE.MeshStandardMaterial({
-    color: 0xe7eef2,
-    metalness: 0.82,
-    roughness: 0.08,
-    emissive: 0x9eb4c4,
-    emissiveIntensity: 0.12
-  });
-  const musicMat = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, roughness: 0.32, metalness: 0.55 });
+  function tape(hex, emissiveHex) {
+    return new THREE.MeshStandardMaterial({
+      color: hex,
+      roughness: 0.4,
+      metalness: 0.03,
+      emissive: emissiveHex || 0x000000,
+      emissiveIntensity: 0
+    });
+  }
+  const blueMat = tape(0x1d6fe3);
+  const greenMat = tape(0x128033);
+  const yellowMat = tape(0xf0cc00, 0xf0cc00);
+  const redMat = tape(0xe10600, 0xe10600);
+  const orangeMat = tape(0xf15a12, 0xf15a12);
+  const whiteMat = tape(0xf5f5f2);
+  const blackMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.62 });
   const boardMat = new THREE.MeshStandardMaterial({
-    map: makeWoodTexture("#f3e6cf", "#d7c4a4"),
-    roughness: 0.72
+    map: makeWoodTexture("#e7d3ae", "#c9ae84"),
+    roughness: 0.78
   });
 
   const toy = new THREE.Group();
@@ -82,14 +79,25 @@ export function buildPedagogyProcedure() {
   toy.scale.setScalar(0.9);
   root.add(toy);
 
-  const board = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.03, 0.44), boardMat);
-  board.position.y = 0.015;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.028, 0.52), boardMat);
+  board.position.y = 0.014;
   board.castShadow = true;
   board.receiveShadow = true;
   toy.add(board);
+  [
+    [0, 0.03, -0.248, 0.92, 0.012, 0.016],
+    [0, 0.03, 0.248, 0.92, 0.012, 0.016],
+    [-0.452, 0.03, 0, 0.016, 0.012, 0.5],
+    [0.452, 0.03, 0, 0.016, 0.012, 0.5]
+  ].forEach(function (edge) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(edge[3], edge[4], edge[5]), blackMat);
+    bar.position.set(edge[0], edge[1], edge[2]);
+    bar.castShadow = true;
+    toy.add(bar);
+  });
 
   function tube(length, radius, mat) {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 22), mat || pvc);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 24), mat);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     return mesh;
@@ -101,82 +109,88 @@ export function buildPedagogyProcedure() {
   }
 
   const squeaker = new THREE.Group();
-  const squeakPipe = lay(tube(0.36, 0.042));
-  squeakPipe.position.set(-0.1, 0.086, 0.06);
-  const mouth = lay(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.046, 0.03, 22), mouthMat));
-  mouth.position.set(-0.29, 0.086, 0.06);
-  mouth.castShadow = true;
-  const riser = tube(0.09, 0.04);
-  riser.position.set(0.08, 0.13, 0.04);
-  squeaker.add(squeakPipe, mouth, riser);
+  const bendR = 0.09;
+  const pipeR = 0.048;
+  const mouth = lay(tube(0.07, 0.054, greenMat));
+  mouth.position.set(-0.4, 0.078, 0.1);
+  const lowBlue = lay(tube(0.2, pipeR, blueMat));
+  lowBlue.position.set(-0.26, 0.078, 0.1);
+  const blueElbow = new THREE.Mesh(new THREE.TorusGeometry(bendR, pipeR - 0.002, 14, 20, Math.PI / 2), blueMat);
+  blueElbow.rotation.z = Math.PI / 2;
+  blueElbow.position.set(-0.16 + bendR, 0.078, 0.1);
+  blueElbow.castShadow = true;
+  const upperBlue = lay(tube(0.34, pipeR, blueMat));
+  upperBlue.position.set(0.1, 0.078 + bendR, 0.1);
+  squeaker.add(mouth, lowBlue, blueElbow, upperBlue);
   toy.add(squeaker);
 
   const squeakMark = new THREE.Mesh(
-    new THREE.TorusGeometry(0.07, 0.007, 8, 24),
+    new THREE.TorusGeometry(0.072, 0.007, 8, 24),
     new THREE.MeshStandardMaterial({ color: 0xe08c3c, roughness: 0.4, emissive: 0xe08c3c, emissiveIntensity: 0.35 })
   );
   squeakMark.rotation.y = Math.PI / 2;
-  squeakMark.position.set(-0.31, 0.086, 0.06);
+  squeakMark.position.set(-0.44, 0.078, 0.1);
   squeakMark.visible = false;
   toy.add(squeakMark);
 
   const squeakNote = makeNoteSprite("!", "#c45b2a");
-  squeakNote.position.set(-0.3, 0.2, 0.06);
+  squeakNote.position.set(-0.42, 0.2, 0.1);
   toy.add(squeakNote);
 
   const lightTube = new THREE.Group();
-  const upper = lay(tube(0.34, 0.038));
-  upper.position.set(0.0, 0.175, -0.02);
-  const lightBand = lay(tube(0.08, 0.042, lightMat));
-  lightBand.position.set(-0.02, 0.175, -0.02);
-  const upperCap = new THREE.Mesh(new THREE.SphereGeometry(0.038, 16, 12), capMat);
-  upperCap.position.set(0.18, 0.175, -0.02);
-  upperCap.castShadow = true;
-  lightTube.add(upper, lightBand, upperCap);
+  const yellow = lay(tube(0.36, 0.04, yellowMat));
+  yellow.position.set(0.08, 0.078, 0.02);
+  lightTube.add(yellow);
   toy.add(lightTube);
 
-  const rear = lay(tube(0.3, 0.034, pvcShade));
-  rear.position.set(-0.04, 0.13, -0.09);
-  const rearCap = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 12), capMat);
-  rearCap.position.set(0.12, 0.13, -0.09);
-  rearCap.castShadow = true;
-  toy.add(rear, rearCap);
+  const redPipe = lay(tube(0.46, 0.036, redMat));
+  redPipe.position.set(0.02, 0.07, -0.05);
+  toy.add(redPipe);
 
-  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.15, 0.18), strapMat);
-  strap.position.set(-0.04, 0.14, 0.0);
-  strap.castShadow = true;
-  toy.add(strap);
+  function bandAroundX(x, y, z) {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.012, 8, 18), blackMat);
+    band.rotation.y = Math.PI / 2;
+    band.position.set(x, y, z);
+    band.castShadow = true;
+    return band;
+  }
+  const elbowBand = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.013, 8, 18), blackMat);
+  elbowBand.rotation.x = Math.PI / 2;
+  elbowBand.position.set(-0.07, 0.13, 0.1);
+  elbowBand.castShadow = true;
+  toy.add(elbowBand);
+  toy.add(bandAroundX(0.12, 0.12, 0.06));
 
   const mirrorPipe = new THREE.Group();
-  const collar = tube(0.04, 0.06, pvcShade);
-  collar.position.set(0.28, 0.05, 0.0);
-  const shaft = tube(0.18, 0.044);
-  shaft.position.set(0.28, 0.14, 0.0);
-  const arm = lay(tube(0.12, 0.042));
-  arm.position.set(0.2, 0.23, 0.02);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.044, 18, 14), capMat);
-  dome.position.set(0.13, 0.23, 0.02);
-  dome.castShadow = true;
-  const mirror = new THREE.Mesh(new THREE.CircleGeometry(0.036, 20), mirrorMat);
-  mirror.position.set(0.28, 0.08, 0.046);
-  mirrorPipe.add(collar, shaft, arm, dome, mirror);
+  const collar = tube(0.07, 0.058, whiteMat);
+  collar.position.set(0.32, 0.06, 0.02);
+  const shaft = tube(0.16, 0.05, orangeMat);
+  shaft.position.set(0.32, 0.175, 0.02);
+  const orangeBend = 0.07;
+  const orangeElbow = new THREE.Mesh(new THREE.TorusGeometry(orangeBend, 0.048, 14, 20, Math.PI / 2), orangeMat);
+  orangeElbow.rotation.z = Math.PI;
+  orangeElbow.position.set(0.32, 0.255 + orangeBend, 0.02);
+  orangeElbow.castShadow = true;
+  const neck = lay(tube(0.05, 0.048, orangeMat));
+  neck.position.set(0.32 - orangeBend - 0.025, 0.255 + orangeBend, 0.02);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 16), redMat);
+  ball.position.set(0.32 - orangeBend - 0.05, 0.255 + orangeBend, 0.02);
+  ball.castShadow = true;
+  mirrorPipe.add(collar, shaft, orangeElbow, neck, ball);
   toy.add(mirrorPipe);
 
   const music = new THREE.Group();
-  const tab = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.012, 0.038), musicMat);
-  tab.position.y = 0.036;
-  tab.castShadow = true;
-  const slot = new THREE.Mesh(
-    new THREE.BoxGeometry(0.028, 0.008, 0.012),
-    new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.6 })
-  );
-  slot.position.set(0.01, 0.044, 0);
-  music.add(tab, slot);
-  music.position.set(-0.02, 0, 0.15);
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.11), blackMat);
+  stem.castShadow = true;
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.01, 0.03), blackMat);
+  foot.position.set(0.025, 0, 0.04);
+  foot.castShadow = true;
+  music.add(stem, foot);
+  music.position.set(0.02, 0.034, 0.16);
   toy.add(music);
 
   const musicNote = makeNoteSprite("♪", "#3d7a56");
-  musicNote.position.set(-0.02, 0.16, 0.15);
+  musicNote.position.set(0.02, 0.16, 0.16);
   toy.add(musicNote);
 
   let stepIndex = 0;
@@ -184,8 +198,11 @@ export function buildPedagogyProcedure() {
 
   function syncStep() {
     squeakMark.visible = stepIndex === 1;
-    if (stepIndex !== 2) lightMat.emissiveIntensity = 0.05;
-    if (stepIndex !== 3) mirrorMat.emissiveIntensity = 0.12;
+    if (stepIndex !== 2) yellowMat.emissiveIntensity = 0;
+    if (stepIndex !== 3) {
+      redMat.emissiveIntensity = 0;
+      orangeMat.emissiveIntensity = 0;
+    }
   }
 
   inspectables.push(
@@ -201,7 +218,7 @@ export function buildPedagogyProcedure() {
       squeaker,
       "squeaker",
       "Squeaker",
-      "The dark open end on the left is the squeaker. This is the part a peer can show.",
+      "The green end of the blue pipe is the squeaker. This is the part a peer can show.",
       [-0.15, 1.05, 0.55],
       [-0.22, 0.72, 0.02]
     ),
@@ -209,7 +226,7 @@ export function buildPedagogyProcedure() {
       lightTube,
       "light",
       "Light",
-      "The upper tube is the light.",
+      "The yellow pipe, under the blue one, is the light.",
       [0.1, 1.12, 0.62],
       [0.06, 0.82, 0]
     ),
@@ -217,7 +234,7 @@ export function buildPedagogyProcedure() {
       mirrorPipe,
       "mirror",
       "Mirror",
-      "The tall pipe on the right has a small mirror on its front.",
+      "The tall orange pipe, with the white base and the red ball, is the mirror.",
       [0.42, 1.1, 0.6],
       [0.24, 0.82, 0.02]
     ),
@@ -225,7 +242,7 @@ export function buildPedagogyProcedure() {
       music,
       "music",
       "Music",
-      "A small piece on the front of the board plays music.",
+      "The black piece on the front of the board plays music.",
       [0.05, 1.02, 0.58],
       [-0.02, 0.68, 0.12]
     )
@@ -236,39 +253,39 @@ export function buildPedagogyProcedure() {
       short: "1. The board",
       title: "Four parts on one board",
       badge: "Squeaker · light · mirror · music",
-      body: "The toy is a wooden board with white pipes. The dark open end is a squeaker. The upper tube is a light. The tall pipe on the right has a mirror. A small piece on the front of the board plays music.",
+      body: "The toy is a wooden board with a black edge. The green end of the blue pipe is the squeaker. The yellow pipe is the light. The tall orange pipe, with the red ball, is the mirror. The black piece on the front of the board plays music.",
       why: "All four parts are on the toy from the start.",
       camera: { pos: [0.48, 1.12, 0.98], look: [0.02, 0.74, 0] }
     },
     {
       short: "2. Squeaker",
       title: "The squeaker is the part a peer shows",
-      badge: "The dark open end",
-      body: "A peer shows the dark open end and treats that squeak as how the toy works. Then the peer stops, and this child has the board.",
+      badge: "The green end",
+      body: "A peer shows the green end of the blue pipe and treats that squeak as how the toy works. Then the peer stops, and this child has the board.",
       why: "The other three parts are still on the board after the squeaker has been shown.",
       camera: { pos: [-0.18, 1.02, 0.58], look: [-0.22, 0.72, 0.02] }
     },
     {
       short: "3. Light",
-      title: "The upper tube lights",
-      badge: "On the same board",
-      body: "The tube lying across the top is the light. It is a different part from the squeaker.",
+      title: "The yellow pipe is the light",
+      badge: "Under the blue pipe",
+      body: "The yellow pipe lies under the blue one. It is the light, a different part from the squeaker.",
       why: "Showing the squeaker does not remove the light.",
       camera: { pos: [0.12, 1.14, 0.64], look: [0.06, 0.82, 0] }
     },
     {
       short: "4. Mirror",
-      title: "A mirror on the tall pipe",
-      badge: "The pipe that stands up",
-      body: "The tall pipe on the right stands on the board and turns at the top. A small mirror sits on the front of that pipe.",
+      title: "The orange pipe is the mirror",
+      badge: "White base · red ball",
+      body: "The tall pipe on the right is orange, with a white base and a red ball where it turns at the top. That pipe is the mirror.",
       why: "The mirror is another part of the same toy.",
       camera: { pos: [0.48, 1.1, 0.62], look: [0.22, 0.84, 0.02] }
     },
     {
       short: "5. Music",
-      title: "The piece on the board plays music",
+      title: "The black piece plays music",
       badge: "In front of the pipes",
-      body: "A small piece lies on the front of the board, in front of the pipes. That piece plays music.",
+      body: "A black piece lies on the front of the board, in front of the pipes. That piece plays music.",
       why: "The music piece is on the board with the pipes, not inside the squeaker.",
       camera: { pos: [0.06, 1.0, 0.62], look: [-0.02, 0.66, 0.1] }
     }
@@ -302,8 +319,9 @@ export function buildPedagogyProcedure() {
       const pulse = animStart < 0 ? 0 : Math.sin(Math.min(1, (t - animStart) / 1.2) * Math.PI);
       squeakNote.material.opacity = stepIndex === 1 ? pulse : 0;
       squeakNote.position.y = 0.2 + pulse * 0.06;
-      lightMat.emissiveIntensity = stepIndex === 2 ? 0.15 + pulse * 1.5 : 0.05;
-      mirrorMat.emissiveIntensity = stepIndex === 3 ? 0.15 + pulse * 0.9 : 0.12;
+      yellowMat.emissiveIntensity = stepIndex === 2 ? 0.15 + pulse * 0.85 : 0;
+      orangeMat.emissiveIntensity = stepIndex === 3 ? 0.1 + pulse * 0.55 : 0;
+      redMat.emissiveIntensity = stepIndex === 3 ? 0.1 + pulse * 0.7 : 0;
       musicNote.material.opacity = stepIndex === 4 ? pulse : 0;
       musicNote.position.y = 0.16 + pulse * 0.05;
       if (animStart >= 0 && t - animStart > 1.3) animStart = -1;
