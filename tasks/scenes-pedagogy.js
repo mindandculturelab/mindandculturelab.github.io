@@ -13,8 +13,9 @@ import { STUDY_META_BY_ID } from "./study-meta.js";
 
 /**
  * Play with Tools! — the pipe toy from the double-edged sword of pedagogy study.
- * The board matches the apparatus drawing: a squeaker mouth, a light tube,
- * a standing pipe with a mirror, and a music piece on the board.
+ * A peer demonstrates the squeaker: the green end slides in and out of the blue
+ * tube and squeaks. The mirror, the light, and the piano (a tap on the green
+ * piece on the board) are on the toy and are not demonstrated.
  */
 export function buildPedagogyProcedure() {
   const root = new THREE.Group();
@@ -111,8 +112,8 @@ export function buildPedagogyProcedure() {
   const squeaker = new THREE.Group();
   const bendR = 0.09;
   const pipeR = 0.048;
-  const mouth = lay(tube(0.07, 0.054, greenMat));
-  mouth.position.set(-0.4, 0.078, 0.1);
+  const mouth = lay(tube(0.1, 0.046, greenMat));
+  mouth.position.set(0, 0.078, 0.1);
   const lowBlue = lay(tube(0.2, pipeR, blueMat));
   lowBlue.position.set(-0.26, 0.078, 0.1);
   const blueElbow = new THREE.Mesh(new THREE.TorusGeometry(bendR, pipeR - 0.002, 14, 20, Math.PI / 2), blueMat);
@@ -121,20 +122,17 @@ export function buildPedagogyProcedure() {
   blueElbow.castShadow = true;
   const upperBlue = lay(tube(0.34, pipeR, blueMat));
   upperBlue.position.set(0.1, 0.078 + bendR, 0.1);
-  squeaker.add(mouth, lowBlue, blueElbow, upperBlue);
+  squeaker.add(lowBlue, blueElbow, upperBlue);
+  const slide = new THREE.Group();
+  slide.add(mouth);
+  const SLIDE_IN = -0.4;
+  const SLIDE_TRAVEL = 0.09;
+  slide.position.x = SLIDE_IN;
+  squeaker.add(slide);
   toy.add(squeaker);
 
-  const squeakMark = new THREE.Mesh(
-    new THREE.TorusGeometry(0.072, 0.007, 8, 24),
-    new THREE.MeshStandardMaterial({ color: 0xe08c3c, roughness: 0.4, emissive: 0xe08c3c, emissiveIntensity: 0.35 })
-  );
-  squeakMark.rotation.y = Math.PI / 2;
-  squeakMark.position.set(-0.44, 0.078, 0.1);
-  squeakMark.visible = false;
-  toy.add(squeakMark);
-
   const squeakNote = makeNoteSprite("!", "#c45b2a");
-  squeakNote.position.set(-0.42, 0.2, 0.1);
+  squeakNote.position.set(SLIDE_IN, 0.2, 0.1);
   toy.add(squeakNote);
 
   const lightTube = new THREE.Group();
@@ -179,10 +177,11 @@ export function buildPedagogyProcedure() {
   mirrorPipe.add(collar, shaft, orangeElbow, neck, ball);
   toy.add(mirrorPipe);
 
+  const musicMat = tape(0x1f9a45);
   const music = new THREE.Group();
-  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.11), blackMat);
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.11), musicMat);
   stem.castShadow = true;
-  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.01, 0.03), blackMat);
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.01, 0.03), musicMat);
   foot.position.set(0.025, 0, 0.04);
   foot.castShadow = true;
   music.add(stem, foot);
@@ -194,15 +193,99 @@ export function buildPedagogyProcedure() {
   toy.add(musicNote);
 
   let stepIndex = 0;
-  let animStart = -1;
+  let squeakPlay = -1;
+  let lightPlay = -1;
+  let mirrorPlay = -1;
+  let musicPlay = -1;
+  const MUSIC_REST_Y = 0.034;
+
+  let audioCtx = null;
+  function audio() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function tone(ctx, start, freq, dur, peak, type) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(peak, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+    return osc;
+  }
+
+  function playSqueak() {
+    const ctx = audio();
+    if (!ctx) return;
+    const run = function () {
+    const t0 = ctx.currentTime;
+    [0.48, 2.68].forEach(function (delay) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(480, t0 + delay);
+      osc.frequency.exponentialRampToValueAtTime(1760, t0 + delay + 0.07);
+      osc.frequency.exponentialRampToValueAtTime(820, t0 + delay + 0.16);
+      gain.gain.setValueAtTime(0.0001, t0 + delay);
+      gain.gain.exponentialRampToValueAtTime(0.16, t0 + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + 0.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0 + delay);
+      osc.stop(t0 + delay + 0.22);
+    });
+    };
+    if (ctx.state === "running") run();
+    else ctx.resume().then(run);
+  }
+
+  function playPiano() {
+    const ctx = audio();
+    if (!ctx) return;
+    const run = function () {
+    const t0 = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
+      const start = t0 + i * 0.18;
+      tone(ctx, start, freq, 0.55, 0.14, "sine");
+      tone(ctx, start, freq * 2, 0.4, 0.04, "triangle");
+    });
+    };
+    if (ctx.state === "running") run();
+    else ctx.resume().then(run);
+  }
+
+  function beginSqueak(now, withSound) {
+    squeakPlay = now;
+    if (withSound) playSqueak();
+  }
+  function beginLight(now) {
+    lightPlay = now;
+  }
+  function beginMirror(now) {
+    mirrorPlay = now;
+  }
+  function beginMusic(now, withSound) {
+    musicPlay = now;
+    if (withSound) playPiano();
+  }
 
   function syncStep() {
-    squeakMark.visible = stepIndex === 1;
-    if (stepIndex !== 2) yellowMat.emissiveIntensity = 0;
-    if (stepIndex !== 3) {
+    if (lightPlay < 0) yellowMat.emissiveIntensity = 0;
+    if (mirrorPlay < 0) {
       redMat.emissiveIntensity = 0;
       orangeMat.emissiveIntensity = 0;
     }
+    if (musicPlay < 0) music.position.y = MUSIC_REST_Y;
+    if (squeakPlay < 0) slide.position.x = SLIDE_IN;
   }
 
   inspectables.push(
@@ -210,7 +293,7 @@ export function buildPedagogyProcedure() {
       toy,
       "pipe-toy",
       "The pipe toy",
-      "One wooden board holds four parts: a squeaker, a light, a mirror, and a music piece.",
+      "The squeaker is demonstrated. The mirror, the light, and the piano are on the toy and are not shown.",
       [0.22, 1.18, 0.82],
       [0, 0.74, 0]
     ),
@@ -218,75 +301,79 @@ export function buildPedagogyProcedure() {
       squeaker,
       "squeaker",
       "Squeaker",
-      "The green end of the blue pipe is the squeaker. This is the part a peer can show.",
+      "The green end slides in and out of the blue tube and squeaks. This is the function demonstrated to children.",
       [-0.15, 1.05, 0.55],
-      [-0.22, 0.72, 0.02]
+      [-0.22, 0.72, 0.02],
+      function (now) { beginSqueak(now, true); }
     ),
     tagInspectable(
       lightTube,
       "light",
       "Light",
-      "The yellow pipe, under the blue one, is the light.",
+      "The yellow pipe, under the blue one, lights up. This function is not demonstrated.",
       [0.1, 1.12, 0.62],
-      [0.06, 0.82, 0]
+      [0.06, 0.82, 0],
+      function (now) { beginLight(now); }
     ),
     tagInspectable(
       mirrorPipe,
       "mirror",
       "Mirror",
-      "The tall orange pipe, with the white base and the red ball, is the mirror.",
+      "The tall orange pipe, with the white base and the red ball, is a mirror. This function is not demonstrated.",
       [0.42, 1.1, 0.6],
-      [0.24, 0.82, 0.02]
+      [0.24, 0.82, 0.02],
+      function (now) { beginMirror(now); }
     ),
     tagInspectable(
       music,
       "music",
       "Music",
-      "The black piece on the front of the board plays music.",
+      "Tapping the green piece on the front of the board plays piano. This function is not demonstrated.",
       [0.05, 1.02, 0.58],
-      [-0.02, 0.68, 0.12]
+      [-0.02, 0.68, 0.12],
+      function (now) { beginMusic(now, true); }
     )
   );
 
   const steps = [
     {
       short: "1. The board",
-      title: "Four parts on one board",
-      badge: "Squeaker · light · mirror · music",
-      body: "The toy is a wooden board with a black edge. The green end of the blue pipe is the squeaker. The yellow pipe is the light. The tall orange pipe, with the red ball, is the mirror. The black piece on the front of the board plays music.",
-      why: "All four parts are on the toy from the start.",
+      title: "The squeaker is what children are shown",
+      badge: "One function is demonstrated",
+      body: "A peer demonstrates the squeaker. The toy also has several functions that are not obvious: a mirror, a light, and piano music.",
+      why: "Children see the squeaker. The other functions stay on the board and are not shown.",
       camera: { pos: [0.48, 1.12, 0.98], look: [0.02, 0.74, 0] }
     },
     {
       short: "2. Squeaker",
-      title: "The squeaker is the part a peer shows",
-      badge: "The green end",
-      body: "A peer shows the green end of the blue pipe and treats that squeak as how the toy works. Then the peer stops, and this child has the board.",
-      why: "The other three parts are still on the board after the squeaker has been shown.",
-      camera: { pos: [-0.18, 1.02, 0.58], look: [-0.22, 0.72, 0.02] }
+      title: "The green end slides and squeaks",
+      badge: "Demonstrated",
+      body: "The green end slides out of the blue tube and back in. Each slide makes a squeak. This is the function demonstrated to children.",
+      why: "After the demonstration, the child has the toy.",
+      camera: { pos: [0.02, 1.08, 0.88], look: [-0.18, 0.72, 0.02] }
     },
     {
-      short: "3. Light",
-      title: "The yellow pipe is the light",
-      badge: "Under the blue pipe",
-      body: "The yellow pipe lies under the blue one. It is the light, a different part from the squeaker.",
-      why: "Showing the squeaker does not remove the light.",
-      camera: { pos: [0.12, 1.14, 0.64], look: [0.06, 0.82, 0] }
-    },
-    {
-      short: "4. Mirror",
-      title: "The orange pipe is the mirror",
-      badge: "White base · red ball",
-      body: "The tall pipe on the right is orange, with a white base and a red ball where it turns at the top. That pipe is the mirror.",
-      why: "The mirror is another part of the same toy.",
+      short: "3. Mirror",
+      title: "The orange pipe is a mirror",
+      badge: "Not demonstrated",
+      body: "The tall orange pipe, with the white base and the red ball, is a mirror. Nobody shows this function.",
+      why: "The mirror is on the toy the whole time.",
       camera: { pos: [0.48, 1.1, 0.62], look: [0.22, 0.84, 0.02] }
     },
     {
+      short: "4. Light",
+      title: "The yellow pipe is a light",
+      badge: "Not demonstrated",
+      body: "The yellow pipe under the blue one lights up. Nobody shows this function.",
+      why: "Showing the squeaker does not turn the light on.",
+      camera: { pos: [0.12, 1.14, 0.64], look: [0.06, 0.82, 0] }
+    },
+    {
       short: "5. Music",
-      title: "The black piece plays music",
-      badge: "In front of the pipes",
-      body: "A black piece lies on the front of the board, in front of the pipes. That piece plays music.",
-      why: "The music piece is on the board with the pipes, not inside the squeaker.",
+      title: "Tapping the green piece plays piano",
+      badge: "Not demonstrated",
+      body: "A green piece lies on the front of the board. Tapping it plays piano. Nobody shows this function.",
+      why: "The piano is a tap on the board, separate from sliding the squeaker.",
       camera: { pos: [0.06, 1.0, 0.62], look: [-0.02, 0.66, 0.1] }
     }
   ];
@@ -298,33 +385,76 @@ export function buildPedagogyProcedure() {
     dataHref: "../studies/peers-double-edged-sword/",
     paperHref: null,
     playLabel: "Try this part",
-    clickTip: "Click the squeaker, the light, the mirror, or the music piece",
+    clickTip: "Click the squeaker, the mirror, the light, or the green piece",
     steps: steps,
     root: root,
     inspectables: inspectables,
     setCondition: function () {},
-    setStep: function (idx) {
+    setStep: function (idx, now) {
       stepIndex = idx;
-      animStart = -1;
+      squeakPlay = -1;
+      lightPlay = -1;
+      mirrorPlay = -1;
+      musicPlay = -1;
       syncStep();
+      const labels = ["Try this part", "Play the squeak", "Show the mirror", "Turn on the light", "Play the piano"];
+      const label = labels[idx] || "Try this part";
+      this.playLabel = label;
+      const el = document.querySelector("[data-play-label]");
+      if (el) el.textContent = label;
+      if (idx === 1) beginSqueak(now || 0, false);
+      if (idx === 2) beginMirror(now || 0);
+      if (idx === 3) beginLight(now || 0);
+      if (idx === 4) beginMusic(now || 0, false);
     },
     playAction: function (nowSec) {
-      animStart = nowSec;
+      if (stepIndex === 1) beginSqueak(nowSec, true);
+      if (stepIndex === 2) beginMirror(nowSec);
+      if (stepIndex === 3) beginLight(nowSec);
+      if (stepIndex === 4) beginMusic(nowSec, true);
     },
     resetAction: function () {
-      animStart = -1;
+      squeakPlay = -1;
+      lightPlay = -1;
+      mirrorPlay = -1;
+      musicPlay = -1;
       syncStep();
     },
     update: function (t) {
-      const pulse = animStart < 0 ? 0 : Math.sin(Math.min(1, (t - animStart) / 1.2) * Math.PI);
-      squeakNote.material.opacity = stepIndex === 1 ? pulse : 0;
-      squeakNote.position.y = 0.2 + pulse * 0.06;
-      yellowMat.emissiveIntensity = stepIndex === 2 ? 0.15 + pulse * 0.85 : 0;
-      orangeMat.emissiveIntensity = stepIndex === 3 ? 0.1 + pulse * 0.55 : 0;
-      redMat.emissiveIntensity = stepIndex === 3 ? 0.1 + pulse * 0.7 : 0;
-      musicNote.material.opacity = stepIndex === 4 ? pulse : 0;
-      musicNote.position.y = 0.16 + pulse * 0.05;
-      if (animStart >= 0 && t - animStart > 1.3) animStart = -1;
+      const squeakT = squeakPlay < 0 ? -1 : t - squeakPlay;
+      if (squeakT >= 0 && squeakT < 4.4) {
+        const cycle = 2.2;
+        const u = (squeakT % cycle) / cycle;
+        const out = u < 0.22 ? u / 0.22 : u < 0.72 ? 1 : u < 0.94 ? 1 - (u - 0.72) / 0.22 : 0;
+        slide.position.x = SLIDE_IN - out * SLIDE_TRAVEL;
+        squeakNote.material.opacity = out > 0.2 ? 0.9 : 0;
+        squeakNote.position.set(slide.position.x, 0.2 + out * 0.05, 0.1);
+      } else {
+        slide.position.x = SLIDE_IN;
+        squeakNote.material.opacity = 0;
+        if (squeakT >= 4.4) squeakPlay = -1;
+      }
+
+      const lightT = lightPlay < 0 ? -1 : t - lightPlay;
+      yellowMat.emissiveIntensity = lightT >= 0 && lightT < 1.4 ? 0.25 + Math.sin((lightT / 1.4) * Math.PI) * 0.9 : 0;
+      if (lightT >= 1.4) lightPlay = -1;
+
+      const mirrorT = mirrorPlay < 0 ? -1 : t - mirrorPlay;
+      const mirrorPulse = mirrorT >= 0 && mirrorT < 1.4 ? Math.sin((mirrorT / 1.4) * Math.PI) : 0;
+      orangeMat.emissiveIntensity = mirrorPulse * 0.55;
+      redMat.emissiveIntensity = mirrorPulse * 0.75;
+      if (mirrorT >= 1.4) mirrorPlay = -1;
+
+      const musicT = musicPlay < 0 ? -1 : t - musicPlay;
+      if (musicT >= 0 && musicT < 1.1) {
+        music.position.y = MUSIC_REST_Y - Math.abs(Math.sin((musicT / 1.1) * Math.PI * 2)) * 0.01;
+        musicNote.material.opacity = 0.95;
+        musicNote.position.y = 0.16 + Math.sin((musicT / 1.1) * Math.PI) * 0.05;
+      } else {
+        music.position.y = MUSIC_REST_Y;
+        musicNote.material.opacity = 0;
+        if (musicT >= 1.1) musicPlay = -1;
+      }
     }
   };
 }
