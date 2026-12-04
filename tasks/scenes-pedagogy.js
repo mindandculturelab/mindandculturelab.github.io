@@ -547,7 +547,7 @@ export function buildPedagogyProcedure() {
   const ipadCam = { pos: [0.02, 1.28, 0.58], look: [0, 0.84, 0.02] };
   const steps = [
     {
-      short: "1. At the table",
+      short: "1. General setup",
       title: "The toy is out of reach",
       badge: "On a high shelf",
       body: "Children sit at a table, where they can see a toy out of reach. The experimenter says \"Let me see what fun toys I have for you to play with. Ooh, look! This looks fun, but I'm not really sure how the toy works. I think Sam has the same toy, and Sam made a video to tell you about it. Let's watch the video to see what Sam has to say.\"",
@@ -555,7 +555,7 @@ export function buildPedagogyProcedure() {
       camera: { pos: [0.55, 1.7, 1.35], look: [0, 1.45, -0.55] }
     },
     {
-      short: "2. Teacher video",
+      short: "2. Demonstration video",
       title: "A teacher demonstrates the squeaker",
       badge: "On an iPad",
       body: "Children watch a video of a teacher demonstrating the squeaker function.",
@@ -565,9 +565,9 @@ export function buildPedagogyProcedure() {
     },
     {
       short: "3. The manipulation",
-      title: "A still of the child",
+      title: "Peer versus adult instruction",
       badge: "What we manipulated",
-      body: "This is a still of the child. That is what we are manipulating. Each child saw one video, an adult, a peer, or a peer expert, and did not see the other two. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
+      body: "We manipulated whether the teacher was an adult, a peer, or a peer expert. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
       why: "",
       camera: ipadCam,
       holdCamera: true
