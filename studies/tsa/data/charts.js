@@ -169,102 +169,77 @@
     return wrap;
   }
 
-  function drawBars(hostId, tableHostId, items) {
+  function drawBars(hostId, tableHostId, items, labelFor, colorFor) {
     var host = document.getElementById(hostId);
     var tableHost = document.getElementById(tableHostId);
     clear(host);
     clear(tableHost);
     if (!items.length) return;
-    var ages = [];
-    var sizes = [];
-    items.forEach(function (item) {
-      if (ages.indexOf(item.age) === -1) ages.push(item.age);
-      if (sizes.indexOf(item.size) === -1) sizes.push(item.size);
-    });
-    var colors = { dyad: "#285c3f", triad: "#d9842b" };
-    var labels = { dyad: "Dyads", triad: "Triads" };
     var width = 760;
-    var height = 340;
-    var margin = { top: 46, right: 20, bottom: 58, left: 52 };
+    var height = 320;
+    var margin = { top: 28, right: 16, bottom: 72, left: 48 };
     var plotWidth = width - margin.left - margin.right;
     var plotHeight = height - margin.top - margin.bottom;
     var svg = svgEl("svg", {
-      class: "plot plot-lines",
+      class: "plot",
       viewBox: "0 0 " + width + " " + height,
       role: "img",
       "aria-hidden": "true"
     });
-    var cursor = margin.left;
-    sizes.forEach(function (size) {
-      svg.appendChild(svgEl("circle", {
-        cx: cursor + 6, cy: 16, r: 5, fill: colors[size] || "#285c3f"
-      }));
-      text(svg, labels[size] || size, {
-        x: cursor + 18, y: 21, "font-size": "13", "font-weight": "600",
-        fill: "#1c1a17", "font-family": "Source Sans 3, Helvetica, sans-serif"
-      });
-      cursor += 120;
-    });
     [0, 25, 50, 75, 100].forEach(function (tick) {
       var y = margin.top + plotHeight - (tick / 100) * plotHeight;
       svg.appendChild(svgEl("line", {
-        x1: margin.left, x2: width - margin.right, y1: y, y2: y,
-        stroke: "rgba(28, 26, 23, 0.1)", "stroke-width": "1"
+        x1: margin.left,
+        x2: width - margin.right,
+        y1: y,
+        y2: y,
+        stroke: tick === 50 ? "rgba(28, 26, 23, 0.24)" : "rgba(28, 26, 23, 0.12)",
+        "stroke-dasharray": tick === 50 ? "5 4" : "none",
+        "stroke-width": "1"
       }));
       text(svg, tick + "%", {
-        x: margin.left - 8, y: y + 4, "text-anchor": "end", "font-size": "12",
-        fill: "#5e584f", "font-family": "Source Sans 3, Helvetica, sans-serif"
-      });
-    });
-    function sx(index) {
-      if (ages.length === 1) return margin.left + plotWidth / 2;
-      return margin.left + (plotWidth * index) / (ages.length - 1);
-    }
-    function sy(rate) {
-      return margin.top + plotHeight - rate * plotHeight;
-    }
-    sizes.forEach(function (size) {
-      var path = "";
-      var open = false;
-      ages.forEach(function (age, index) {
-        var item = null;
-        items.forEach(function (candidate) {
-          if (candidate.age === age && candidate.size === size) item = candidate;
-        });
-        if (!item || !item.trials) return;
-        var rate = item.successes / item.trials;
-        var x = sx(index);
-        var y = sy(rate);
-        var se = Math.sqrt(rate * (1 - rate) / item.trials);
-        var lo = Math.max(0, rate - 1.96 * se);
-        var hi = Math.min(1, rate + 1.96 * se);
-        svg.appendChild(svgEl("line", {
-          x1: x, x2: x, y1: sy(lo), y2: sy(hi),
-          stroke: colors[size] || "#285c3f", "stroke-width": "1.6"
-        }));
-        svg.appendChild(svgEl("circle", {
-          cx: x, cy: y, r: 6, fill: "#fffefb",
-          stroke: colors[size] || "#285c3f", "stroke-width": "2.6"
-        }));
-        text(svg, percent(item.successes, item.trials), {
-          x: x, y: y - 12, "text-anchor": "middle", "font-size": "12", "font-weight": "700",
-          fill: "#1c1a17", "font-family": "Source Sans 3, Helvetica, sans-serif"
-        });
-        path += (open ? " L" : " M") + x.toFixed(1) + "," + y.toFixed(1);
-        open = true;
-      });
-      if (open) {
-        svg.insertBefore(svgEl("path", {
-          d: path, fill: "none", stroke: colors[size] || "#285c3f",
-          "stroke-width": "2.5", "stroke-linecap": "round"
-        }), svg.querySelector("circle"));
-      }
-    });
-    ages.forEach(function (age, index) {
-      text(svg, ageLabel(age), {
-        x: sx(index), y: margin.top + plotHeight + 26, "text-anchor": "middle",
-        "font-size": "13", "font-weight": "600", fill: "#1c1a17",
+        x: margin.left - 10,
+        y: y + 4,
+        "text-anchor": "end",
+        "font-size": "13",
+        fill: "#5e584f",
         "font-family": "Source Sans 3, Helvetica, sans-serif"
+      });
+    });
+    items.forEach(function (item, index) {
+      var slot = plotWidth / items.length;
+      var center = margin.left + slot * index + slot / 2;
+      var barWidth = Math.min(68, slot * 0.5);
+      var rate = item.trials ? item.successes / item.trials : 0;
+      var barHeight = rate * plotHeight;
+      var y = margin.top + plotHeight - barHeight;
+      svg.appendChild(svgEl("rect", {
+        x: center - barWidth / 2,
+        y: y,
+        width: barWidth,
+        height: Math.max(barHeight, 0),
+        rx: "8",
+        fill: colorFor(item)
+      }));
+      text(svg, percent(item.successes, item.trials), {
+        x: center,
+        y: y - 8,
+        "text-anchor": "middle",
+        "font-size": "14",
+        "font-weight": "700",
+        fill: "#1c1a17",
+        "font-family": "Source Sans 3, Helvetica, sans-serif"
+      });
+      labelFor(item).forEach(function (line, lineIndex) {
+        text(svg, line, {
+          x: center,
+          y: height - 46 + lineIndex * 18,
+          "text-anchor": "middle",
+          "font-size": "13",
+          "font-weight": lineIndex === 0 ? "600" : "500",
+          fill: lineIndex === 0 ? "#1c1a17" : "#5e584f",
+          "font-family": "Source Sans 3, Helvetica, sans-serif"
+        });
       });
     });
     host.appendChild(svg);
@@ -417,7 +392,11 @@
 
     var testRows = rows.filter(function (row) { return row.trial <= 3; });
     var rateItems = cells(testRows);
-    drawBars("rates", "rates-table", rateItems);
+    drawBars("rates", "rates-table", rateItems, function (item) {
+      return [ageLabel(item.age), sizeLabel(item.size)];
+    }, function (item) {
+      return item.age === 2 && item.size === "triad" ? "#a8c4b1" : "#5aa276";
+    });
     if (rateItems.length) {
       document.getElementById("rates-table").appendChild(table(
         ["Age", "Group size", "Successful test trials", "Test trials", "Success rate"],
@@ -429,7 +408,11 @@
 
     var generalRows = rows.filter(function (row) { return row.trial === 4; });
     var generalItems = cells(generalRows);
-    drawBars("general", "general-table", generalItems);
+    drawBars("general", "general-table", generalItems, function (item) {
+      return [ageLabel(item.age), sizeLabel(item.size)];
+    }, function () {
+      return "#ee871f";
+    });
     if (generalItems.length) {
       document.getElementById("general-table").appendChild(table(
         ["Age", "Group size", "Successful groups", "Groups", "Percent"],
