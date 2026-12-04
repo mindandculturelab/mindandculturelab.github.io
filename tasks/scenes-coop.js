@@ -2221,12 +2221,12 @@ export function buildCoopBatteryProcedure() {
     fairness: {
       label: "Fairness task",
       heading: "Fairness Task (Inequity Game)",
-      blurb: ""
+      blurb: "Accept or reject splits of Skittles. The other child is a gray-sticker bag."
     },
     trust: {
       label: "Trust task",
       heading: "Trustworthiness Task",
-      blurb: ""
+      blurb: "Share six candies after a partner gave up their tool"
     },
     forgiveness: {
       label: "Forgiveness task",
@@ -2236,7 +2236,7 @@ export function buildCoopBatteryProcedure() {
     honesty: {
       label: "Honesty task",
       heading: "Honesty Task",
-      blurb: ""
+      blurb: "Return extra candies from a surprise box"
     }
   };
   let view = views.bags;
