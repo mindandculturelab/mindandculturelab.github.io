@@ -111,83 +111,129 @@ export function buildPedagogyProcedure() {
     return mesh;
   }
 
+  class PointCurve extends THREE.Curve {
+    constructor(points) {
+      super();
+      this.points = points;
+    }
+    getPoint(t, target) {
+      const pts = this.points;
+      const last = pts.length - 1;
+      const x = Math.max(0, Math.min(last, t * last));
+      const i = Math.min(last - 1, Math.floor(x));
+      const p = target || new THREE.Vector3();
+      return p.copy(pts[i]).lerp(pts[i + 1], x - i);
+    }
+  }
+
+  function arcPoints(cx, cy, cz, radius, a0, a1, steps) {
+    const pts = [];
+    for (let i = 0; i <= steps; i += 1) {
+      const a = a0 + (a1 - a0) * (i / steps);
+      pts.push(new THREE.Vector3(cx + radius * Math.cos(a), cy + radius * Math.sin(a), cz));
+    }
+    return pts;
+  }
+
+  function along(points, radius, mat) {
+    const mesh = new THREE.Mesh(
+      new THREE.TubeGeometry(new PointCurve(points), Math.max(24, points.length * 2), radius, 20, false),
+      mat
+    );
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+
+  const pipeR = 0.04;
+  const yLow = 0.072;
+  const bend = 0.05;
+  const zBlue = 0.09;
+  const xMouth = -0.4;
+  const xC = -0.1;
+  const yMid = yLow + bend;
+  const xC2 = xC + bend * 2;
+  const yHigh = yLow + bend * 2;
+  const xBlueEnd = 0.24;
+
+  const bluePoints = [];
+  for (let i = 0; i <= 6; i += 1) {
+    bluePoints.push(new THREE.Vector3(xMouth + (xC - xMouth) * (i / 6), yLow, zBlue));
+  }
+  arcPoints(xC, yMid, zBlue, bend, -Math.PI / 2, 0, 8).slice(1).forEach(function (p) {
+    bluePoints.push(p);
+  });
+  arcPoints(xC2, yMid, zBlue, bend, Math.PI, Math.PI / 2, 8).slice(1).forEach(function (p) {
+    bluePoints.push(p);
+  });
+  for (let i = 1; i <= 8; i += 1) {
+    bluePoints.push(new THREE.Vector3(xC2 + (xBlueEnd - xC2) * (i / 8), yHigh, zBlue));
+  }
+
   const squeaker = new THREE.Group();
-  const bendR = 0.09;
-  const pipeR = 0.048;
-  const mouth = lay(tube(0.1, 0.046, greenMat));
-  mouth.position.set(0, 0.078, 0.1);
-  const lowBlue = lay(tube(0.2, pipeR, blueMat));
-  lowBlue.position.set(-0.26, 0.078, 0.1);
-  const blueElbow = new THREE.Mesh(new THREE.TorusGeometry(bendR, pipeR - 0.002, 14, 20, Math.PI / 2), blueMat);
-  blueElbow.rotation.z = Math.PI / 2;
-  blueElbow.position.set(-0.16 + bendR, 0.078, 0.1);
-  blueElbow.castShadow = true;
-  const upperBlue = lay(tube(0.34, pipeR, blueMat));
-  upperBlue.position.set(0.1, 0.078 + bendR, 0.1);
-  squeaker.add(lowBlue, blueElbow, upperBlue);
+  squeaker.add(along(bluePoints, pipeR, blueMat));
+  const mouth = lay(tube(0.09, 0.046, greenMat));
+  mouth.position.set(0, yLow, zBlue);
   const slide = new THREE.Group();
   slide.add(mouth);
-  const SLIDE_IN = -0.4;
-  const SLIDE_TRAVEL = 0.09;
+  const SLIDE_IN = xMouth - 0.01;
+  const SLIDE_TRAVEL = 0.1;
   slide.position.x = SLIDE_IN;
   squeaker.add(slide);
   toy.add(squeaker);
 
   const squeakNote = makeNoteSprite("!", "#c45b2a");
-  squeakNote.position.set(SLIDE_IN, 0.2, 0.1);
+  squeakNote.position.set(SLIDE_IN, 0.22, zBlue);
   toy.add(squeakNote);
 
   const lightTube = new THREE.Group();
-  const yellow = lay(tube(0.36, 0.04, yellowMat));
-  yellow.position.set(0.08, 0.078, 0.02);
+  const yellow = lay(tube(0.34, 0.034, yellowMat));
+  yellow.position.set(0.06, yHigh - 0.05, 0.02);
   lightTube.add(yellow);
   toy.add(lightTube);
 
-  const redPipe = lay(tube(0.46, 0.036, redMat));
-  redPipe.position.set(0.02, 0.07, -0.05);
+  const redPipe = lay(tube(0.46, 0.03, redMat));
+  redPipe.position.set(0.02, yLow + 0.01, -0.045);
   toy.add(redPipe);
 
-  function bandAroundX(x, y, z) {
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.012, 8, 18), blackMat);
-    band.rotation.y = Math.PI / 2;
-    band.position.set(x, y, z);
-    band.castShadow = true;
-    return band;
-  }
-  const elbowBand = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.013, 8, 18), blackMat);
-  elbowBand.rotation.x = Math.PI / 2;
-  elbowBand.position.set(-0.07, 0.13, 0.1);
-  elbowBand.castShadow = true;
-  toy.add(elbowBand);
-  toy.add(bandAroundX(0.12, 0.12, 0.06));
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.011, 12, 28), blackMat);
+  strap.rotation.y = Math.PI / 2;
+  strap.position.set(0.12, yHigh, zBlue);
+  strap.castShadow = true;
+  toy.add(strap);
 
   const mirrorPipe = new THREE.Group();
+  const xMirror = 0.32;
+  const zMirror = -0.01;
+  const orangeR = 0.055;
+  const yElbow = 0.23;
   const collar = tube(0.07, 0.058, whiteMat);
-  collar.position.set(0.32, 0.06, 0.02);
-  const shaft = tube(0.16, 0.05, orangeMat);
-  shaft.position.set(0.32, 0.175, 0.02);
-  const orangeBend = 0.07;
-  const orangeElbow = new THREE.Mesh(new THREE.TorusGeometry(orangeBend, 0.048, 14, 20, Math.PI / 2), orangeMat);
-  orangeElbow.rotation.z = Math.PI;
-  orangeElbow.position.set(0.32, 0.255 + orangeBend, 0.02);
-  orangeElbow.castShadow = true;
-  const neck = lay(tube(0.05, 0.048, orangeMat));
-  neck.position.set(0.32 - orangeBend - 0.025, 0.255 + orangeBend, 0.02);
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 16), redMat);
-  ball.position.set(0.32 - orangeBend - 0.05, 0.255 + orangeBend, 0.02);
+  collar.position.set(xMirror, 0.055, zMirror);
+  const shaftTop = yElbow;
+  const orangePoints = [];
+  for (let i = 0; i <= 4; i += 1) {
+    orangePoints.push(new THREE.Vector3(xMirror, 0.09 + (shaftTop - 0.09) * (i / 4), zMirror));
+  }
+  arcPoints(xMirror - orangeR, yElbow, zMirror, orangeR, 0, Math.PI / 2, 8).slice(1).forEach(function (p) {
+    orangePoints.push(p);
+  });
+  const orangeExit = new THREE.Vector3(xMirror - orangeR, yElbow + orangeR, zMirror);
+  orangePoints.push(new THREE.Vector3(orangeExit.x - 0.04, orangeExit.y, orangeExit.z));
+  mirrorPipe.add(collar, along(orangePoints, pipeR + 0.004, orangeMat));
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.05, 22, 16), redMat);
+  ball.position.set(orangeExit.x - 0.07, orangeExit.y, orangeExit.z);
   ball.castShadow = true;
-  mirrorPipe.add(collar, shaft, orangeElbow, neck, ball);
+  mirrorPipe.add(ball);
   toy.add(mirrorPipe);
 
   const musicMat = tape(0x1f9a45);
   const music = new THREE.Group();
-  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.11), musicMat);
-  stem.castShadow = true;
-  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.01, 0.03), musicMat);
-  foot.position.set(0.025, 0, 0.04);
-  foot.castShadow = true;
-  music.add(stem, foot);
-  music.position.set(0.02, 0.034, 0.16);
+  const tab = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.012, 0.042), musicMat);
+  tab.castShadow = true;
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.016, 12), blackMat);
+  hole.position.set(0.028, 0.008, 0);
+  music.add(tab, hole);
+  music.position.set(-0.02, 0.034, 0.18);
   toy.add(music);
 
   const musicNote = makeNoteSprite("♪", "#3d7a56");
