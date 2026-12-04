@@ -236,7 +236,7 @@ a {
 
 .participate-choices {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   padding: 0.4rem 0 4.5rem;
 }
@@ -310,6 +310,50 @@ a {
 .participate-option-meta {
   color: var(--muted);
   font-size: 0.98rem;
+}
+
+.participate-study {
+  padding: 1.05rem 1.15rem 1.15rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.participate-study h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.participate-study h4 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.participate-study h4 a:hover {
+  color: var(--terracotta);
+}
+
+.participate-study p {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.participate-study a {
+  color: var(--sage-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.participate-study h4 a {
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .participate-empty {
