@@ -244,46 +244,41 @@ export function buildPedagogyProcedure() {
   const toyAside = new THREE.Vector3(0.34, 1.02, -0.55);
   const toyGoal = toyHome.clone();
 
+  const video = document.createElement("video");
+  video.src = "../studies/peers-double-edged-sword/files/explore-adult.mp4";
+  video.preload = "auto";
+  video.playsInline = true;
+  video.setAttribute("playsinline", "");
+  video.crossOrigin = "anonymous";
+  video.hidden = true;
+  document.body.appendChild(video);
+  const videoTex = new THREE.VideoTexture(video);
+  videoTex.colorSpace = THREE.SRGBColorSpace;
+  videoTex.minFilter = THREE.LinearFilter;
+  videoTex.magFilter = THREE.LinearFilter;
+
   const ipad = new THREE.Group();
   const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.42, metalness: 0.25 });
-  const screenMat = new THREE.MeshStandardMaterial({ color: 0x14181c, roughness: 0.25, metalness: 0.08 });
-  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.02), bezelMat);
+  const screenMat = new THREE.MeshBasicMaterial({ map: videoTex, toneMapped: false });
+  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 0.02), bezelMat);
   bezel.castShadow = true;
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.26), screenMat);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.28), screenMat);
   screen.position.z = 0.011;
   const lens = new THREE.Mesh(
     new THREE.SphereGeometry(0.006, 10, 8),
     new THREE.MeshStandardMaterial({ color: 0xd7dde2, roughness: 0.3 })
   );
-  lens.position.set(0, 0.145, 0.012);
+  lens.position.set(0, 0.155, 0.012);
   ipad.add(bezel, screen, lens);
-  ipad.position.set(0, 0.8, 0.06);
-  ipad.rotation.x = -0.62;
+  ipad.position.set(0, 0.82, 0.02);
+  ipad.rotation.x = -0.72;
   ipad.visible = false;
   root.add(ipad);
 
-  const stage = document.querySelector("[data-stage]");
-  const videoLayer = document.createElement("div");
-  videoLayer.className = "pedagogy-video";
-  videoLayer.hidden = true;
-  const video = document.createElement("video");
-  video.className = "pedagogy-video-player";
-  video.src = "../studies/peers-double-edged-sword/files/explore-adult.mp4";
-  video.preload = "none";
-  video.playsInline = true;
-  video.setAttribute("playsinline", "");
-  videoLayer.appendChild(video);
-  if (stage) stage.appendChild(videoLayer);
-
-  function ensureVideo() {
-    const host = document.querySelector("[data-stage]");
-    if (host && videoLayer.parentNode !== host) host.appendChild(videoLayer);
-  }
-
-  function showClip(play) {
-    ensureVideo();
-    videoLayer.hidden = false;
-    if (!play) return;
+  function startVideo(fromStart) {
+    if (fromStart) {
+      try { video.currentTime = 0; } catch (err) { /* not ready yet */ }
+    }
     const pending = video.play();
     if (pending && pending.catch) pending.catch(function () {});
   }
@@ -292,17 +287,9 @@ export function buildPedagogyProcedure() {
     const aside = stepIndex >= 5 && stepIndex <= 7;
     toyGoal.copy(aside ? toyAside : toyHome);
     ipad.visible = aside;
-    if (stepIndex === 6) {
-      ensureVideo();
-      if (video.preload === "none") {
-        video.preload = "auto";
-        video.load();
-      }
-      videoLayer.hidden = false;
-    } else {
-      videoLayer.hidden = true;
-      if (!video.paused) video.pause();
-    }
+    peerSeat.visible = !aside;
+    if (stepIndex === 6) startVideo(true);
+    else if (!video.paused) video.pause();
   }
 
   let stepIndex = 0;
@@ -503,7 +490,7 @@ export function buildPedagogyProcedure() {
       badge: "Watch this",
       body: "Sam says he has the same toy and shows how it works. He slides the squeaker and says it makes a cool noise. Then he says it is the child's turn.",
       why: "The video demonstrates only the squeaker.",
-      camera: { pos: [0.2, 1.12, 0.92], look: [0, 0.78, 0.04] }
+      camera: { pos: [0.12, 1.12, 0.82], look: [0, 0.82, 0] }
     },
     {
       short: "8. Who taught",
@@ -568,7 +555,7 @@ export function buildPedagogyProcedure() {
       if (stepIndex === 2) beginMirror(nowSec);
       if (stepIndex === 3) beginLight(nowSec);
       if (stepIndex === 4) beginMusic(nowSec, true);
-      if (stepIndex === 6) showClip(true);
+      if (stepIndex === 6) startVideo(true);
     },
     resetAction: function () {
       squeakPlay = -1;
@@ -581,7 +568,7 @@ export function buildPedagogyProcedure() {
     },
     unmount: function () {
       video.pause();
-      if (videoLayer.parentNode) videoLayer.parentNode.removeChild(videoLayer);
+      if (video.parentNode) video.parentNode.removeChild(video);
     },
     update: function (t) {
       const squeakT = squeakPlay < 0 ? -1 : t - squeakPlay;
