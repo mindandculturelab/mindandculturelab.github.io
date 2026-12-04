@@ -597,6 +597,7 @@ export function buildPedagogyProcedure() {
     dataHref: "../studies/peers-double-edged-sword/",
     paperHref: null,
     playLabel: "Try this part",
+    thumbZoom: 1.5,
     clickTip: "Click the squeaker, the mirror, the light, or the green piece",
     steps: steps,
     root: root,

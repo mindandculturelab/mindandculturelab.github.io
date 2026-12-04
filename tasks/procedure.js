@@ -394,6 +394,9 @@ function captureProcedureThumb(proc) {
   const box = apparatusBounds(proc.root);
   if (!box.isEmpty()) {
     placeCameraAroundTask(box, camera.position, fitCenter, 16 / 10, new THREE.Vector3(0.62, 0.72, 1), 0.07);
+    if (proc.thumbZoom > 1) {
+      camera.position.lerp(fitCenter, 1 - 1 / proc.thumbZoom);
+    }
     camera.lookAt(fitCenter);
   }
   camera.aspect = 16 / 10;
