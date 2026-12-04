@@ -169,22 +169,40 @@ export function buildPedagogyProcedure() {
   squeakNote.position.set(SLIDE_IN, 0.2, mouthZ);
   toy.add(squeakNote);
 
-  // The light is a red tube on the back. It rises clear of the yellow and blue tubes.
-  const lightMat = tape(0xe10600, 0xff3b2a);
-  const redLow = new THREE.Vector3(-0.3, 0.06, -0.16);
-  const redHigh = new THREE.Vector3(-0.16, 0.28, -0.24);
-  const glow = new THREE.PointLight(0xff5530, 0, 0.55);
-  glow.position.copy(redHigh);
-  const redDir = redHigh.clone().sub(redLow);
-  const redBody = tube(redDir.length(), 0.03, lightMat);
-  redBody.position.copy(redLow).add(redHigh).multiplyScalar(0.5);
-  redBody.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), redDir.clone().normalize());
-  const redCapLow = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), lightMat);
-  const redCapHigh = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), lightMat);
-  redCapLow.position.copy(redLow);
-  redCapHigh.position.copy(redHigh);
+  // Red tube on the back, parallel to the board, with a short turn up at the end and a light on that tip.
+  const redTubeMat = tape(0xe10600);
+  const redR = 0.028;
+  const yRed = 0.082;
+  const zRed = -0.18;
+  const xRed0 = -0.38;
+  const xJoin = -0.12;
+  const redElbowR = 0.042;
+  const redRise = 0.07;
+  const runLen = xJoin - xRed0;
+  const run = lay(tube(runLen, redR, redTubeMat));
+  run.position.set((xRed0 + xJoin) / 2, yRed, zRed);
+  const runCap = new THREE.Mesh(new THREE.SphereGeometry(redR, 16, 12), redTubeMat);
+  runCap.position.set(xRed0, yRed, zRed);
+  const redElbow = new THREE.Mesh(new THREE.TorusGeometry(redElbowR, redR, 14, 18, Math.PI / 2), redTubeMat);
+  redElbow.rotation.z = -Math.PI / 2;
+  redElbow.position.set(xJoin, yRed + redElbowR, zRed);
+  redElbow.castShadow = true;
+  const upX = xJoin + redElbowR;
+  const upBase = yRed + redElbowR;
+  const up = tube(redRise, redR, redTubeMat);
+  up.position.set(upX, upBase + redRise / 2, zRed);
+  const bulbMat = new THREE.MeshStandardMaterial({
+    color: 0xfff3cf,
+    emissive: 0xffc14d,
+    emissiveIntensity: 0.25,
+    roughness: 0.32
+  });
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(redR * 1.2, 18, 14), bulbMat);
+  bulb.position.set(upX, upBase + redRise, zRed);
+  const glow = new THREE.PointLight(0xffc14d, 0, 0.6);
+  glow.position.copy(bulb.position);
   const redPipe = new THREE.Group();
-  redPipe.add(redBody, redCapLow, redCapHigh, glow);
+  redPipe.add(run, runCap, redElbow, up, bulb, glow);
   toy.add(redPipe);
 
   // Yellow tube under the upper blue run. It rises gently to the right. The mirror is the far end.
@@ -439,7 +457,7 @@ export function buildPedagogyProcedure() {
 
   function syncStep() {
     if (lightPlay < 0) {
-      lightMat.emissiveIntensity = 0;
+      bulbMat.emissiveIntensity = 0.25;
       glow.intensity = 0;
     }
     if (mirrorPlay < 0) mirrorMat.emissiveIntensity = 0.2;
@@ -469,7 +487,7 @@ export function buildPedagogyProcedure() {
       redPipe,
       "light",
       "Light",
-      "The red tube on the back turns up and lights up. This function is not demonstrated.",
+      "The red tube on the back lies along the board and turns up at the end. A light on that tip turns on. This function is not demonstrated.",
       [0.15, 1.72, -0.35],
       [-0.08, 1.58, -0.95],
       function (now) { beginLight(now); }
@@ -522,9 +540,9 @@ export function buildPedagogyProcedure() {
     },
     {
       short: "4. Light",
-      title: "The red tube on the back is a light",
+      title: "A light sits on the raised end of the red tube",
       badge: "Not demonstrated",
-      body: "A red tube on the back of the toy turns up and lights up. Nobody shows this function.",
+      body: "The red tube on the back lies along the board and turns up at the end. A light on that tip turns on. Nobody shows this function.",
       why: "Showing the squeaker does not turn the light on.",
       camera: shelfCam
     },
@@ -638,7 +656,7 @@ export function buildPedagogyProcedure() {
 
       const lightT = lightPlay < 0 ? -1 : t - lightPlay;
       const glowAmt = lightT >= 0 && lightT < 1.4 ? Math.sin((lightT / 1.4) * Math.PI) : 0;
-      lightMat.emissiveIntensity = glowAmt * 1.5;
+      bulbMat.emissiveIntensity = 0.25 + glowAmt * 1.8;
       glow.intensity = glowAmt * 2.4;
       if (lightT >= 1.4) lightPlay = -1;
 
