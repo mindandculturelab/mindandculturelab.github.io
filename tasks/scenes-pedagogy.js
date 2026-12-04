@@ -363,9 +363,9 @@ export function buildPedagogyProcedure() {
   function placeLesson() {
     const onTable = stepIndex === steps.length - 1;
     toyGoal.copy(onTable ? toyTable : toyShelf);
-    ipad.visible = stepIndex === 5 || stepIndex === 6;
-    if (stepIndex === 5) showAdult();
-    else if (stepIndex === 6) showPeer();
+    ipad.visible = stepIndex === 1 || stepIndex === 2;
+    if (stepIndex === 1) showAdult();
+    else if (stepIndex === 2) showPeer();
     else if (!video.paused) video.pause();
   }
 
@@ -470,7 +470,7 @@ export function buildPedagogyProcedure() {
       toy,
       "pipe-toy",
       "The pipe toy",
-      "The toy starts off the table, on a high shelf. The squeaker is demonstrated. The mirror is the end of the yellow tube. The light and the piano are not shown.",
+      "The toy starts off the table, on a high shelf.",
       [1.05, 1.55, 1.55],
       [0, 1.05, -0.25]
     ),
@@ -487,7 +487,7 @@ export function buildPedagogyProcedure() {
       redPipe,
       "light",
       "Light",
-      "The red tube on the back lies along the board and turns up at the end. A light on that tip turns on. This function is not demonstrated.",
+      "The red tube has a light turns on. This function is not demonstrated.",
       [0.15, 1.72, -0.35],
       [-0.08, 1.58, -0.95],
       function (now) { beginLight(now); }
@@ -496,7 +496,7 @@ export function buildPedagogyProcedure() {
       mirrorFace,
       "mirror",
       "Mirror",
-      "The mirror is the open end of the yellow tube. The yellow tube lies under the blue tube. This function is not demonstrated.",
+      "The mirror is the open end of the yellow tube. This function is not demonstrated.",
       [0.35, 1.7, -0.1],
       [0.12, 1.55, -0.78],
       function (now) { beginMirror(now); }
@@ -513,69 +513,46 @@ export function buildPedagogyProcedure() {
   );
 
   const shelfCam = { pos: [0.85, 1.95, -0.1], look: [0.02, 1.55, -0.78] };
+  const tableCam = { pos: [0.72, 1.58, 1.38], look: [0.0, 0.84, 0.08] };
   const steps = [
     {
-      short: "1. Off the table",
-      title: "The toy starts off the table",
+      short: "1. At the table",
+      title: "The toy is out of reach",
       badge: "On a high shelf",
-      body: "The toy starts off the table, on a high shelf. A peer demonstrates the squeaker. The toy also has several functions that are not obvious: a mirror, a light, and piano music.",
-      why: "Children see the squeaker. The other functions stay on the board and are not shown.",
-      camera: shelfCam
+      body: "Children sit at a table, where they can see a toy out of reach. The experimenter says \"Let me see what fun toys I have for you to play with. Ooh, look! This looks fun, but I'm not really sure how the toy works. I think Sam has the same toy, and Sam made a video to tell you about it. Let's watch the video to see what Sam has to say.\"",
+      why: "",
+      camera: { pos: [0.55, 1.7, 1.35], look: [0, 1.45, -0.55] }
     },
     {
-      short: "2. Squeaker",
-      title: "The green end slides and squeaks",
-      badge: "Demonstrated",
-      body: "The green end slides out of the blue tube and back in. Each slide makes a squeak. This is the function demonstrated to children.",
-      why: "After the demonstration, the child has the toy.",
-      camera: shelfCam
-    },
-    {
-      short: "3. Mirror",
-      title: "The mirror is the end of the yellow tube",
-      badge: "Not demonstrated",
-      body: "The mirror is the open end of the yellow tube. The yellow tube lies under the blue tube. Nobody shows this function.",
-      why: "The mirror is on the toy the whole time.",
-      camera: shelfCam
-    },
-    {
-      short: "4. Light",
-      title: "A light sits on the raised end of the red tube",
-      badge: "Not demonstrated",
-      body: "The red tube on the back lies along the board and turns up at the end. A light on that tip turns on. Nobody shows this function.",
-      why: "Showing the squeaker does not turn the light on.",
-      camera: shelfCam
-    },
-    {
-      short: "5. Music",
-      title: "Tapping the green piece plays piano",
-      badge: "Not demonstrated",
-      body: "A green piece lies on the front of the board. Tapping it plays piano. Nobody shows this function.",
-      why: "The piano is a tap on the board, separate from sliding the squeaker.",
-      camera: shelfCam
-    },
-    {
-      short: "6. Sam's video",
-      title: "Sam shows the squeaker",
+      short: "2. Sam's video",
+      title: "Sam's video",
       badge: "On an iPad",
-      body: "The toy stays on the shelf. An iPad on the table plays a video of Sam, an adult, showing the squeaker.",
-      why: "One condition hears about the squeaker from an adult.",
-      camera: { pos: [0.72, 1.58, 1.38], look: [0.0, 0.84, 0.08] }
+      body: "The iPad plays Sam's video.",
+      why: "",
+      camera: tableCam
     },
     {
-      short: "7. The peer",
+      short: "3. The teacher",
       title: "Who taught the squeaker",
       badge: "Adult · peer · peer expert",
       body: "After the adult, the iPad shows a picture of the child teacher. What we manipulated was who taught children about the squeaker: an adult, a peer, or a peer expert. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
       why: "Each child saw one teacher. The squeaker demonstration was the same.",
-      camera: { pos: [0.72, 1.58, 1.38], look: [0.0, 0.84, 0.08] }
+      camera: tableCam
     },
     {
-      short: "8. Free play",
+      short: "4. Other functions",
+      title: "A mirror, a light, and a piano",
+      badge: "Not demonstrated",
+      body: "Even though only one function of the toy was taught (the squeaker), the toy also has several, non-obvious functions that can be discovered through exploration: a mirror, a light, and a piano.",
+      why: "",
+      camera: shelfCam
+    },
+    {
+      short: "5. Free play",
       title: "Up to five minutes with the toy",
-      badge: "The toy comes to the table",
-      body: "The toy comes down from the shelf onto the table, and the iPad is put away. Children had up to 5 minutes to freely explore the toy. The experimenter steps away.",
-      why: "Free play is the time they have the toy after the demonstration.",
+      badge: "The experimenter steps away",
+      body: "After the video demonstration, the children had up to 5 minutes to freely explore the toy while the experimenter leaves to do work in the corner.",
+      why: "",
       camera: { pos: [0.95, 1.68, 1.22], look: [0.0, 0.74, 0.0] }
     }
   ];
@@ -602,11 +579,8 @@ export function buildPedagogyProcedure() {
       placeLesson();
       const labels = [
         "Try this part",
-        "Play the squeak",
-        "Show the mirror",
-        "Turn on the light",
-        "Play the piano",
         "Play the video",
+        "Try this part",
         "Try this part",
         "Bring the toy down"
       ];
@@ -614,17 +588,9 @@ export function buildPedagogyProcedure() {
       this.playLabel = label;
       const el = document.querySelector("[data-play-label]");
       if (el) el.textContent = label;
-      if (idx === 1) beginSqueak(now || 0, false);
-      if (idx === 2) beginMirror(now || 0);
-      if (idx === 3) beginLight(now || 0);
-      if (idx === 4) beginMusic(now || 0, false);
     },
-    playAction: function (nowSec) {
-      if (stepIndex === 1) beginSqueak(nowSec, true);
-      if (stepIndex === 2) beginMirror(nowSec);
-      if (stepIndex === 3) beginLight(nowSec);
-      if (stepIndex === 4) beginMusic(nowSec, true);
-      if (stepIndex === 5) showAdult();
+    playAction: function () {
+      if (stepIndex === 1) showAdult();
     },
     resetAction: function () {
       squeakPlay = -1;

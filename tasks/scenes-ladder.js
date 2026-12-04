@@ -115,16 +115,8 @@ export function buildLadderProcedure() {
       title: "House, food, money, and things",
       badge: "Nicer, the same, or less",
       body: "On the same worksheet, the child answers four questions about other families in the same country. Is their house nicer, the same, or less nice? Do they have more, the same, or less food, money, and things?",
-      why: "The experimenter reads each question out loud.",
+      why: "",
       camera: { pos: [0.42, 1.52, 1.5], look: [-0.16, 0.9, 0.08] }
-    },
-    {
-      short: "3. Same worksheet",
-      title: "The same ladder and the same four questions",
-      badge: "Other families in the same country",
-      body: "Every child, from age 4 to 18, gets this same worksheet. The ladder and the four questions do not change.",
-      why: "The comparison is always with other families in the same country.",
-      camera: { pos: [0.28, 1.5, 1.46], look: [-0.12, 0.9, 0.08] }
     }
   ];
 
