@@ -271,6 +271,11 @@ a {
   text-transform: uppercase;
 }
 
+.participate-place {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .participate-list {
   display: flex;
   flex-direction: column;
@@ -380,6 +385,13 @@ h2 {
 .work p,
 .study p {
   color: var(--muted);
+}
+
+.participate-note a {
+  color: var(--sage-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .lede {
