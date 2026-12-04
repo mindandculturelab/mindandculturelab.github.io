@@ -701,7 +701,7 @@ h2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.7rem;
-  align-items: end;
+  align-items: stretch;
   flex: 1 1 auto;
   min-height: 0;
   transition: opacity 0.32s ease;
@@ -764,7 +764,7 @@ h2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
   width: 100%;
-  align-items: end;
+  align-items: stretch;
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -776,9 +776,8 @@ h2 {
 
 .chart-bar-row-interaction .chart-bar-track {
   width: 1.2rem;
-  height: 100%;
-  min-height: 5.8rem;
-  max-height: 8.2rem;
+  min-height: 0;
+  max-height: none;
 }
 
 .chart-bar-row-interaction .chart-bar-pct {
@@ -831,9 +830,9 @@ h2 {
 .chart-bar-track {
   display: block;
   width: 1.35rem;
-  height: 100%;
-  min-height: 6.4rem;
-  max-height: 9rem;
+  height: auto;
+  min-height: 0;
+  max-height: none;
   border-radius: 999px;
   background: rgba(26, 26, 26, 0.06);
   overflow: hidden;
@@ -843,7 +842,6 @@ h2 {
 
 .chart-bar-row-2 .chart-bar-track {
   width: 1.7rem;
-  min-height: 6.8rem;
 }
 
 .chart-bar-fill {
