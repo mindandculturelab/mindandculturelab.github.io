@@ -278,6 +278,7 @@ export function buildTsaProcedure() {
     n.position.set((idx - 1) * 0.09, 0.85, 0.02);
     musicStation.add(n);
   });
+  musicStation.userData.thumbHide = true;
   root.add(musicStation);
 
   // Flying reward coin (for box -> music box animation & music-box click)
@@ -324,6 +325,7 @@ export function buildTsaProcedure() {
     bubbleAnimal.visible = false;
 
     seatGroup.add(chair, child, redKey, blueKey, pigKey, cowKey, bubbleColor, bubbleAnimal);
+    seatGroup.userData.thumbHide = true;
     root.add(seatGroup);
 
     people[id] = {

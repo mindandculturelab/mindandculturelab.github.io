@@ -282,6 +282,7 @@ export function buildPedagogyProcedure() {
     shelf.add(bracket);
   });
   shelf.position.set(0, 0, -0.82);
+  shelf.userData.thumbHide = true;
   root.add(shelf);
 
   const toyShelf = new THREE.Vector3(0, shelfTop, -0.82);

@@ -96,6 +96,7 @@ export function buildForgivenessProcedure() {
   binRim.rotation.x = Math.PI / 2;
   binRim.position.y = 0.38;
   trashGroup.add(binOuter, binBottom, binRim);
+  trashGroup.userData.thumbHide = true;
   root.add(trashGroup);
 
   // Shiny Brass Desk Bell (child rings when finished!)

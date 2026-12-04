@@ -201,16 +201,14 @@ const simBand = document.getElementById("task-simulation");
 
 function setThumbExtrasVisible(root, visible) {
   root.traverse(function (obj) {
-    const chrome = obj.userData && obj.userData.thumbHide && (obj.isSprite || obj.isMesh);
+    const chrome = obj.userData && (obj.userData.thumbHide || obj.userData.isActor);
     if (!chrome) return;
     if (!visible) {
-      obj.userData.thumbPrevVisible = obj.visible;
+      if (obj.userData.thumbPrevVisible === undefined) obj.userData.thumbPrevVisible = obj.visible;
       obj.visible = false;
     } else if (obj.userData.thumbPrevVisible !== undefined) {
       obj.visible = obj.userData.thumbPrevVisible;
       delete obj.userData.thumbPrevVisible;
-    } else {
-      obj.visible = true;
     }
   });
 }
@@ -218,6 +216,7 @@ function setThumbExtrasVisible(root, visible) {
 const taskBox = new THREE.Box3();
 const meshBox = new THREE.Box3();
 const fitCenter = new THREE.Vector3();
+const fitSize = new THREE.Vector3();
 const fitDir = new THREE.Vector3();
 const fitCorner = new THREE.Vector3();
 const fitProj = new THREE.Vector3();
@@ -237,16 +236,57 @@ function isShown(obj) {
   return true;
 }
 
-function visibleTaskBounds(root) {
+function isThumbChrome(obj) {
+  let cur = obj;
+  while (cur) {
+    if (cur.userData && (cur.userData.thumbHide || cur.userData.isActor)) return true;
+    cur = cur.parent;
+  }
+  return false;
+}
+
+function collectBounds(root, skipChrome) {
   taskBox.makeEmpty();
   root.updateWorldMatrix(true, true);
   root.traverse(function (obj) {
     if (!obj.isMesh || !obj.geometry || !isShown(obj)) return;
+    if (skipChrome && isThumbChrome(obj)) return;
     if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
     meshBox.copy(obj.geometry.boundingBox).applyMatrix4(obj.matrixWorld);
     taskBox.union(meshBox);
   });
   return taskBox;
+}
+
+function visibleTaskBounds(root) {
+  return collectBounds(root, false);
+}
+
+function apparatusBounds(root) {
+  return collectBounds(root, true);
+}
+
+// Step 0 is usually the apparatus. A few openings (the bag intro) have not
+// brought it out yet, so use the step where the most of it is on the table.
+function chooseThumbStep(proc) {
+  if (typeof proc.setStep !== "function") return;
+  proc.setStep(0, 0);
+  if (!apparatusBounds(proc.root).isEmpty()) return;
+  const steps = proc.steps || [];
+  let best = 0;
+  let bestVol = 0;
+  for (let i = 0; i < steps.length; i += 1) {
+    proc.setStep(i, 0);
+    const candidate = apparatusBounds(proc.root);
+    if (candidate.isEmpty()) continue;
+    candidate.getSize(fitSize);
+    const vol = fitSize.x * fitSize.y * fitSize.z;
+    if (vol > bestVol) {
+      bestVol = vol;
+      best = i;
+    }
+  }
+  proc.setStep(best, 0);
 }
 
 function viewFitsTask(box, pos, look, aspect, pad) {
@@ -343,22 +383,22 @@ function captureProcedureThumb(proc) {
   if (typeof proc.setCondition === "function") {
     proc.setCondition(proc.defaultCondition, 0);
   }
-  if (typeof proc.setStep === "function") {
-    proc.setStep(0, 0);
-  }
+  chooseThumbStep(proc);
   setThumbExtrasVisible(proc.root, false);
-  const box = visibleTaskBounds(proc.root);
+  const room = [floor, rug, rugBorder];
+  room.forEach(function (mesh) {
+    mesh.userData.thumbPrevVisible = mesh.visible;
+    mesh.visible = false;
+  });
+  const box = apparatusBounds(proc.root);
   if (!box.isEmpty()) {
-    placeCameraAroundTask(box, camera.position, fitCenter, 16 / 10, new THREE.Vector3(0.7, 0.82, 1), 0.1);
+    placeCameraAroundTask(box, camera.position, fitCenter, 16 / 10, new THREE.Vector3(0.62, 0.72, 1), 0.07);
     camera.lookAt(fitCenter);
   }
   camera.aspect = 16 / 10;
   camera.updateProjectionMatrix();
   const thumbW = Number(window.__thumbWidth) || 720;
   renderer.setSize(thumbW, Math.round((thumbW * 10) / 16), false);
-  if (typeof proc.update === "function") {
-    proc.update(0);
-  }
   const prevFogNear = scene.fog ? scene.fog.near : 9;
   const prevFogFar = scene.fog ? scene.fog.far : 18;
   if (scene.fog) {
@@ -368,6 +408,10 @@ function captureProcedureThumb(proc) {
   renderer.render(scene, camera);
   const dataUrl = renderer.domElement.toDataURL("image/jpeg", 0.84);
   setThumbExtrasVisible(proc.root, true);
+  room.forEach(function (mesh) {
+    mesh.visible = mesh.userData.thumbPrevVisible;
+    delete mesh.userData.thumbPrevVisible;
+  });
   if (scene.fog) {
     scene.fog.near = prevFogNear;
     scene.fog.far = prevFogFar;

@@ -199,6 +199,7 @@ export function buildInequityProcedure() {
   );
   ddmScreen.position.z = 0.013;
   ddmBoard.add(ddmFrame, ddmScreen);
+  ddmBoard.userData.thumbHide = true;
   root.add(ddmBoard);
 
   let cond = "AI";
