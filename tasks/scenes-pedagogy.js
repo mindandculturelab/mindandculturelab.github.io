@@ -169,24 +169,25 @@ export function buildPedagogyProcedure() {
   squeakNote.position.set(SLIDE_IN, 0.2, mouthZ);
   toy.add(squeakNote);
 
-  function capped(length, radius, mat, x, y, z) {
-    const group = new THREE.Group();
-    const body = lay(tube(length, radius, mat));
-    const capL = new THREE.Mesh(new THREE.SphereGeometry(radius, 18, 14), mat);
-    const capR = new THREE.Mesh(new THREE.SphereGeometry(radius, 18, 14), mat);
-    capL.position.x = -length / 2;
-    capR.position.x = length / 2;
-    group.add(body, capL, capR);
-    group.position.set(x, y, z);
-    return group;
-  }
-
-  // Short red tube in the gap under the blue elbow.
-  const redPipe = capped(0.16, 0.032, redMat, -0.12, 0.1, 0.085);
-  redPipe.rotation.y = 0.55;
+  // The light is a red tube on the back. It rises clear of the yellow and blue tubes.
+  const lightMat = tape(0xe10600, 0xff3b2a);
+  const redLow = new THREE.Vector3(-0.3, 0.06, -0.16);
+  const redHigh = new THREE.Vector3(-0.16, 0.28, -0.24);
+  const glow = new THREE.PointLight(0xff5530, 0, 0.55);
+  glow.position.copy(redHigh);
+  const redDir = redHigh.clone().sub(redLow);
+  const redBody = tube(redDir.length(), 0.03, lightMat);
+  redBody.position.copy(redLow).add(redHigh).multiplyScalar(0.5);
+  redBody.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), redDir.clone().normalize());
+  const redCapLow = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), lightMat);
+  const redCapHigh = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), lightMat);
+  redCapLow.position.copy(redLow);
+  redCapHigh.position.copy(redHigh);
+  const redPipe = new THREE.Group();
+  redPipe.add(redBody, redCapLow, redCapHigh, glow);
   toy.add(redPipe);
 
-  // Yellow tube under the upper blue run. The open near end faces the camera and is the mirror. From there the tube rises gently to the right and sticks out past the orange base.
+  // Yellow tube under the upper blue run. It rises gently to the right. The mirror is the far end.
   const lightR = 0.036;
   const mirrorMat = new THREE.MeshStandardMaterial({
     color: 0x8d98a2,
@@ -202,13 +203,14 @@ export function buildPedagogyProcedure() {
     new THREE.Vector3(0.52, 0.172, -0.03)
   );
   const yellowPoints = yellowCurve.getPoints(18);
-  const mirrorNormal = yellowPoints[0].clone().sub(yellowPoints[1]).normalize();
+  const yellowLast = yellowPoints.length - 1;
+  const mirrorNormal = yellowPoints[yellowLast].clone().sub(yellowPoints[yellowLast - 1]).normalize();
   const yellowTube = new THREE.Group();
   yellowTube.add(along(yellowPoints, lightR, yellowMat));
   const yellowCap = new THREE.Mesh(new THREE.SphereGeometry(lightR, 18, 14), yellowMat);
-  yellowCap.position.copy(yellowPoints[yellowPoints.length - 1]);
+  yellowCap.position.copy(yellowPoints[0]);
   const mirrorFace = new THREE.Mesh(new THREE.CircleGeometry(lightR * 0.78, 24), mirrorMat);
-  mirrorFace.position.copy(yellowPoints[0]).add(mirrorNormal.clone().multiplyScalar(0.004));
+  mirrorFace.position.copy(yellowPoints[yellowLast]).add(mirrorNormal.clone().multiplyScalar(0.004));
   mirrorFace.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), mirrorNormal);
   const mirrorRim = new THREE.Mesh(new THREE.TorusGeometry(lightR * 0.9, 0.008, 8, 24), rimMat);
   mirrorRim.position.copy(mirrorFace.position);
@@ -436,7 +438,10 @@ export function buildPedagogyProcedure() {
   }
 
   function syncStep() {
-    if (lightPlay < 0) yellowMat.emissiveIntensity = 0;
+    if (lightPlay < 0) {
+      lightMat.emissiveIntensity = 0;
+      glow.intensity = 0;
+    }
     if (mirrorPlay < 0) mirrorMat.emissiveIntensity = 0.2;
     if (musicPlay < 0) music.position.y = MUSIC_REST_Y;
     if (squeakPlay < 0) slide.position.x = SLIDE_IN;
@@ -461,12 +466,12 @@ export function buildPedagogyProcedure() {
       function (now) { beginSqueak(now, true); }
     ),
     tagInspectable(
-      yellowTube,
+      redPipe,
       "light",
       "Light",
-      "The yellow tube lights up. The mirror is the end of that tube. This function is not demonstrated.",
-      [0.2, 1.7, -0.2],
-      [0.04, 1.54, -0.8],
+      "The red tube on the back turns up and lights up. This function is not demonstrated.",
+      [0.15, 1.72, -0.35],
+      [-0.08, 1.58, -0.95],
       function (now) { beginLight(now); }
     ),
     tagInspectable(
@@ -517,9 +522,9 @@ export function buildPedagogyProcedure() {
     },
     {
       short: "4. Light",
-      title: "The tube under the blue pipe is a light",
+      title: "The red tube on the back is a light",
       badge: "Not demonstrated",
-      body: "The yellow tube under the blue pipe lights up. Nobody shows this function.",
+      body: "A red tube on the back of the toy turns up and lights up. Nobody shows this function.",
       why: "Showing the squeaker does not turn the light on.",
       camera: shelfCam
     },
@@ -632,7 +637,9 @@ export function buildPedagogyProcedure() {
       }
 
       const lightT = lightPlay < 0 ? -1 : t - lightPlay;
-      yellowMat.emissiveIntensity = lightT >= 0 && lightT < 1.4 ? 0.25 + Math.sin((lightT / 1.4) * Math.PI) * 0.9 : 0;
+      const glowAmt = lightT >= 0 && lightT < 1.4 ? Math.sin((lightT / 1.4) * Math.PI) : 0;
+      lightMat.emissiveIntensity = glowAmt * 1.5;
+      glow.intensity = glowAmt * 2.4;
       if (lightT >= 1.4) lightPlay = -1;
 
       const mirrorT = mirrorPlay < 0 ? -1 : t - mirrorPlay;

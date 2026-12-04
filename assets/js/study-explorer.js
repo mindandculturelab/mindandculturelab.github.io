@@ -356,11 +356,15 @@
     var serif = "Fraunces, Georgia, serif";
 
     var width = 960;
-    var height = 716;
     var pw = 380;
     var ph = 214;
     var colX = [78, 532];
-    var rowY = [92, 412];
+    var nRows = Math.ceil(spec.panels.length / 2);
+    var rowGap = 72;
+    var rowTop = 86;
+    var rowY = [];
+    for (var row = 0; row < nRows; row++) rowY.push(rowTop + row * (ph + rowGap));
+    var height = rowY[nRows - 1] + ph + 58;
     var xMin = spec.xMin;
     var xMax = spec.xMax;
 
@@ -497,8 +501,9 @@
       });
     });
 
+    var usedCols = Math.min(2, spec.panels.length);
     text(svg, spec.xLabel || "Age", {
-      x: colX[0] + pw / 2 + 26, y: height - 14, "text-anchor": "middle",
+      x: (colX[0] + colX[usedCols - 1] + pw) / 2, y: height - 12, "text-anchor": "middle",
       "font-size": "15", "font-weight": "600", fill: "#1c1a17", "font-family": font
     });
 
