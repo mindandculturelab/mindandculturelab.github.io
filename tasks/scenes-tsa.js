@@ -439,7 +439,7 @@ export function buildTsaProcedure() {
     },
     {
       short: "5. Three children",
-      title: "Three matching keys",
+      title: "Dyads versus triads",
       badge: "Manipulation: dyads versus triads",
       body: "We manipulated whether children completed the task in dyads (pairs) or triads (groups of three).",
       why: "",
