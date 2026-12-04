@@ -48,9 +48,46 @@ function sizeWord(t) {
 }
 
 export function buildSearchProcedure() {
+  const exploreStep = 4;
   const steps = [
     {
-      short: "1. Explore",
+      short: "1. The game",
+      title: "A volcano rocks game",
+      badge: "Each cell hides a rock",
+      body: "Participants are introduced to a fun volcano rocks iPad game where they learn that each grid cell contains a rock of an unknown size.",
+      why: "",
+      tip: "Each square hides a rock of an unknown size",
+      camera: { pos: [0, 0, 1], look: [0, 0, 0] }
+    },
+    {
+      short: "2. 15 clicks",
+      title: "Explore or exploit",
+      badge: "15 clicks per round",
+      body: "Participants have 15 clicks per round, and with each click they can either choose to click a new square to get a rock of an unknown size (explore), or click a square they’ve already clicked to keep getting rocks that size (exploit).",
+      why: "",
+      tip: "A new square explores. A square you already clicked exploits.",
+      camera: { pos: [0, 0, 1], look: [0, 0, 0] }
+    },
+    {
+      short: "3. The goal",
+      title: "The goal is what changes",
+      badge: "Bigger prizes or farther from the volcano",
+      body: "We manipulated the goal --- participants were either told that “bigger rocks get you bigger prizes” (as is typical of explore-exploit tasks) or that “bigger rocks get you further away from the volcano”.",
+      why: "",
+      tip: "The map stays the same. The goal is what changes.",
+      camera: { pos: [0, 0, 1], look: [0, 0, 0] }
+    },
+    {
+      short: "4. Hypothesis",
+      title: "Who will exploit more",
+      badge: "Volcano escape vs. bigger prizes",
+      body: "We hypothesize that children who hear the volcano escape goal will exploit more than those who hear the typical explore-exploit goal (“bigger rocks get you bigger prizes”).",
+      why: "",
+      tip: "The prediction is more exploiting under the volcano escape goal.",
+      camera: { pos: [0, 0, 1], look: [0, 0, 0] }
+    },
+    {
+      short: "5. Explore",
       title: "Explore: uncover a new square",
       badge: "Click an empty cell",
       body: "The game looks the same either way. While you learn it, the two goals are: “Bigger rocks get you farther away from the volcano” or “Bigger rocks get you a bigger prize.” Start by exploring—one square is already revealed; click an empty cell to learn a new rock size (nearby squares tend to be similar).",
@@ -59,7 +96,7 @@ export function buildSearchProcedure() {
       camera: { pos: [0, 0, 1], look: [0, 0, 0] }
     },
     {
-      short: "2. Exploit",
+      short: "6. Exploit",
       title: "Exploit: re-click a known high-value rock",
       badge: "Re-click a revealed cell",
       body: "Find your biggest revealed rock and click it again. That is exploitation: you collect another rock of about the same size without learning anything new. Notice how the side panel grows with each click.",
@@ -68,7 +105,7 @@ export function buildSearchProcedure() {
       camera: { pos: [0, 0, 1], look: [0, 0, 0] }
     },
     {
-      short: "3. Tradeoff",
+      short: "7. Tradeoff",
       title: "Every click is explore or exploit",
       badge: "Keep playing · watch clicks fall",
       body: "Keep clicking. Mix new squares (explore) with re-clicks on large rocks (exploit). With a fixed horizon, children must decide when to stop searching and when to harvest what they have found.",
@@ -77,7 +114,7 @@ export function buildSearchProcedure() {
       camera: { pos: [0, 0, 1], look: [0, 0, 0] }
     },
     {
-      short: "4. Two goals",
+      short: "8. Two goals",
       title: "Same screen, two goals",
       badge: "The picture does not change",
       body: "Children hear one of two goals, and the game looks the same either way: “Bigger rocks get you farther away from the volcano” or “Bigger rocks get you a bigger prize.”",
@@ -198,7 +235,7 @@ export function buildSearchProcedure() {
   function publishGuide() {
     if (!guideApi) return;
     const st = steps[stepIndex];
-    const body = st.body + liveBodyAddon();
+    const body = st.body + (stepIndex >= exploreStep ? liveBodyAddon() : "");
     guideApi.setCopy({
       index: stepIndex,
       total: steps.length,
@@ -212,12 +249,12 @@ export function buildSearchProcedure() {
 
   function maybeAdvanceGuide() {
     // Auto-advance when the player completes each teaching beat
-    if (stepIndex === 0 && exploreCount >= 1) {
-      stepIndex = 1;
-    } else if (stepIndex === 1 && exploitCount >= 1) {
-      stepIndex = 2;
-    } else if (stepIndex === 2 && exploreCount + exploitCount >= 6) {
-      stepIndex = 3;
+    if (stepIndex === exploreStep && exploreCount >= 1) {
+      stepIndex = exploreStep + 1;
+    } else if (stepIndex === exploreStep + 1 && exploitCount >= 1) {
+      stepIndex = exploreStep + 2;
+    } else if (stepIndex === exploreStep + 2 && exploreCount + exploitCount >= 6) {
+      stepIndex = exploreStep + 3;
     }
     publishGuide();
   }
