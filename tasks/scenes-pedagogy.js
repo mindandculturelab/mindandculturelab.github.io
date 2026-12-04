@@ -311,15 +311,24 @@ export function buildPedagogyProcedure() {
   const toyGoal = toyShelf.clone();
   toy.position.copy(toyShelf);
 
+  const phonePlay = window.matchMedia("(pointer: coarse)").matches;
   const video = document.createElement("video");
   video.src = "../studies/peers-double-edged-sword/files/explore-adult.mp4";
   video.preload = "auto";
   video.playsInline = true;
   video.setAttribute("playsinline", "");
-  video.hidden = true;
+  video.setAttribute("webkit-playsinline", "");
+  video.controls = false;
+  // Phones block an unmuted clip, and a display:none video never paints into the iPad.
+  if (phonePlay) {
+    video.muted = true;
+    video.setAttribute("muted", "");
+  }
+  video.style.cssText = "position:fixed;left:0;top:0;width:8px;height:8px;opacity:0.02;pointer-events:none;z-index:-1;";
   document.body.appendChild(video);
   const videoTex = new THREE.VideoTexture(video);
   videoTex.colorSpace = THREE.SRGBColorSpace;
+  videoTex.generateMipmaps = false;
   videoTex.minFilter = THREE.LinearFilter;
   videoTex.magFilter = THREE.LinearFilter;
 
@@ -354,28 +363,35 @@ export function buildPedagogyProcedure() {
     adultStart = null;
   }
 
+  function beginAdult() {
+    if (stepIndex !== 1) return;
+    if (video.readyState >= 2 && video.currentTime > 0.05) {
+      try { video.currentTime = 0; } catch (err) { /* not seekable yet */ }
+    }
+    const pending = video.play();
+    if (pending && pending.catch) {
+      pending.catch(function () {
+        if (stepIndex !== 1) return;
+        video.muted = true;
+        video.setAttribute("muted", "");
+        video.play().catch(function () {});
+      });
+    }
+  }
+
   function showAdult() {
     stopAdultPending();
     if (!video.parentNode) document.body.appendChild(video);
     screenMat.map = videoTex;
     screenMat.needsUpdate = true;
-    const start = function () {
-      adultStart = null;
-      if (stepIndex !== 1) return;
-      try { video.currentTime = 0; } catch (err) { /* not ready yet */ }
-      const pending = video.play();
-      if (pending && pending.catch) {
-        pending.catch(function () {
-          if (stepIndex !== 1) return;
-          video.muted = true;
-          video.play().catch(function () {});
-        });
-      }
-    };
-    if (video.readyState >= 2) start();
-    else {
-      adultStart = start;
-      video.addEventListener("loadeddata", start, { once: true });
+    // Call play inside the tap. A later loadeddata callback is not a user gesture on a phone.
+    beginAdult();
+    if (video.readyState < 2) {
+      adultStart = function () {
+        adultStart = null;
+        beginAdult();
+      };
+      video.addEventListener("loadeddata", adultStart, { once: true });
     }
   }
 
@@ -671,6 +687,7 @@ export function buildPedagogyProcedure() {
       if (video.parentNode) video.parentNode.removeChild(video);
     },
     update: function (t) {
+      if (stepIndex === 1 && video.readyState >= 2) videoTex.needsUpdate = true;
       const squeakT = squeakPlay < 0 ? -1 : t - squeakPlay;
       if (squeakT >= 0 && squeakT < 4.4) {
         const cycle = 2.2;
