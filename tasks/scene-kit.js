@@ -374,23 +374,24 @@ export function makeChild(spec, scale = 0.84) {
 
   function makeArm(side) {
     const armPivot = new THREE.Group();
-    armPivot.position.set(side * 0.22, 0.84, 0.02);
+    // Shoulder. The arm hangs beside the torso and stops short of a table edge.
+    armPivot.position.set(side * 0.21, 0.86, 0);
 
-    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.09, 6, 12), shirt);
-    sleeve.position.set(side * 0.02, -0.03, 0.02);
-    sleeve.rotation.z = side * 0.36;
-    sleeve.rotation.x = 0.35;
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.13, 6, 12), shirt);
+    sleeve.position.set(side * 0.07, -0.12, 0.02);
+    sleeve.rotation.z = side * 0.5;
+    sleeve.rotation.x = -0.22;
     sleeve.castShadow = true;
 
-    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.19, 6, 12), skin);
-    forearm.position.set(side * 0.03, -0.13, 0.18);
-    forearm.rotation.x = Math.PI / 2.45;
-    forearm.rotation.z = -side * 0.16;
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.14, 6, 12), skin);
+    forearm.position.set(side * 0.09, -0.22, 0.05);
+    forearm.rotation.z = -side * 0.35;
+    forearm.rotation.x = -0.55;
     forearm.castShadow = true;
 
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), skin);
-    hand.scale.set(1.04, 0.58, 1.16);
-    hand.position.set(side * 0.0, -0.16, 0.32);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), skin);
+    hand.scale.set(1, 0.62, 1.12);
+    hand.position.set(side * 0.1, -0.26, 0.07);
     hand.castShadow = true;
 
     armPivot.add(sleeve, forearm, hand);
