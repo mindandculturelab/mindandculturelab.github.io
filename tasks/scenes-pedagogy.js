@@ -54,7 +54,7 @@ export function buildPedagogyProcedure() {
   const greenMat = tape(0x128033);
   const yellowMat = tape(0xf0cc00, 0xf0cc00);
   const redMat = tape(0xe10600, 0xe10600);
-  const orangeMat = tape(0xf15a12, 0xf15a12);
+  const orangeMat = tape(0xff7a14);
   const whiteMat = tape(0xf5f5f2);
   const blackMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.62 });
   const boardMat = new THREE.MeshStandardMaterial({
@@ -64,7 +64,7 @@ export function buildPedagogyProcedure() {
 
   const toy = new THREE.Group();
   toy.position.set(0, 0.62, 0.02);
-  toy.rotation.y = -0.2;
+  toy.rotation.y = 0.15;
   toy.scale.setScalar(0.9);
   root.add(toy);
 
@@ -132,57 +132,41 @@ export function buildPedagogyProcedure() {
   }
 
   const boardTop = 0.028;
-  const blueR = 0.032;
-  const yLow = boardTop + blueR;
-  const zLow = 0.11;
-  const bend = 0.08;
-  const xTurn = -0.08;
-  const yHigh = yLow + bend * 2;
-  const zHigh = 0.02;
-  const xMouth = -0.4;
-  const xBlueEnd = 0.18;
+  const blueR = 0.04;
+  const mouthY = 0.078;
+  const mouthZ = 0.1;
 
-  const bluePoints = [];
-  const xLowEnd = xTurn - bend;
-  for (let i = 0; i <= 8; i += 1) {
-    bluePoints.push(new THREE.Vector3(xMouth + (xLowEnd - xMouth) * (i / 8), yLow, zLow));
-  }
-  for (let i = 1; i <= 8; i += 1) {
-    const a = Math.PI + (-Math.PI / 2) * (i / 8);
-    const u = i / 16;
-    bluePoints.push(new THREE.Vector3(
-      xTurn + bend * Math.cos(a),
-      yLow + bend * Math.sin(a),
-      zLow + (zHigh - zLow) * u
-    ));
-  }
-  for (let i = 1; i <= 8; i += 1) {
-    const a = Math.PI + (-Math.PI / 2) * (i / 8);
-    const u = 0.5 + i / 16;
-    bluePoints.push(new THREE.Vector3(
-      xTurn + bend + bend * Math.cos(a),
-      yLow + bend + bend * Math.sin(a),
-      zLow + (zHigh - zLow) * u
-    ));
-  }
-  for (let i = 1; i <= 8; i += 1) {
-    bluePoints.push(new THREE.Vector3(xTurn + bend + (xBlueEnd - (xTurn + bend)) * (i / 8), yHigh, zHigh));
-  }
+  // Blue pipe from the diagram: green mouth on the left, a low run, one elbow up, then a long run to the right that passes behind the orange stand.
+  const bluePoints = [
+    [-0.44, mouthY, mouthZ],
+    [-0.32, mouthY, 0.092],
+    [-0.22, mouthY, 0.08],
+    [-0.16, 0.098, 0.064],
+    [-0.12, 0.15, 0.042],
+    [-0.06, 0.188, 0.016],
+    [0.08, 0.2, -0.004],
+    [0.22, 0.204, -0.016],
+    [0.36, 0.206, -0.024],
+    [0.48, 0.206, -0.028]
+  ].map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); });
 
   const squeaker = new THREE.Group();
   squeaker.add(along(bluePoints, blueR, blueMat));
-  const mouth = lay(tube(0.09, blueR + 0.008, greenMat));
-  mouth.position.set(0, yLow, zLow);
+  const blueEnd = new THREE.Mesh(new THREE.SphereGeometry(blueR, 18, 14), blueMat);
+  blueEnd.position.copy(bluePoints[bluePoints.length - 1]);
+  squeaker.add(blueEnd);
+  const mouth = lay(tube(0.1, blueR + 0.006, greenMat));
+  mouth.position.set(0, mouthY, mouthZ);
   const slide = new THREE.Group();
   slide.add(mouth);
-  const SLIDE_IN = xMouth - 0.01;
+  const SLIDE_IN = -0.48;
   const SLIDE_TRAVEL = 0.1;
   slide.position.x = SLIDE_IN;
   squeaker.add(slide);
   toy.add(squeaker);
 
   const squeakNote = makeNoteSprite("!", "#c45b2a");
-  squeakNote.position.set(SLIDE_IN, 0.22, zLow);
+  squeakNote.position.set(SLIDE_IN, 0.2, mouthZ);
   toy.add(squeakNote);
 
   function capped(length, radius, mat, x, y, z) {
@@ -197,81 +181,87 @@ export function buildPedagogyProcedure() {
     return group;
   }
 
-  const redR = 0.034;
-  const redY = boardTop + redR;
-  const redZ = -0.02;
-  const redPipe = capped(0.46, redR, redMat, 0.02, redY, redZ);
+  // Short red tube in the gap under the blue elbow.
+  const redPipe = capped(0.16, 0.032, redMat, -0.12, 0.1, 0.085);
+  redPipe.rotation.y = 0.55;
   toy.add(redPipe);
 
-  const lightR = 0.048;
-  const lightZ = zHigh;
-  const lightY = yHigh - blueR - lightR;
+  // Yellow tube under the upper blue run. The open near end faces the camera and is the mirror. From there the tube rises gently to the right and sticks out past the orange base.
+  const lightR = 0.036;
   const mirrorMat = new THREE.MeshStandardMaterial({
-    color: 0xd7dde3,
-    roughness: 0.08,
-    metalness: 0.92,
-    emissive: 0xc5ced6,
+    color: 0x8d98a2,
+    roughness: 0.18,
+    metalness: 0.72,
+    emissive: 0xb7c2cb,
     emissiveIntensity: 0.2
   });
-  // The yellow tube runs on a diagonal. The mirror is the open end, not a patch on the side.
-  const yellowStart = new THREE.Vector3(-0.18, lightY, lightZ + 0.02);
-  const yellowEnd = new THREE.Vector3(0.24, lightY + 0.28, lightZ + 0.16);
-  const yellowPoints = [];
-  for (let i = 0; i <= 10; i += 1) {
-    yellowPoints.push(yellowStart.clone().lerp(yellowEnd, i / 10));
-  }
-  const yellowDir = yellowEnd.clone().sub(yellowStart).normalize();
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xd5dde3, roughness: 0.28, metalness: 0.8 });
+  const yellowCurve = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(-0.05, 0.1, 0.2),
+    new THREE.Vector3(0.04, 0.128, 0.02),
+    new THREE.Vector3(0.52, 0.172, -0.03)
+  );
+  const yellowPoints = yellowCurve.getPoints(18);
+  const mirrorNormal = yellowPoints[0].clone().sub(yellowPoints[1]).normalize();
   const yellowTube = new THREE.Group();
   yellowTube.add(along(yellowPoints, lightR, yellowMat));
   const yellowCap = new THREE.Mesh(new THREE.SphereGeometry(lightR, 18, 14), yellowMat);
-  yellowCap.position.copy(yellowStart);
-  const mirrorFace = new THREE.Mesh(new THREE.CircleGeometry(lightR * 0.86, 24), mirrorMat);
-  mirrorFace.position.copy(yellowEnd).add(yellowDir.clone().multiplyScalar(0.004));
-  mirrorFace.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), yellowDir);
-  const mirrorRim = new THREE.Mesh(new THREE.TorusGeometry(lightR * 0.9, 0.008, 8, 24), yellowMat);
+  yellowCap.position.copy(yellowPoints[yellowPoints.length - 1]);
+  const mirrorFace = new THREE.Mesh(new THREE.CircleGeometry(lightR * 0.78, 24), mirrorMat);
+  mirrorFace.position.copy(yellowPoints[0]).add(mirrorNormal.clone().multiplyScalar(0.004));
+  mirrorFace.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), mirrorNormal);
+  const mirrorRim = new THREE.Mesh(new THREE.TorusGeometry(lightR * 0.9, 0.008, 8, 24), rimMat);
   mirrorRim.position.copy(mirrorFace.position);
   mirrorRim.quaternion.copy(mirrorFace.quaternion);
   yellowTube.add(yellowCap, mirrorFace, mirrorRim);
   toy.add(yellowTube);
 
-  const strapMid = yellowStart.clone().lerp(yellowEnd, 0.28);
-  const strap = new THREE.Mesh(new THREE.TorusGeometry(lightR + blueR + 0.01, 0.006, 8, 24), blackMat);
-  strap.position.copy(strapMid);
-  strap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), yellowDir);
-  strap.castShadow = true;
-  toy.add(strap);
-
-  const mirrorPipe = new THREE.Group();
-  const xMirror = 0.34;
-  const zMirror = 0.0;
-  const yElbow = 0.36;
-  const elbowR = 0.058;
-  const collar = tube(0.09, 0.062, whiteMat);
-  collar.position.set(xMirror, boardTop + 0.045, zMirror);
-  const orangePoints = [];
-  for (let i = 0; i <= 6; i += 1) {
-    orangePoints.push(new THREE.Vector3(xMirror, 0.12 + (yElbow - 0.12) * (i / 6), zMirror));
-  }
-  arcPoints(xMirror - elbowR, yElbow, zMirror, elbowR, 0, Math.PI / 2, 8).slice(1).forEach(function (p) {
-    orangePoints.push(p);
+  // Black bands on the upper blue run, where it crosses the yellow tube.
+  [-0.02, 0.12].forEach(function (x) {
+    let point = bluePoints[bluePoints.length - 1];
+    for (let i = 0; i < bluePoints.length - 1; i += 1) {
+      if (bluePoints[i].x <= x && bluePoints[i + 1].x >= x) {
+        const span = bluePoints[i + 1].x - bluePoints[i].x || 1;
+        point = bluePoints[i].clone().lerp(bluePoints[i + 1], (x - bluePoints[i].x) / span);
+        break;
+      }
+    }
+    const band = new THREE.Mesh(new THREE.TorusGeometry(blueR + 0.01, 0.011, 8, 20), blackMat);
+    band.rotation.y = Math.PI / 2;
+    band.position.copy(point);
+    band.castShadow = true;
+    toy.add(band);
   });
-  const exit = new THREE.Vector3(xMirror - elbowR, yElbow + elbowR, zMirror);
-  orangePoints.push(new THREE.Vector3(exit.x - 0.035, exit.y, exit.z));
-  mirrorPipe.add(collar, along(orangePoints, 0.044, orangeMat));
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.05, 22, 16), redMat);
-  ball.position.set(exit.x - 0.07, exit.y, exit.z);
-  ball.castShadow = true;
-  mirrorPipe.add(ball);
-  toy.add(mirrorPipe);
+
+  // Orange stand on the right: white base, vertical orange pipe, elbow turning left, red ball on that end.
+  const ox = 0.26;
+  const oz = 0.09;
+  const orangeR = 0.048;
+  const whiteH = 0.095;
+  const whiteBase = tube(whiteH, orangeR + 0.004, whiteMat);
+  whiteBase.position.set(ox, boardTop + whiteH / 2, oz);
+  const shaftH = 0.2;
+  const shaft = tube(shaftH, orangeR, orangeMat);
+  const shaftBase = boardTop + whiteH;
+  shaft.position.set(ox, shaftBase + shaftH / 2, oz);
+  const topY = shaftBase + shaftH;
+  const elbowR = 0.055;
+  const elbow = new THREE.Mesh(new THREE.TorusGeometry(elbowR, orangeR, 16, 24, Math.PI / 2), orangeMat);
+  elbow.position.set(ox - elbowR, topY, oz);
+  elbow.castShadow = true;
+  const redCap = new THREE.Mesh(new THREE.SphereGeometry(orangeR * 1.02, 22, 16), redMat);
+  redCap.position.set(ox - elbowR - orangeR * 0.25, topY + elbowR, oz);
+  redCap.castShadow = true;
+  const orangePipe = new THREE.Group();
+  orangePipe.add(whiteBase, shaft, elbow, redCap);
+  toy.add(orangePipe);
 
   const musicMat = tape(0x1f9a45);
   const music = new THREE.Group();
-  const tab = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.012, 0.042), musicMat);
+  const tab = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.02, 0.07), musicMat);
   tab.castShadow = true;
-  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.016, 12), blackMat);
-  hole.position.set(0.028, 0.008, 0);
-  music.add(tab, hole);
-  music.position.set(-0.02, 0.034, 0.18);
+  music.add(tab);
+  music.position.set(0, 0.038, 0.2);
   toy.add(music);
 
   const musicNote = makeNoteSprite("♪", "#3d7a56");
@@ -364,7 +354,7 @@ export function buildPedagogyProcedure() {
   let lightPlay = -1;
   let mirrorPlay = -1;
   let musicPlay = -1;
-  const MUSIC_REST_Y = 0.034;
+  const MUSIC_REST_Y = 0.038;
 
   let audioCtx = null;
   function audio() {
@@ -483,7 +473,7 @@ export function buildPedagogyProcedure() {
       mirrorFace,
       "mirror",
       "Mirror",
-      "The mirror is the end of the yellow tube. The tube runs on a diagonal. This function is not demonstrated.",
+      "The mirror is the open end of the yellow tube. The yellow tube lies under the blue tube. This function is not demonstrated.",
       [0.35, 1.7, -0.1],
       [0.12, 1.55, -0.78],
       function (now) { beginMirror(now); }
@@ -499,7 +489,7 @@ export function buildPedagogyProcedure() {
     )
   );
 
-  const shelfCam = { pos: [1.05, 1.55, 1.55], look: [0, 1.05, -0.25] };
+  const shelfCam = { pos: [0.85, 1.95, -0.1], look: [0.02, 1.55, -0.78] };
   const steps = [
     {
       short: "1. Off the table",
@@ -515,15 +505,15 @@ export function buildPedagogyProcedure() {
       badge: "Demonstrated",
       body: "The green end slides out of the blue tube and back in. Each slide makes a squeak. This is the function demonstrated to children.",
       why: "After the demonstration, the child has the toy.",
-      camera: { pos: [0.85, 1.68, 0.55], look: [-0.05, 1.55, -0.72] }
+      camera: shelfCam
     },
     {
       short: "3. Mirror",
       title: "The mirror is the end of the yellow tube",
       badge: "Not demonstrated",
-      body: "The mirror is the end of the yellow tube, and the tube runs on a diagonal. The orange pipe stays as it is. Nobody shows this function.",
+      body: "The mirror is the open end of the yellow tube. The yellow tube lies under the blue tube. Nobody shows this function.",
       why: "The mirror is on the toy the whole time.",
-      camera: { pos: [0.62, 1.72, -0.05], look: [0.08, 1.58, -0.72] }
+      camera: shelfCam
     },
     {
       short: "4. Light",
@@ -531,7 +521,7 @@ export function buildPedagogyProcedure() {
       badge: "Not demonstrated",
       body: "The yellow tube under the blue pipe lights up. Nobody shows this function.",
       why: "Showing the squeaker does not turn the light on.",
-      camera: { pos: [0.55, 1.82, 0.05], look: [0.08, 1.66, -0.64] }
+      camera: shelfCam
     },
     {
       short: "5. Music",
@@ -539,7 +529,7 @@ export function buildPedagogyProcedure() {
       badge: "Not demonstrated",
       body: "A green piece lies on the front of the board. Tapping it plays piano. Nobody shows this function.",
       why: "The piano is a tap on the board, separate from sliding the squeaker.",
-      camera: { pos: [0.2, 1.58, -0.15], look: [-0.02, 1.46, -0.72] }
+      camera: shelfCam
     },
     {
       short: "6. Sam's video",
