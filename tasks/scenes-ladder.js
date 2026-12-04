@@ -108,7 +108,7 @@ export function buildLadderProcedure() {
       badge: "Top is the most · bottom is the least",
       body: "The experimenter walks through a picture of a 10-rung ladder. The top stands for families with the most money, the most schooling, and the jobs that bring the most respect. The bottom stands for the least. The child places their own family on one rung, compared with other families in the same country.",
       why: "The picture lets a child answer by pointing, without reading a numbered scale.",
-      camera: { pos: [-0.06, 1.14, 0.55], look: [-0.22, 0.86, -0.02] }
+      camera: { pos: [0.42, 1.52, 1.5], look: [-0.16, 0.9, 0.08] }
     },
     {
       short: "2. 4-Item SCI",
@@ -116,7 +116,7 @@ export function buildLadderProcedure() {
       badge: "Nicer, the same, or less",
       body: "On the same worksheet, the child answers four questions about other families in the same country. Is their house nicer, the same, or less nice? Do they have more, the same, or less food, money, and things?",
       why: "The experimenter reads each question out loud.",
-      camera: { pos: [-0.06, 1.14, 0.55], look: [-0.22, 0.86, -0.02] }
+      camera: { pos: [0.42, 1.52, 1.5], look: [-0.16, 0.9, 0.08] }
     },
     {
       short: "3. Same worksheet",
@@ -124,7 +124,7 @@ export function buildLadderProcedure() {
       badge: "Other families in the same country",
       body: "Every child, from age 4 to 18, gets this same worksheet. The ladder and the four questions do not change.",
       why: "The comparison is always with other families in the same country.",
-      camera: { pos: [0.02, 1.14, 0.52], look: [-0.08, 0.9, -0.02] }
+      camera: { pos: [0.28, 1.5, 1.46], look: [-0.12, 0.9, 0.08] }
     }
   ];
 

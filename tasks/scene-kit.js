@@ -422,21 +422,19 @@ export function seatChildForPov(childSeat, z = 0.7) {
 }
 
 /**
- * First-person framing from the seated child's eyes.
- * Hides the participant mesh so the lens sits in their seat without clipping a head/torso.
+ * The participant stays visible in the chair. Cameras sit behind that seat
+ * so the child is in the frame instead of the lens sitting inside their head.
  */
 export function enableChildPov(child) {
-  if (child) {
-    child.visible = false;
-  }
+  if (child) child.visible = true;
 }
 
-/** Default child-eye cameras looking onto a tabletop apparatus. */
+/** Cameras just behind the seated child, looking onto the table. */
 export const childPov = {
-  overview: { pos: [0.05, 1.14, 0.58], look: [0, 0.66, -0.02] },
-  left: { pos: [-0.06, 1.12, 0.55], look: [-0.28, 0.66, -0.02] },
-  right: { pos: [0.14, 1.12, 0.55], look: [0.28, 0.66, -0.02] },
-  close: { pos: [0.02, 1.08, 0.48], look: [0, 0.68, 0.02] }
+  overview: { pos: [0.42, 1.58, 1.62], look: [0, 0.78, 0.2] },
+  left: { pos: [-0.35, 1.5, 1.48], look: [-0.04, 0.74, 0.16] },
+  right: { pos: [0.72, 1.5, 1.42], look: [0.06, 0.74, 0.16] },
+  close: { pos: [0.22, 1.42, 1.32], look: [0, 0.76, 0.18] }
 };
 
 export function tagInspectable(rootObj, id, title, description, focusPos, focusLook, onTrigger) {

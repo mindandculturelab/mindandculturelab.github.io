@@ -91,18 +91,22 @@ export function buildEpistemicProcedure() {
   expSeat.add(experimenter);
   root.add(expSeat);
 
-  // Six-sided die on felt mat
+  // Die, cup, and reward sit in the middle of the table
+  const gameX = 0;
+  const gameZ = 0.02;
+  const cupParkZ = -0.22;
+
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.008, 32), materials.sageFelt);
-  pad.position.set(-0.18, 0.624, 0.02);
+  pad.position.set(gameX, 0.624, gameZ);
   root.add(pad);
 
   const die = makeDieMesh(0.078);
-  die.position.set(-0.18, 0.667, 0.02);
+  die.position.set(gameX, 0.667, gameZ);
   root.add(die);
 
   // Opaque terracotta/walnut cup (inverted to hide rolled die!)
   const cupGroup = new THREE.Group();
-  cupGroup.position.set(-0.18, 0.628, -0.2);
+  cupGroup.position.set(gameX, 0.628, cupParkZ);
   const cupOuter = new THREE.Mesh(
     new THREE.CylinderGeometry(0.068, 0.086, 0.165, 28),
     materials.terracottaPaint
@@ -117,7 +121,7 @@ export function buildEpistemicProcedure() {
 
   // Sticker / Candy Reward Tray
   const rewardGroup = new THREE.Group();
-  rewardGroup.position.set(-0.44, 0.625, -0.18);
+  rewardGroup.position.set(gameX - 0.32, 0.625, -0.16);
   const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.022, 24), materials.birch);
   tray.castShadow = true;
   rewardGroup.add(tray);
@@ -139,8 +143,8 @@ export function buildEpistemicProcedure() {
       "opaque-cup",
       "Opaque Concealing Cup",
       "Shaken and kept upside-down on the table so the die's outcome is physically determined inside the world while remaining completely unknown to the participant (epistemic uncertainty).",
-      [-0.22, 1.12, 0.52],
-      [-0.18, 0.68, -0.05],
+      [gameX - 0.04, 1.2, 0.7],
+      [gameX, 0.68, -0.02],
       function (nowSec) { cupPeekUntil = nowSec + 2.2; }
     ),
     tagInspectable(
@@ -148,8 +152,8 @@ export function buildEpistemicProcedure() {
       "six-sided-die",
       "Six-Sided White Die (1–6)",
       "The experimenter counts the dots from 1 to 6 with the child before any test trial.",
-      [-0.18, 1.08, 0.48],
-      [-0.18, 0.66, 0.02],
+      [gameX, 1.15, 0.62],
+      [gameX, 0.66, gameZ],
       function () { die.rotation.x += Math.PI / 2; die.rotation.z += Math.PI / 2; }
     )
   );
@@ -213,11 +217,11 @@ export function buildEpistemicProcedure() {
 
   function resetPose() {
     const st = steps[stepIndex];
-    die.position.set(-0.18, 0.667, 0.02);
+    die.position.set(gameX, 0.667, gameZ);
     if (st.covered) {
-      cupGroup.position.set(-0.18, 0.628, 0.02);
+      cupGroup.position.set(gameX, 0.628, gameZ);
     } else {
-      cupGroup.position.set(-0.18, 0.628, -0.22);
+      cupGroup.position.set(gameX, 0.628, cupParkZ);
     }
     cupGroup.rotation.set(0, 0, 0);
     guessBubble.visible = st.bubble;
@@ -286,38 +290,38 @@ export function buildEpistemicProcedure() {
             // ROLL FIRST (0–2.0s), THEN GUESS (2.0–3.6s), THEN REVEAL (3.6–5.4s)
             if (e < 1.8) {
               const p = e / 1.8;
-              cupGroup.position.set(-0.18, 0.628 + Math.sin(p * Math.PI) * 0.16, -0.22 + 0.24 * Math.min(1, p * 1.4));
+              cupGroup.position.set(gameX, 0.628 + Math.sin(p * Math.PI) * 0.16, cupParkZ + 0.24 * Math.min(1, p * 1.4));
               cupGroup.rotation.z = Math.sin(e * 24) * 0.18;
-              die.position.set(-0.18, 0.667 + Math.sin(p * Math.PI) * 0.12, 0.02);
+              die.position.set(gameX, 0.667 + Math.sin(p * Math.PI) * 0.12, gameZ);
               die.rotation.set(e * 8, e * 6, 0);
               guessBubble.visible = false;
             } else if (e < 3.6) {
-              cupGroup.position.set(-0.18, 0.628, 0.02);
+              cupGroup.position.set(gameX, 0.628, gameZ);
               cupGroup.rotation.set(0, 0, 0);
               die.rotation.set(0, 0, Math.PI / 2);
               guessBubble.visible = true;
             } else {
               const lift = Math.min(1, (e - 3.6) / 0.8);
-              cupGroup.position.set(-0.18, 0.628 + lift * 0.22, 0.02 - lift * 0.18);
+              cupGroup.position.set(gameX, 0.628 + lift * 0.22, gameZ - lift * 0.18);
               guessBubble.visible = true;
             }
           } else {
             // GUESS FIRST (0–1.8s), THEN ROLL (1.8–3.8s), THEN REVEAL (3.8–5.4s)
             if (e < 1.8) {
-              cupGroup.position.set(-0.18, 0.628, -0.22);
+              cupGroup.position.set(gameX, 0.628, cupParkZ);
               guessBubble.visible = true;
             } else if (e < 3.7) {
               const p = (e - 1.8) / 1.9;
-              cupGroup.position.set(-0.18, 0.628 + Math.sin(p * Math.PI) * 0.16, -0.22 + 0.24 * Math.min(1, p * 1.4));
+              cupGroup.position.set(gameX, 0.628 + Math.sin(p * Math.PI) * 0.16, cupParkZ + 0.24 * Math.min(1, p * 1.4));
               cupGroup.rotation.z = Math.sin(e * 24) * 0.18;
-              die.position.set(-0.18, 0.667 + Math.sin(p * Math.PI) * 0.12, 0.02);
+              die.position.set(gameX, 0.667 + Math.sin(p * Math.PI) * 0.12, gameZ);
               die.rotation.set(e * 8, e * 6, 0);
               guessBubble.visible = true;
             } else {
               const lift = Math.min(1, (e - 3.7) / 0.8);
               die.rotation.set(0, 0, Math.PI / 2);
               cupGroup.rotation.set(0, 0, 0);
-              cupGroup.position.set(-0.18, 0.628 + lift * 0.22, 0.02 - lift * 0.18);
+              cupGroup.position.set(gameX, 0.628 + lift * 0.22, gameZ - lift * 0.18);
               guessBubble.visible = true;
             }
           }

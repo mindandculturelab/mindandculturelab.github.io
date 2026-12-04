@@ -16,8 +16,8 @@ import { STUDY_META_BY_ID } from "./study-meta.js";
  * A peer demonstrates the squeaker: the green end slides in and out of the blue
  * tube and squeaks. The mirror, the light, and the piano (a tap on the green
  * piece on the board) are on the toy and are not demonstrated.
- * The toy starts off the table, on a high shelf. The mirror is on the yellow
- * tube. An iPad on the table shows a still of the peer, then the toy comes
+ * The toy starts off the table, on a high shelf. The mirror is the end of the
+ * yellow tube. An iPad on the table shows a still of the peer, then the toy comes
  * down for up to five minutes of free play.
  */
 export function buildPedagogyProcedure() {
@@ -206,7 +206,6 @@ export function buildPedagogyProcedure() {
   const lightR = 0.048;
   const lightZ = zHigh;
   const lightY = yHigh - blueR - lightR;
-  const yellowTube = capped(0.36, lightR, yellowMat, 0.06, lightY, lightZ);
   const mirrorMat = new THREE.MeshStandardMaterial({
     color: 0xd7dde3,
     roughness: 0.08,
@@ -214,20 +213,31 @@ export function buildPedagogyProcedure() {
     emissive: 0xc5ced6,
     emissiveIntensity: 0.2
   });
-  const mirrorFace = new THREE.Mesh(new THREE.CircleGeometry(lightR * 0.7, 24), mirrorMat);
-  mirrorFace.position.set(0.04, 0.01, lightR + 0.004);
-  yellowTube.add(mirrorFace);
+  // The yellow tube runs on a diagonal. The mirror is the open end, not a patch on the side.
+  const yellowStart = new THREE.Vector3(-0.18, lightY, lightZ + 0.02);
+  const yellowEnd = new THREE.Vector3(0.24, lightY + 0.28, lightZ + 0.16);
+  const yellowPoints = [];
+  for (let i = 0; i <= 10; i += 1) {
+    yellowPoints.push(yellowStart.clone().lerp(yellowEnd, i / 10));
+  }
+  const yellowDir = yellowEnd.clone().sub(yellowStart).normalize();
+  const yellowTube = new THREE.Group();
+  yellowTube.add(along(yellowPoints, lightR, yellowMat));
+  const yellowCap = new THREE.Mesh(new THREE.SphereGeometry(lightR, 18, 14), yellowMat);
+  yellowCap.position.copy(yellowStart);
+  const mirrorFace = new THREE.Mesh(new THREE.CircleGeometry(lightR * 0.86, 24), mirrorMat);
+  mirrorFace.position.copy(yellowEnd).add(yellowDir.clone().multiplyScalar(0.004));
+  mirrorFace.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), yellowDir);
+  const mirrorRim = new THREE.Mesh(new THREE.TorusGeometry(lightR * 0.9, 0.008, 8, 24), yellowMat);
+  mirrorRim.position.copy(mirrorFace.position);
+  mirrorRim.quaternion.copy(mirrorFace.quaternion);
+  yellowTube.add(yellowCap, mirrorFace, mirrorRim);
   toy.add(yellowTube);
 
-  const strapY = (yHigh + lightY) / 2;
-  const strapZ = (zHigh + lightZ) / 2;
-  const strapReach = Math.max(
-    Math.hypot(yHigh - strapY, zHigh - strapZ) + blueR,
-    Math.hypot(lightY - strapY, lightZ - strapZ) + lightR
-  );
-  const strap = new THREE.Mesh(new THREE.TorusGeometry(strapReach, 0.006, 8, 24), blackMat);
-  strap.rotation.y = Math.PI / 2;
-  strap.position.set(0.08, strapY, strapZ);
+  const strapMid = yellowStart.clone().lerp(yellowEnd, 0.28);
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(lightR + blueR + 0.01, 0.006, 8, 24), blackMat);
+  strap.position.copy(strapMid);
+  strap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), yellowDir);
   strap.castShadow = true;
   toy.add(strap);
 
@@ -238,16 +248,16 @@ export function buildPedagogyProcedure() {
   const elbowR = 0.058;
   const collar = tube(0.09, 0.062, whiteMat);
   collar.position.set(xMirror, boardTop + 0.045, zMirror);
-  const yellowPoints = [];
+  const orangePoints = [];
   for (let i = 0; i <= 6; i += 1) {
-    yellowPoints.push(new THREE.Vector3(xMirror, 0.12 + (yElbow - 0.12) * (i / 6), zMirror));
+    orangePoints.push(new THREE.Vector3(xMirror, 0.12 + (yElbow - 0.12) * (i / 6), zMirror));
   }
   arcPoints(xMirror - elbowR, yElbow, zMirror, elbowR, 0, Math.PI / 2, 8).slice(1).forEach(function (p) {
-    yellowPoints.push(p);
+    orangePoints.push(p);
   });
   const exit = new THREE.Vector3(xMirror - elbowR, yElbow + elbowR, zMirror);
-  yellowPoints.push(new THREE.Vector3(exit.x - 0.035, exit.y, exit.z));
-  mirrorPipe.add(collar, along(yellowPoints, 0.044, orangeMat));
+  orangePoints.push(new THREE.Vector3(exit.x - 0.035, exit.y, exit.z));
+  mirrorPipe.add(collar, along(orangePoints, 0.044, orangeMat));
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.05, 22, 16), redMat);
   ball.position.set(exit.x - 0.07, exit.y, exit.z);
   ball.castShadow = true;
@@ -447,7 +457,7 @@ export function buildPedagogyProcedure() {
       toy,
       "pipe-toy",
       "The pipe toy",
-      "The toy starts off the table, on a high shelf. The squeaker is demonstrated. The mirror is on the yellow tube. The light and the piano are not shown.",
+      "The toy starts off the table, on a high shelf. The squeaker is demonstrated. The mirror is the end of the yellow tube. The light and the piano are not shown.",
       [1.05, 1.55, 1.55],
       [0, 1.05, -0.25]
     ),
@@ -464,7 +474,7 @@ export function buildPedagogyProcedure() {
       yellowTube,
       "light",
       "Light",
-      "The yellow tube under the blue pipe lights up. The mirror sits on that same tube. This function is not demonstrated.",
+      "The yellow tube lights up. The mirror is the end of that tube. This function is not demonstrated.",
       [0.2, 1.7, -0.2],
       [0.04, 1.54, -0.8],
       function (now) { beginLight(now); }
@@ -473,7 +483,7 @@ export function buildPedagogyProcedure() {
       mirrorFace,
       "mirror",
       "Mirror",
-      "The mirror is on the yellow tube, the horizontal tube under the blue pipe. This function is not demonstrated.",
+      "The mirror is the end of the yellow tube. The tube runs on a diagonal. This function is not demonstrated.",
       [0.35, 1.7, -0.1],
       [0.12, 1.55, -0.78],
       function (now) { beginMirror(now); }
@@ -509,11 +519,11 @@ export function buildPedagogyProcedure() {
     },
     {
       short: "3. Mirror",
-      title: "The mirror is on the yellow tube",
+      title: "The mirror is the end of the yellow tube",
       badge: "Not demonstrated",
-      body: "The mirror is on the yellow tube, the horizontal tube under the blue pipe. The orange pipe stays as it is. Nobody shows this function.",
+      body: "The mirror is the end of the yellow tube, and the tube runs on a diagonal. The orange pipe stays as it is. Nobody shows this function.",
       why: "The mirror is on the toy the whole time.",
-      camera: { pos: [0.55, 1.68, 0.15], look: [0.1, 1.55, -0.78] }
+      camera: { pos: [0.62, 1.72, -0.05], look: [0.08, 1.58, -0.72] }
     },
     {
       short: "4. Light",
@@ -521,7 +531,7 @@ export function buildPedagogyProcedure() {
       badge: "Not demonstrated",
       body: "The yellow tube under the blue pipe lights up. Nobody shows this function.",
       why: "Showing the squeaker does not turn the light on.",
-      camera: { pos: [0.35, 1.68, -0.15], look: [0.04, 1.54, -0.8] }
+      camera: { pos: [0.55, 1.82, 0.05], look: [0.08, 1.66, -0.64] }
     },
     {
       short: "5. Music",
@@ -537,7 +547,7 @@ export function buildPedagogyProcedure() {
       badge: "On an iPad",
       body: "The toy stays on the shelf. An iPad on the table plays a video of Sam, an adult, showing the squeaker.",
       why: "One condition hears about the squeaker from an adult.",
-      camera: { pos: [0.18, 1.12, 0.78], look: [0, 0.84, 0] }
+      camera: { pos: [0.72, 1.58, 1.38], look: [0.0, 0.84, 0.08] }
     },
     {
       short: "7. The peer",
@@ -545,7 +555,7 @@ export function buildPedagogyProcedure() {
       badge: "Adult · peer · peer expert",
       body: "After the adult, the iPad shows a picture of the child teacher. What we manipulated was who taught children about the squeaker: an adult, a peer, or a peer expert. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
       why: "Each child saw one teacher. The squeaker demonstration was the same.",
-      camera: { pos: [0.18, 1.12, 0.78], look: [0, 0.84, 0] }
+      camera: { pos: [0.72, 1.58, 1.38], look: [0.0, 0.84, 0.08] }
     },
     {
       short: "8. Free play",
@@ -553,7 +563,7 @@ export function buildPedagogyProcedure() {
       badge: "The toy comes to the table",
       body: "The toy comes down from the shelf onto the table, and the iPad is put away. Children had up to 5 minutes to freely explore the toy. The experimenter steps away.",
       why: "Free play is the time they have the toy after the demonstration.",
-      camera: { pos: [0.48, 1.12, 0.98], look: [0.02, 0.74, 0] }
+      camera: { pos: [0.95, 1.68, 1.22], look: [0.0, 0.74, 0.0] }
     }
   ];
 

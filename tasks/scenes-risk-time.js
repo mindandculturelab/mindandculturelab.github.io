@@ -261,7 +261,7 @@ export function buildRiskTimeProcedure() {
       badge: "The two bags",
       body: "The child sees two bags and three dishes. The safe bag holds six yellow marbles. The risky bag holds five green marbles and one red marble. Each dish has one of those marbles attached to it.",
       why: "The dishes keep the three colors in view while the bags stay closed.",
-      camera: { pos: [-0.22, 1.32, 1.02], look: [-0.22, 0.7, 0.02] }
+      camera: { pos: [0.08, 1.48, 1.38], look: [-0.1, 0.76, 0.1] }
     },
     {
       short: "2. Practice draws",
@@ -269,7 +269,7 @@ export function buildRiskTimeProcedure() {
       badge: "Three draws with replacement",
       body: "Before any candy is mentioned, the child draws three marbles from the risky bag without looking. Each marble goes back in the bag before the next draw, and the researcher writes down the three colors.",
       why: "Putting the marble back keeps five green and one red, so the child can feel how often green comes up.",
-      camera: { pos: [-0.02, 1.18, 0.78], look: [-0.08, 0.74, -0.1] },
+      camera: { pos: [0.18, 1.42, 1.32], look: [-0.08, 0.76, 0.08] },
       autoPlay: true
     },
     {
@@ -278,7 +278,7 @@ export function buildRiskTimeProcedure() {
       badge: "Five choices, then the draw",
       body: "A yellow marble pays one candy every time. A green marble pays nothing. A red marble pays one candy on the first round, then two, then three, then four, then five. The child picks a bag on each round. All five picks are made before any prize marble is drawn.",
       why: "Waiting to draw until the end means one lucky or unlucky marble cannot change the next choice.",
-      camera: { pos: [-0.22, 1.32, 1.02], look: [-0.22, 0.7, 0.02] },
+      camera: { pos: [0.08, 1.48, 1.38], look: [-0.1, 0.76, 0.1] },
       autoPlay: true
     },
     {
@@ -287,7 +287,7 @@ export function buildRiskTimeProcedure() {
       badge: "The other game",
       body: "In the other game, one candy sits on an open dish for today. The tomorrow candies sit under a clear lid, so they cannot be eaten now. The first choice is one today or one tomorrow. Then tomorrow rises to two, three, four, and five. Candy chosen for today goes in the bag marked Today. Candy chosen for tomorrow goes in the bag marked Tomorrow.",
       why: "The lid makes tomorrow look real and out of reach. The same bags, dishes, and lid are used in every community.",
-      camera: { pos: [0.5, 1.24, 0.95], look: [0.5, 0.68, 0.0] },
+      camera: { pos: [0.48, 1.42, 1.32], look: [0.32, 0.72, 0.06] },
       autoPlay: true
     }
   ];
