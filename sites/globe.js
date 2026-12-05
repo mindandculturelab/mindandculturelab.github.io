@@ -343,8 +343,19 @@ function selectSite(id, fromUser) {
     sids
       .map(function (sid) {
         const meta = STUDY_META_BY_ID[sid];
+        const study = studiesById[sid];
         if (!meta || !meta.tabName) return null;
-        return { label: meta.tabName, href: "../tasks/?study=" + sid, extra: null };
+        return {
+          label: meta.tabName,
+          href: "../tasks/?study=" + sid,
+          extra:
+            study && study.explorer
+              ? {
+                  label: "Explore the data",
+                  href: "../studies/" + sid + "/" + study.explorer
+                }
+              : null
+        };
       })
       .filter(Boolean)
   );

@@ -607,14 +607,21 @@ function updateNavForWalk() {
   if (walkStartBtn) walkStartBtn.setAttribute("aria-pressed", walkMode ? "true" : "false");
 }
 
+function exploreHrefFor(proc) {
+  if (!proc) return "";
+  if (proc.dataHref) return proc.dataHref;
+  return "";
+}
+
 function updateExploreLink() {
   if (!exploreLink || !activeProc) return;
   const walk = walkNeighbors();
   const lastStep = activeProc.steps && stepIndex === activeProc.steps.length - 1;
   const done = Boolean(lastStep && !(walk && walk.next));
-  exploreLink.hidden = !done;
+  const href = exploreHrefFor(activeProc);
+  if (href) exploreLink.href = href;
+  exploreLink.hidden = !(done && href);
   nextBtn.hidden = done;
-  if (done && activeProc.dataHref) exploreLink.href = activeProc.dataHref;
 }
 
 function updateSimTitle() {
@@ -810,6 +817,10 @@ function presentProcedure(nextProc, updateUrl) {
   // Update study header inside the white simulation band
   studyLink.textContent = activeProc.studyTitle;
   studyLink.href = activeProc.studyHref;
+  if (exploreLink) {
+    const href = exploreHrefFor(activeProc);
+    if (href) exploreLink.href = href;
+  }
 
   if (typeof activeProc.setCondition === "function" && activeProc.defaultCondition) {
     activeProc.setCondition(activeProc.defaultCondition, nowSeconds);
