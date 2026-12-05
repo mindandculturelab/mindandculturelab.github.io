@@ -59,7 +59,7 @@ function makeTab(meta) {
   const img = document.createElement("img");
   img.alt = "";
   img.decoding = "async";
-  if (meta.thumbSrc) img.src = meta.thumbSrc;
+  if (meta.thumbSrc) img.src = new URL(meta.thumbSrc, import.meta.url).href;
   thumb.appendChild(img);
   thumbs[meta.id] = img;
 
@@ -118,3 +118,23 @@ if (host) {
 }
 
 window.experiencePicker = picker;
+
+// Jump to the 3D band early on deep links (before Three.js finishes), so phones
+// don't stay stuck at the hero if module load is slow.
+if (picker.deepLinked && simBand) {
+  const jump = function () {
+    try {
+      simBand.scrollIntoView({ behavior: "auto", block: "start" });
+    } catch (err) {
+      simBand.scrollIntoView(true);
+    }
+    const top = simBand.getBoundingClientRect().top + window.pageYOffset;
+    const header = document.querySelector(".site-header");
+    const offset = header ? header.getBoundingClientRect().height : 0;
+    window.scrollTo(0, Math.max(0, top - offset - 8));
+  };
+  jump();
+  [50, 200, 500].forEach(function (ms) {
+    setTimeout(jump, ms);
+  });
+}

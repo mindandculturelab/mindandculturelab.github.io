@@ -3590,6 +3590,11 @@ main > .section + .contact-band {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   overflow-anchor: none;
+  scroll-margin-top: 5.5rem;
+}
+
+#task-simulation {
+  scroll-margin-top: 5.5rem;
 }
 
 .experience-sim-inner {

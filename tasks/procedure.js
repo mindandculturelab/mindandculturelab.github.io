@@ -609,9 +609,16 @@ function updateNavForWalk() {
   if (walkStartBtn) walkStartBtn.setAttribute("aria-pressed", walkMode ? "true" : "false");
 }
 
+function hrefFromTasks(rel) {
+  if (!rel) return "";
+  if (/^(https?:|mailto:|\/|#)/i.test(rel)) return rel;
+  // study-meta paths are relative to /tasks/, not the current slug folder.
+  return new URL(rel, import.meta.url).href;
+}
+
 function exploreHrefFor(proc) {
   if (!proc) return "";
-  if (proc.dataHref) return proc.dataHref;
+  if (proc.dataHref) return hrefFromTasks(proc.dataHref);
   return "";
 }
 
@@ -732,7 +739,27 @@ function tasksDirectoryPath() {
 
 function scrollToSimulation(behavior) {
   if (!simBand) return;
-  simBand.scrollIntoView({ behavior: behavior || "auto", block: "start" });
+  const mode = behavior || "auto";
+  try {
+    simBand.scrollIntoView({ behavior: mode, block: "start" });
+  } catch (err) {
+    simBand.scrollIntoView(true);
+  }
+  // iOS often ignores a single scrollIntoView during/after replaceState; pin with scrollTo.
+  const top = simBand.getBoundingClientRect().top + window.pageYOffset;
+  const header = document.querySelector(".site-header");
+  const offset = header ? header.getBoundingClientRect().height : 0;
+  window.scrollTo(0, Math.max(0, top - offset - 8));
+}
+
+function scheduleScrollToSimulation(behavior) {
+  scrollToSimulation(behavior);
+  // Retry after layout/WebGL settle — mobile Safari frequently resets scroll on load.
+  [50, 150, 400, 900].forEach(function (ms) {
+    setTimeout(function () {
+      scrollToSimulation("auto");
+    }, ms);
+  });
 }
 
 function syncUrl() {
@@ -851,7 +878,7 @@ function presentProcedure(nextProc, updateUrl) {
 
   // Update study header inside the white simulation band
   studyLink.textContent = activeProc.studyTitle;
-  studyLink.href = activeProc.studyHref;
+  studyLink.href = hrefFromTasks(activeProc.studyHref);
   if (exploreLink) {
     const href = exploreHrefFor(activeProc);
     if (href) exploreLink.href = href;
@@ -890,7 +917,7 @@ function presentProcedure(nextProc, updateUrl) {
   if (!didInitialSimScroll && picker.deepLinked) {
     didInitialSimScroll = true;
     requestAnimationFrame(function () {
-      scrollToSimulation("auto");
+      scheduleScrollToSimulation("auto");
     });
   }
 }
