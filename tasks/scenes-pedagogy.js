@@ -312,8 +312,13 @@ export function buildPedagogyProcedure() {
   toy.position.copy(toyShelf);
 
   // Resolve against this module URL so slug pages (/tasks/<slug>/) still find the files.
+  // Use the compressed web encode (~0.6MB) plus a poster so the iPad is never blank.
   const adultVideoUrl = new URL(
-    "../studies/peers-double-edged-sword/files/explore-adult.mp4",
+    "../studies/peers-double-edged-sword/files/explore-adult-web.mp4",
+    import.meta.url
+  ).href;
+  const adultPosterUrl = new URL(
+    "../studies/peers-double-edged-sword/files/explore-adult-poster.jpg",
     import.meta.url
   ).href;
   const peerStillUrl = new URL(
@@ -322,7 +327,6 @@ export function buildPedagogyProcedure() {
   ).href;
 
   const video = document.createElement("video");
-  video.src = adultVideoUrl;
   video.preload = "auto";
   video.playsInline = true;
   video.setAttribute("playsinline", "");
@@ -330,9 +334,21 @@ export function buildPedagogyProcedure() {
   video.controls = false;
   video.muted = false;
   video.removeAttribute("muted");
+  video.src = adultVideoUrl;
   // Keep a tiny on-screen element so the phone will paint frames into the VideoTexture.
   video.style.cssText = "position:fixed;left:0;top:0;width:8px;height:8px;opacity:0.02;pointer-events:none;z-index:-1;";
   document.body.appendChild(video);
+  // Hint the network stack early (poster is tiny; web mp4 is ~0.6MB).
+  [["preload", "image", adultPosterUrl], ["preload", "video", adultVideoUrl]].forEach(function (row) {
+    const link = document.createElement("link");
+    link.rel = row[0];
+    link.as = row[1];
+    link.href = row[2];
+    if (row[1] === "video") link.type = "video/mp4";
+    document.head.appendChild(link);
+  });
+  // Start fetching as soon as this procedure mounts, not when Play is tapped.
+  try { video.load(); } catch (err) { /* ignore */ }
   let videoWantsSound = true;
   let gesturePlayPending = false;
   const videoTex = new THREE.VideoTexture(video);
@@ -341,12 +357,18 @@ export function buildPedagogyProcedure() {
   videoTex.minFilter = THREE.LinearFilter;
   videoTex.magFilter = THREE.LinearFilter;
 
+  const posterTex = new THREE.TextureLoader().load(adultPosterUrl);
+  posterTex.colorSpace = THREE.SRGBColorSpace;
+  posterTex.generateMipmaps = false;
+  posterTex.minFilter = THREE.LinearFilter;
+  posterTex.magFilter = THREE.LinearFilter;
+
   const peerTex = new THREE.TextureLoader().load(peerStillUrl);
   peerTex.colorSpace = THREE.SRGBColorSpace;
 
   const ipad = new THREE.Group();
   const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.42, metalness: 0.25 });
-  const screenMat = new THREE.MeshBasicMaterial({ map: videoTex, toneMapped: false });
+  const screenMat = new THREE.MeshBasicMaterial({ map: posterTex, toneMapped: false });
   const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 0.02), bezelMat);
   bezel.castShadow = true;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.28), screenMat);
@@ -416,9 +438,22 @@ export function buildPedagogyProcedure() {
     }
   }
 
+  function showAdultPoster() {
+    screenMat.map = posterTex;
+    screenMat.needsUpdate = true;
+  }
+
   function showAdult(fromGesture) {
     stopAdultPending();
     if (!video.parentNode) document.body.appendChild(video);
+    if (!fromGesture && !gesturePlayPending) {
+      // First view of this step: show the poster immediately; keep buffering the clip.
+      showAdultPoster();
+      if (video.readyState < 2) {
+        try { video.load(); } catch (err) { /* ignore */ }
+      }
+      return;
+    }
     screenMat.map = videoTex;
     screenMat.needsUpdate = true;
     // Prefer play() inside a tap. A later loadeddata callback is not a gesture,
