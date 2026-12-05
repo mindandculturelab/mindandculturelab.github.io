@@ -673,19 +673,20 @@ export function buildPedagogyProcedure() {
       placeLesson(Boolean(fromGesture));
       const labels = [
         "Play the video",
-        "Show the still",
+        "",
         "Try this part",
         "Watch the child play"
       ];
-      const label = labels[idx] || "Try this part";
+      const label = labels[idx] || "";
       this.playLabel = label;
       const showing = window.__dbg && window.__dbg.getActive && window.__dbg.getActive() && window.__dbg.getActive().root === root;
       const el = document.querySelector("[data-play-label]");
-      if (el && showing) el.textContent = label;
+      if (el && showing) el.textContent = label || "Replay";
+      const btn = document.querySelector("[data-play-anim]");
+      if (btn && showing) btn.hidden = !label;
     },
     playAction: function (now) {
       if (stepIndex === 0) showAdult(true);
-      if (stepIndex === 1) showPeer();
       if (stepIndex === steps.length - 1) {
         explorePlay = now;
         exploreMark = -1;

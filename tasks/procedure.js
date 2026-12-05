@@ -644,6 +644,17 @@ function updateSimTitle() {
   }
 }
 
+function syncPlayButton() {
+  if (!playAnimBtn || !playLabelEl) return;
+  const label = activeProc && activeProc.playLabel;
+  if (!label) {
+    playAnimBtn.hidden = true;
+    return;
+  }
+  playAnimBtn.hidden = false;
+  playLabelEl.textContent = label;
+}
+
 function applyStep(idx, fromGesture) {
   stepIndex = idx;
   hideInspectCard(false);
@@ -671,6 +682,7 @@ function applyStep(idx, fromGesture) {
   }
   // Pass the click through so media (e.g. unmuted video) can start under a user gesture.
   activeProc.setStep(stepIndex, nowSeconds, Boolean(fromGesture));
+  syncPlayButton();
   if (!isFlat2d(activeProc) && activeProc.root && !st.holdCamera) {
     widenCameraToTask(activeProc.root, basePos, lookTarget, stageAspect());
   }
@@ -781,7 +793,7 @@ function selectTaskView(id, atLastStep) {
   if (typeof activeProc.setTaskView !== "function") return;
   activeProc.setTaskView(id, nowSeconds);
   markTaskView(id);
-  playLabelEl.textContent = activeProc.playLabel;
+  syncPlayButton();
   buildStepPills();
   applyStep(atLastStep ? activeProc.steps.length - 1 : 0);
   syncUrl();
@@ -834,7 +846,7 @@ function presentProcedure(nextProc, updateUrl) {
   updateSimTitle();
 
   // Update Play button & click tip
-  playLabelEl.textContent = activeProc.playLabel;
+  syncPlayButton();
 
   // Rebuild step pills
   buildStepPills();
