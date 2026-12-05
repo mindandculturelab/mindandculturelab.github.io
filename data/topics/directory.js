@@ -198,7 +198,7 @@
         }
         if (study.procedure) {
           var procLink = document.createElement("a");
-          procLink.href = "../../tasks/?study=" + study.id;
+          procLink.href = study.procedure;
           procLink.textContent = "Experience the procedure in 3D";
           graphs.appendChild(procLink);
         }

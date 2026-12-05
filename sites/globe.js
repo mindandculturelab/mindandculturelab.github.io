@@ -1,5 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-import { STUDY_META_BY_ID } from "../tasks/study-meta.js";
+import { STUDY_META_BY_ID, STUDY_SLUG_BY_ID } from "../tasks/study-meta.js";
 
 const stage = document.querySelector("[data-globe-stage]");
 const kickerEl = document.querySelector("[data-site-kicker]");
@@ -347,7 +347,7 @@ function selectSite(id, fromUser) {
         if (!meta || !meta.tabName) return null;
         return {
           label: meta.tabName,
-          href: "../tasks/?study=" + sid,
+          href: "../tasks/" + (STUDY_SLUG_BY_ID[sid] || sid) + "/",
           extra:
             study && study.explorer
               ? {

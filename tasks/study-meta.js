@@ -3,6 +3,7 @@
 export const STUDY_META = [
   {
     id: "tsa",
+    slug: "pure-coordination",
     category: "in-person",
     tabName: "Pure Coordination Task",
     studyTitle: "Two- and three-year-olds coordinate decisions in dyads and triads",
@@ -11,6 +12,7 @@ export const STUDY_META = [
   },
   {
     id: "epistemic-uncertainty",
+    slug: "epistemic-uncertainty",
     category: "in-person",
     tabName: "Epistemic vs. Physical Uncertainty",
     studyTitle: "No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures",
@@ -19,6 +21,7 @@ export const STUDY_META = [
   },
   {
     id: "trustworthiness-generosity",
+    slug: "trust-apparatus",
     category: "in-person",
     tabName: "Trust Apparatus",
     studyTitle: "Trustworthiness is distinct from generosity in children",
@@ -27,6 +30,7 @@ export const STUDY_META = [
   },
   {
     id: "inequity-aversion",
+    slug: "inequity-game",
     category: "in-person",
     tabName: "Inequity Game",
     studyTitle: "Computational signatures of inequity aversion in children across seven societies",
@@ -35,6 +39,7 @@ export const STUDY_META = [
   },
   {
     id: "cooperative-behaviors",
+    slug: "cooperation-battery",
     category: "in-person",
     tabName: "Cooperation Task Battery",
     studyTitle: "The emergence of cooperative behaviors, norms, and strategies across five diverse societies",
@@ -43,6 +48,7 @@ export const STUDY_META = [
   },
   {
     id: "accidental-harms",
+    slug: "forgiveness-task",
     category: "in-person",
     tabName: "Forgiveness Task",
     studyTitle: "Children are more forgiving of accidental harms across development",
@@ -51,6 +57,7 @@ export const STUDY_META = [
   },
   {
     id: "risk-time-preferences",
+    slug: "marble-draw",
     category: "in-person",
     tabName: "Marble-Draw Risk & Intertemporal Choice",
     studyTitle: "The developmental origins of risk and time preferences across diverse societies",
@@ -59,6 +66,7 @@ export const STUDY_META = [
   },
   {
     id: "subjective-social-status",
+    slug: "macarthur-ladder",
     category: "in-person",
     tabName: "MacArthur Ladder",
     studyTitle: "Measuring subjective social status in children of diverse societies",
@@ -67,6 +75,7 @@ export const STUDY_META = [
   },
   {
     id: "peers-double-edged-sword",
+    slug: "novel-object-exploration",
     category: "in-person",
     tabName: "Novel Toy Exploration",
     studyTitle: "Do peers wield the double-edged sword of pedagogy?",
@@ -75,6 +84,7 @@ export const STUDY_META = [
   },
   {
     id: "search",
+    slug: "volcano-escape",
     category: "online",
     tabName: "Volcano Escape Game",
     studyTitle: "Goals shape children's explore-exploit tendencies",
@@ -88,6 +98,30 @@ export const STUDY_META_BY_ID = STUDY_META.reduce(function (acc, meta) {
   acc[meta.id] = meta;
   return acc;
 }, {});
+
+export const STUDY_ID_BY_SLUG = STUDY_META.reduce(function (acc, meta) {
+  acc[meta.slug] = meta.id;
+  return acc;
+}, {});
+
+export const STUDY_SLUG_BY_ID = STUDY_META.reduce(function (acc, meta) {
+  acc[meta.id] = meta.slug;
+  return acc;
+}, {});
+
+/** Accept a study id or a shareable procedure slug. */
+export function resolveStudyId(raw) {
+  if (!raw) return null;
+  if (STUDY_META_BY_ID[raw]) return raw;
+  if (STUDY_ID_BY_SLUG[raw]) return STUDY_ID_BY_SLUG[raw];
+  return null;
+}
+
+/** Path under /tasks/ for a procedure, e.g. "novel-object-exploration/". */
+export function procedureSlugPath(studyId) {
+  const slug = STUDY_SLUG_BY_ID[studyId];
+  return slug ? slug + "/" : "";
+}
 
 export const STUDY_CATEGORIES = [
   { id: "in-person", label: "In-person tasks" },

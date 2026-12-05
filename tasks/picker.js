@@ -3,17 +3,26 @@
 import {
   STUDY_META,
   STUDY_CATEGORIES,
-  DEFAULT_STUDY_ID
+  DEFAULT_STUDY_ID,
+  STUDY_ID_BY_SLUG,
+  resolveStudyId
 } from "./study-meta.js";
 
 const host = document.querySelector("[data-study-tabs]");
 const simBand = document.getElementById("task-simulation");
 
-const validIds = STUDY_META.map(function (m) {
-  return m.id;
-});
-const param = new URLSearchParams(window.location.search).get("study");
-const initialId = validIds.indexOf(param) !== -1 ? param : DEFAULT_STUDY_ID;
+function studyIdFromPath() {
+  const parts = window.location.pathname.replace(/\/+$/, "").split("/");
+  const last = parts[parts.length - 1] || "";
+  if (last === "tasks" || last === "") return null;
+  return STUDY_ID_BY_SLUG[last] || null;
+}
+
+const fromSlugAttr = document.documentElement.getAttribute("data-study-slug");
+const fromPath = studyIdFromPath();
+const fromQuery = resolveStudyId(new URLSearchParams(window.location.search).get("study"));
+const initialId =
+  resolveStudyId(fromSlugAttr) || fromPath || fromQuery || DEFAULT_STUDY_ID;
 
 const buttons = {};
 const thumbs = {};

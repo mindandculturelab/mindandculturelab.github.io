@@ -8,7 +8,7 @@ The Mind & Culture Lab studies how culture shapes cognitive development. The lab
 
 The site is a static collection of HTML, CSS, and JavaScript. GitHub Pages publishes the `main` branch. The browser does the work that a server would otherwise do: it fetches a catalog of studies, fetches the JSON table for the study the visitor is looking at, filters that table, and draws the figures from the rows that remain. Nothing is pre-aggregated, and nothing is queried from a database.
 
-Fifteen studies are in the catalog. Eight of them have an interactive data explorer backed by a checked-in JSON table. Ten have a 3D procedure. Seven studies are still in data collection. Their pages say so, and they do not pretend to have a results table. Where a 3D procedure exists, the study page and the data page link to `/tasks/?study=<id>`, so the button opens that study rather than a default one.
+Fifteen studies are in the catalog. Eight of them have an interactive data explorer backed by a checked-in JSON table. Ten have a 3D procedure. Seven studies are still in data collection. Their pages say so, and they do not pretend to have a results table. Where a 3D procedure exists, the study page and the data page link to `/tasks/<slug>/`, so the button opens that study rather than a default one.
 
 Two kinds of files sit next to each published study, and they are not the same thing. `studies/<id>/files/` holds the deposit that accompanies the paper: CSV or spreadsheet, R or Python analysis scripts, and PDFs. The website does not chart those files. `studies/<id>/data/` holds the narrower JSON table the explorer actually reads, plus a small config that says which filters, columns, and figures to draw. Editing a deposited CSV does not change a chart. The serving table has to be updated on its own.
 
@@ -44,7 +44,7 @@ Three planes share the catalog and otherwise stay separate.
 
 **Data.** `data/studies.json` is the registry. The data browser, the study index, the topic directory, and the globe all read it. An explorer page then fetches only its own serving table and redraws when a filter changes. Figures are computed in the browser from the rows that pass.
 
-**Procedures.** `/tasks/` renders a picker immediately, then dynamically imports the one scene module named by `?study=`. Unknown ids fall back to the coordination study. Scene modules share geometry helpers in `tasks/scene-kit.js` and do not import one another.
+**Procedures.** `/tasks/` renders a picker immediately, then dynamically imports the one scene module named by the path slug (or legacy `?study=`). Unknown slugs fall back to the coordination study. Scene modules share geometry helpers in `tasks/scene-kit.js` and do not import one another.
 
 The paper deposit never feeds a chart directly. There is no script in this repo that rebuilds a serving table from a CSV.
 
@@ -92,7 +92,7 @@ The live transform is in the browser, on the rows that passed the filters. Each 
 
 The shape of the system is the Architecture section above: HTML pages, the two catalogs, the serving tables, the paper deposits, and one procedure module loaded on demand.
 
-Orchestration is the order of a deploy and the order of a page load. Pushing `main` is the release. GitHub Pages publishes that tree as static files. An explorer page then runs in a fixed order: `config.js` assigns `window.STUDY_EXPLORER_CONFIG`, `study-explorer.js` starts, `fetch` loads the JSON, and a filter change calls `computeStats` and `renderCharts`. On `/tasks/`, [tasks/procedure.js](tasks/procedure.js) reads `?study=` and dynamic-imports that one scene module. A workflow engine is the wrong tool here. Releases are infrequent, a person checks the serving table before it is committed, and no job has to run on a clock.
+Orchestration is the order of a deploy and the order of a page load. Pushing `main` is the release. GitHub Pages publishes that tree as static files. An explorer page then runs in a fixed order: `config.js` assigns `window.STUDY_EXPLORER_CONFIG`, `study-explorer.js` starts, `fetch` loads the JSON, and a filter change calls `computeStats` and `renderCharts`. On `/tasks/`, [tasks/procedure.js](tasks/procedure.js) reads the procedure slug from the path (or a legacy `?study=` id/slug) and dynamic-imports that one scene module. A workflow engine is the wrong tool here. Releases are infrequent, a person checks the serving table before it is committed, and no job has to run on a clock.
 
 ### Containerization, CI/CD, and testing
 
@@ -141,7 +141,7 @@ The analysis stack stays with the papers. R, R Markdown, and Python with HDDM li
 | Study chart config | `studies/<id>/data/config.js` | Filters, columns, summary, and figures for one explorer |
 | Serving tables | `studies/<id>/data/records.json` | The rows the explorer charts |
 | Coordination charts | `studies/tsa/data/charts.js` | The one explorer that does not use the shared runtime. It reads `trials.json` |
-| Task picker | `tasks/picker.js`, `tasks/study-meta.js` | Renders the task cards before Three.js finishes loading, and reads `?study=` |
+| Task picker | `tasks/picker.js`, `tasks/study-meta.js` | Renders the task cards before Three.js finishes loading, and resolves the procedure from `/tasks/<slug>/` or a legacy `?study=` param |
 | Procedure host | `tasks/procedure.js` | Loads one scene module, runs the step walkthrough, and snapshots thumbnails |
 | Scene kit | `tasks/scene-kit.js` | Shared table, chair, child, and material helpers |
 | Scene modules | `tasks/scenes-*.js` | One procedure: coordination, dice, trust, inequity, cooperation battery, forgiveness, marble-draw, ladder, novel toy, volcano |
@@ -162,7 +162,7 @@ Open `http://localhost:8765/`. Explorers load JSON with `fetch`, so opening an H
 
 ### What a page does
 
-A study page is static HTML. Its "Experience the procedure in 3D" link, when the study has a modeled procedure, is `/tasks/?study=<id>`. Studies still in collection do not get that link. Data pages for a modeled procedure use the same pattern, with a path relative to `studies/<id>/data/`.
+A study page is static HTML. Its "Experience the procedure in 3D" link, when the study has a modeled procedure, is `/tasks/<slug>/`. Studies still in collection do not get that link. Data pages for a modeled procedure use the same pattern, with a path relative to `studies/<id>/data/`.
 
 An explorer page loads `config.js`, then `assets/js/study-explorer.js`. The config sets `window.STUDY_EXPLORER_CONFIG`. The explorer fetches `records.json` (or the URL in `dataUrl`), keeps the parsed rows, and on each filter change calls the config's `computeStats` and `renderCharts` with the rows that passed. Helpers passed into chart code are `meanOf`, `statsOf` (mean and a 1.96·SE interval), `countValid`, `formatPct`, `formatNum`, `renderBarChart`, `renderLineGridChart`, `renderMarkedLines`, `renderScatter`, and `renderStrip`.
 
@@ -176,7 +176,7 @@ studies/<id>/files/        deposited inputs: CSV, R, Python, PDF
 studies/<id>/data/         serving table + chart config the site renders
 ```
 
-`data/studies.json` is the registry. A study with an open explorer sets `"explorer": "data/"`. Downloads on the study page are the `downloads` array, which points at files under `studies/<id>/files/`. `"procedure"` is the path into `/tasks/?study=<id>` when a walkthrough exists.
+`data/studies.json` is the registry. A study with an open explorer sets `"explorer": "data/"`. Downloads on the study page are the `downloads` array, which points at files under `studies/<id>/files/`. `"procedure"` is the path into `/tasks/<slug>/` when a walkthrough exists.
 
 `studies/<id>/files/` is the paper deposit: the CSV (or xlsx) the analysis script reads, plus that script. These files are not loaded by the website.
 
@@ -231,7 +231,7 @@ Each object in `data/studies.json` → `studies` has:
 | `ageLabel`, `ageMin`, `ageMax`, `ranges` | Age coverage. `ranges` is the structured form; an open upper bound is `"max": null` |
 | `downloads` | `{ "label", "href" }` links, relative to the study page |
 | `explorer` | `"data/"` when an explorer exists, otherwise omitted |
-| `procedure` | Path into `/tasks/?study=<id>` when a 3D walkthrough exists |
+| `procedure` | Path into `/tasks/<slug>/` when a 3D walkthrough exists |
 | `citation` | Paper citation, or `null` when the study is still in collection |
 
 `data/sites.json` is a separate registry: site id, display name, `lat`/`lng`, `sampleN`, and `studyIds` pointing at catalog ids. `sampleN` is a site total stored on the site record. It is not computed from the serving tables.
@@ -244,7 +244,7 @@ Seven studies are in the catalog without a serving table: `has`, `search`, `true
 2. Write `studies/<id>/data/records.json` as an array, or `{ "records", "meta" }`, at the grain you want to chart. Do not point the explorer at the raw CSV. The loader only fetches JSON.
 3. Write `studies/<id>/data/config.js`. Set `filters`, `columns`, `summaryText`, `computeStats`, and `renderCharts`.
 4. Add `studies/<id>/data/index.html` using an existing explorer page as the shell. It must load `config.js` and then `assets/js/study-explorer.js`.
-5. Set `"explorer": "data/"` on the catalog record. If a 3D procedure exists, set `"procedure"` to the `/tasks/?study=<id>` path as well.
+5. Set `"explorer": "data/"` on the catalog record. If a 3D procedure exists, set `"procedure"` to the `/tasks/<slug>/` path as well.
 6. If the study should appear on the globe, add its id to the relevant `studyIds` in `data/sites.json`.
 
 Chart code should compute from the rows it is given. Hard-coded percentages drift the moment a filter changes.
@@ -258,7 +258,7 @@ Chart code should compute from the rows it is given. Hard-coded percentages drif
 | `/data/topics/` | Catalog, filtered by keyword. `/explore/` redirects here |
 | `/studies/<id>/` | Study page. Downloads come from the catalog |
 | `/studies/<id>/data/` | `records.json` or, for TSA, `trials.json` |
-| `/tasks/?study=<id>` | One procedure module |
+| `/tasks/<slug>/` | One procedure module (e.g. `/tasks/novel-object-exploration/`) |
 | `/sites/` | `data/sites.json` and `data/studies.json` |
 | `/participate/` | How to take part, in Durham and online |
 

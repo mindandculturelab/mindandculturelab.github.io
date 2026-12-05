@@ -186,7 +186,7 @@ if (!stage) {
     dragging = false;
     const shift = Math.hypot(event.clientX - downX, event.clientY - downY);
     if (movedDist < 7 && shift < 7) {
-      window.location.href = "tasks/?study=tsa";
+      window.location.href = "tasks/pure-coordination/";
     }
     autoSpin = reduceMotion ? 0 : 0.14;
   });

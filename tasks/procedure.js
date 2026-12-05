@@ -1,5 +1,6 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 import { makeWoodTexture } from "./scene-kit.js";
+import { STUDY_SLUG_BY_ID, STUDY_ID_BY_SLUG } from "./study-meta.js";
 
 const PROCEDURE_LOADERS = {
   tsa: function () {
@@ -717,10 +718,24 @@ function buildStepPills() {
 let pendingTaskParam = new URLSearchParams(window.location.search).get("task");
 let taskButtons = {};
 
+function tasksDirectoryPath() {
+  const trimmed = window.location.pathname
+    .replace(/\/index\.html$/i, "/")
+    .replace(/\/+$/, "");
+  const parts = trimmed.split("/");
+  const last = parts[parts.length - 1] || "";
+  if (STUDY_ID_BY_SLUG[last]) parts.pop();
+  if (!parts.length || parts[parts.length - 1] === "") parts.push("tasks");
+  return parts.join("/") + "/";
+}
+
 function syncUrl() {
   if (!(window.history && window.history.replaceState)) return;
+  const slug = STUDY_SLUG_BY_ID[activeProc.id];
+  if (!slug) return;
   const url = new URL(window.location.href);
-  url.searchParams.set("study", activeProc.id);
+  url.pathname = tasksDirectoryPath() + slug + "/";
+  url.searchParams.delete("study");
   const taskId =
     activeProc.taskViews && typeof activeProc.getTaskView === "function"
       ? activeProc.getTaskView()
@@ -730,7 +745,7 @@ function syncUrl() {
   } else {
     url.searchParams.delete("task");
   }
-  window.history.replaceState({}, "", url.toString());
+  window.history.replaceState({}, "", url.pathname + url.search + url.hash);
 }
 
 function markTaskView(id) {
@@ -1059,13 +1074,13 @@ function renderFrame(snapCamera) {
   renderer.render(scene, camera);
 }
 
-// Initialize from a click made before this module loaded, else ?study=<id>
-const initialParam = new URLSearchParams(window.location.search).get("study");
-const startId = picker.pendingId || picker.initialId || initialParam || "tsa";
+// Initialize from a click made before this module loaded, else path slug / ?study=
+const startId = picker.pendingId || picker.initialId || "tsa";
 picker.onSelect = function (id) {
   selectProcedure(id, true);
 };
-selectProcedure(startId, Boolean(picker.pendingId));
+// Always write the shareable /tasks/<slug>/ URL (covers legacy ?study= links too).
+selectProcedure(startId, true);
 picker.pendingId = null;
 window.__dbg = { scene, camera, renderer, procMap, getActive: () => activeProc };
 

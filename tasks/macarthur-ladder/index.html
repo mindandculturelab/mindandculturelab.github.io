@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-study-slug="macarthur-ladder">
+  <head>
+    <base href="../" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MacArthur Ladder — Mind &amp; Culture Lab</title>
+    <meta name="description" content="Interactive 3D walkthroughs of experimental tasks across eight Mind &amp; Culture Lab studies, modeled directly after published apparatus diagrams." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://mindandculturelab.github.io/tasks/macarthur-ladder/" />
+    <meta property="og:title" content="Experience our tasks in 3D — Mind &amp; Culture Lab" />
+    <meta property="og:description" content="Inspect 3D apparatuses, click objects to see how they work, and watch trial animations across eight developmental and cross-cultural studies." />
+    <meta property="og:url" content="https://mindandculturelab.github.io/tasks/macarthur-ladder/" />
+    <meta property="og:image" content="https://mindandculturelab.github.io/assets/images/og-image.svg" />
+    <meta name="theme-color" content="#3d7a56" />
+    <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../assets/images/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="shortcut icon" href="../favicon.ico" />
+    <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" sizes="180x180" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/styles.css" />
+    <link rel="stylesheet" href="./search-flat.css" />
+    <script src="../site-config.js"></script>
+    <script src="../assets/js/apply-site-url.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="logo" href="../index.html">
+          <img src="../assets/images/maclab-mark.png" alt="" width="280" height="254" />
+          <span class="logo-lockup">
+            <span class="logo-name">Mind &amp; Culture Lab</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav id="site-nav" class="site-nav" data-nav aria-label="Primary">
+          <a href="../data/">Data</a>
+          <a href="./" aria-current="page">Tasks</a>
+          <a href="../sites/">Testing Sites</a>
+          <a href="../index.html#about">About</a>
+          <a href="../index.html#contact">Contact</a>
+          <a class="nav-participate" href="../participate/">Participate</a>
+          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Site <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+      <div class="stripe" aria-hidden="true"></div>
+    </header>
+    <main id="main">
+      <section class="hero wrap experience-page-hero">
+        <h1>Experience our tasks in 3D</h1>
+      </section>
+
+      <section class="wrap section experience-picker-section">
+        <div class="procedure-picker" data-study-tabs aria-label="Study tasks"></div>
+      </section>
+
+      <section class="experience-sim-band is-loading" id="task-simulation" aria-label="Full 3D task simulation">
+        <div class="wrap section experience-sim-inner">
+          <div class="experience-sim-header">
+            <div class="experience-sim-heading">
+              <p class="panel-kicker experience-sim-kicker" data-sim-kicker hidden></p>
+              <h2 class="experience-sim-title" data-sim-title>Task</h2>
+              <p class="experience-sim-study">
+                <a data-study-link href="../studies/">Study</a>
+              </p>
+            </div>
+          </div>
+          <div class="experience-taskviews" data-task-views hidden>
+            <div class="experience-taskviews-head">
+              <button class="button" type="button" data-walk-start>
+                <span aria-hidden="true">▶</span> Walk through the procedure
+              </button>
+              <p class="experience-taskviews-or">or click a card to see just that task</p>
+            </div>
+            <div class="experience-taskviews-buttons" role="group" aria-label="Choose a task" data-task-view-buttons></div>
+          </div>
+          <div class="experience-controls">
+            <div class="experience-steps" role="navigation" aria-label="Procedure steps" data-steps></div>
+          </div>
+          <div class="experience">
+            <div class="experience-visual">
+              <div class="experience-stage" data-stage>
+                <div class="search-flat-host" data-search-flat-host aria-hidden="true"></div>
+                <p class="experience-loading" role="status">Loading 3D task…</p>
+              </div>
+              <p class="experience-hint">Drag to rotate · Scroll to zoom</p>
+            </div>
+            <aside class="experience-panel" aria-live="polite">
+              <div class="experience-panel-scroll">
+                <p class="panel-kicker" data-kicker></p>
+                <div class="experience-progress" aria-hidden="true"><span data-progress></span></div>
+                <h2 data-title></h2>
+                <p data-body></p>
+                <div class="experience-inspect" data-inspect hidden>
+                  <div class="experience-inspect-head">
+                    <strong data-inspect-title>Apparatus detail</strong>
+                    <button class="experience-inspect-close" type="button" data-inspect-close>Back to step</button>
+                  </div>
+                  <p data-inspect-body></p>
+                </div>
+                <p class="experience-why"><strong>Why this design. </strong><span data-why></span></p>
+              </div>
+              <div class="experience-panel-foot">
+                <button class="experience-replay" type="button" data-play-anim>
+                  <span aria-hidden="true">▶</span>
+                  <span data-play-label>Replay</span>
+                </button>
+                <div class="experience-nav">
+                  <button class="button button-secondary" type="button" data-prev>Previous</button>
+                  <button class="button" type="button" data-next>Next</button>
+                  <a class="button experience-explore" data-explore-data href="#" hidden>Explore the data</a>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <p class="footer-title">© <span data-year>2026</span> Mind &amp; Culture Lab · Duke University</p>
+          <p class="footer-sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</p>
+          <p class="footer-contact">
+            <a href="mailto:dukemaclab@gmail.com">dukemaclab@gmail.com</a>
+            <span aria-hidden="true"> · </span>
+            <a href="../index.html#contact">Contact</a>
+          </p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="../data/">Data</a>
+          <a href="../tasks/">Tasks</a>
+          <a href="../sites/">Testing Sites</a>
+          <a href="../data/researchers/">Researchers</a>
+          <a href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Website ↗</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="../assets/js/main.js"></script>
+    <script type="module" src="picker.js"></script>
+    <script type="module">
+      import("./procedure.js").catch(function () {
+        var band = document.getElementById("task-simulation");
+        var note = document.querySelector(".experience-loading");
+        if (band) band.classList.remove("is-loading");
+        if (note) {
+          note.style.display = "grid";
+          note.textContent = "The 3D task could not start. Refresh the page to try again.";
+        }
+      });
+    </script>
+  </body>
+</html>
