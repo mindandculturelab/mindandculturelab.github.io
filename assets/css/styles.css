@@ -3589,7 +3589,6 @@ main > .section + .contact-band {
   background: #ffffff;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  overflow-anchor: none;
   scroll-margin-top: 5.5rem;
 }
 
@@ -3600,6 +3599,12 @@ main > .section + .contact-band {
 .experience-sim-inner {
   padding-top: 1.8rem;
   padding-bottom: 2.4rem;
+  /* Reserve space so clearing .is-loading does not shove the viewport. */
+  min-height: 34rem;
+}
+
+.experience-sim-band.is-loading .experience-panel {
+  min-height: 18rem;
 }
 
 /* Task cards (e.g. study overview + each task of the cooperation battery) */

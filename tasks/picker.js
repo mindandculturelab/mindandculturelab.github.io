@@ -118,23 +118,3 @@ if (host) {
 }
 
 window.experiencePicker = picker;
-
-// Jump to the 3D band early on deep links (before Three.js finishes), so phones
-// don't stay stuck at the hero if module load is slow.
-if (picker.deepLinked && simBand) {
-  const jump = function () {
-    try {
-      simBand.scrollIntoView({ behavior: "auto", block: "start" });
-    } catch (err) {
-      simBand.scrollIntoView(true);
-    }
-    const top = simBand.getBoundingClientRect().top + window.pageYOffset;
-    const header = document.querySelector(".site-header");
-    const offset = header ? header.getBoundingClientRect().height : 0;
-    window.scrollTo(0, Math.max(0, top - offset - 8));
-  };
-  jump();
-  [50, 200, 500].forEach(function (ms) {
-    setTimeout(jump, ms);
-  });
-}

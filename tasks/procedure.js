@@ -737,28 +737,31 @@ function tasksDirectoryPath() {
   return parts.join("/") + "/";
 }
 
-function scrollToSimulation(behavior) {
-  if (!simBand) return;
-  const mode = behavior || "auto";
-  try {
-    simBand.scrollIntoView({ behavior: mode, block: "start" });
-  } catch (err) {
-    simBand.scrollIntoView(true);
-  }
-  // iOS often ignores a single scrollIntoView during/after replaceState; pin with scrollTo.
+function simulationScrollTargetY() {
+  if (!simBand) return 0;
   const top = simBand.getBoundingClientRect().top + window.pageYOffset;
   const header = document.querySelector(".site-header");
   const offset = header ? header.getBoundingClientRect().height : 0;
-  window.scrollTo(0, Math.max(0, top - offset - 8));
+  return Math.max(0, top - offset - 8);
 }
 
-function scheduleScrollToSimulation(behavior) {
-  scrollToSimulation(behavior);
-  // Retry after layout/WebGL settle — mobile Safari frequently resets scroll on load.
-  [50, 150, 400, 900].forEach(function (ms) {
+function scrollToSimulation() {
+  if (!simBand) return;
+  window.scrollTo(0, simulationScrollTargetY());
+}
+
+function simulationNeedsScroll() {
+  if (!simBand) return false;
+  return Math.abs(window.pageYOffset - simulationScrollTargetY()) > 40;
+}
+
+/** One settled deep-link scroll after the sim is ready (no multi-retry bounce). */
+function scheduleScrollToSimulation() {
+  requestAnimationFrame(function () {
+    scrollToSimulation();
     setTimeout(function () {
-      scrollToSimulation("auto");
-    }, ms);
+      if (simulationNeedsScroll()) scrollToSimulation();
+    }, 100);
   });
 }
 
@@ -913,12 +916,11 @@ function presentProcedure(nextProc, updateUrl) {
     if (activeProc === nextProc && stepIndex === 0) snapshotActiveThumb();
     warmRemainingThumbs();
   });
-  // Deep links (/tasks/<slug>/, legacy ?study=, or #task-simulation) jump to the 3D band.
+  // Deep links (/tasks/<slug>/, legacy ?study=, or #task-simulation) jump to the 3D band
+  // once after the sim is ready — avoids stacked retry scrolls while layout settles.
   if (!didInitialSimScroll && picker.deepLinked) {
     didInitialSimScroll = true;
-    requestAnimationFrame(function () {
-      scheduleScrollToSimulation("auto");
-    });
+    scheduleScrollToSimulation();
   }
 }
 
