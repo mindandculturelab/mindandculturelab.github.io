@@ -21,6 +21,7 @@ function studyIdFromPath() {
 const fromSlugAttr = document.documentElement.getAttribute("data-study-slug");
 const fromPath = studyIdFromPath();
 const fromQuery = resolveStudyId(new URLSearchParams(window.location.search).get("study"));
+const fromHash = window.location.hash === "#task-simulation";
 const initialId =
   resolveStudyId(fromSlugAttr) || fromPath || fromQuery || DEFAULT_STUDY_ID;
 
@@ -31,6 +32,8 @@ const picker = {
   initialId: initialId,
   selectedId: initialId,
   pendingId: null,
+  // Path slug, data-study-slug, ?study=, or #task-simulation → jump to the 3D band.
+  deepLinked: Boolean(fromSlugAttr || fromPath || fromQuery || fromHash),
   buttons: buttons,
   thumbs: thumbs,
   onSelect: null,

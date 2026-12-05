@@ -68,7 +68,7 @@
           "href": "https://github.com/alissarivero/SEARCH-App"
         }
       ],
-      "procedure": "../../tasks/volcano-escape/",
+      "procedure": "../../tasks/volcano-escape/#task-simulation",
       "citation": "Rivero, A., Deus, C., Pitt, B., & Amir, D. Goals shape children's explore-exploit tendencies."
     },
     {
@@ -191,7 +191,7 @@
       "figures": [],
       "downloads": [],
       "citation": null,
-      "procedure": "../../tasks/novel-object-exploration/"
+      "procedure": "../../tasks/novel-object-exploration/#task-simulation"
     },
     {
       "id": "directive-adults",
@@ -277,7 +277,7 @@
         }
       ],
       "explorer": "data/",
-      "procedure": "../../tasks/pure-coordination/",
+      "procedure": "../../tasks/pure-coordination/#task-simulation",
       "citation": "Rivero, A., Vasil, J., & Tomasello, M. (2026). Two- and three-year-olds coordinate decisions in dyads and triads. Child Development. https://doi.org/10.1093/chidev/aacag167"
     },
     {
@@ -345,7 +345,7 @@
         }
       ],
       "explorer": "data/",
-      "procedure": "../../tasks/epistemic-uncertainty/",
+      "procedure": "../../tasks/epistemic-uncertainty/#task-simulation",
       "citation": "Smith, J. M., Mohamadpour, H., Engelmann, J., Davis, H. E., Krieger, J., Sørensen, B. G., Koster, J., Heysieattalab, S., & Amir, D. (2025). No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures. Developmental Science, 28, e70078. https://doi.org/10.1111/desc.70078"
     },
     {
@@ -419,7 +419,7 @@
         }
       ],
       "explorer": "data/",
-      "procedure": "../../tasks/cooperation-battery/",
+      "procedure": "../../tasks/cooperation-battery/#task-simulation",
       "citation": "Amir, D., Ahl, R. E., Jordan, M. R., Bolotin, H., Bogese, M., González, G. T., Callaghan, T., Sugiyama, L. S., Kabatabazi, J., Otali, E., Tusiime, P., Bangayan, S., Snodgrass, J. J., & McAuliffe, K. (2025). The emergence of cooperative behaviors, norms, and strategies across five diverse societies. Science Advances, 11, eadw9995. https://doi.org/10.1126/sciadv.adw9995"
     },
     {
@@ -466,7 +466,7 @@
         }
       ],
       "explorer": "data/",
-      "procedure": "../../tasks/trust-apparatus/",
+      "procedure": "../../tasks/trust-apparatus/#task-simulation",
       "citation": "Amir, D., Parsons, W. S., Ahl, R. E., & McAuliffe, K. (2021). Trustworthiness is distinct from generosity in children. Developmental Psychology, 57(8), 1318–1324. https://doi.org/10.1037/dev0001214"
     },
     {
@@ -512,7 +512,7 @@
         }
       ],
       "explorer": "data/",
-      "procedure": "../../tasks/forgiveness-task/",
+      "procedure": "../../tasks/forgiveness-task/#task-simulation",
       "citation": "Amir, D., Ahl, R. E., Parsons, W. S., & McAuliffe, K. (2021). Children are more forgiving of accidental harms across development. Journal of Experimental Child Psychology, 205, 105081. https://doi.org/10.1016/j.jecp.2020.105081"
     },
     {
@@ -573,7 +573,7 @@
         }
       ],
       "explorer": "data/",
-      "procedure": "../../tasks/inequity-game/",
+      "procedure": "../../tasks/inequity-game/#task-simulation",
       "citation": "Amir, D., Melnikoff, D., Warneken, F., Blake, P. R., Corbit, J., Callaghan, T. C., Barry, O., Bowie, A., Kleutsch, L., Kramer, K. L., Ross, E., Vongsachang, H., Wrangham, R., & McAuliffe, K. (2023). Computational signatures of inequity aversion in children across seven societies. Journal of Experimental Psychology: General, 152(8), 2361–2373. https://doi.org/10.1037/xge0001385"
     },
     {
@@ -639,7 +639,7 @@
         }
       ],
       "explorer": "data/",
-      "procedure": "../../tasks/marble-draw/",
+      "procedure": "../../tasks/marble-draw/#task-simulation",
       "citation": "Amir, D., Jordan, M. R., McAuliffe, K., Valeggia, C. R., Sugiyama, L. S., Bribiescas, R. G., Snodgrass, J. J., & Dunham, Y. (2020). The developmental origins of risk and time preferences across diverse societies. Journal of Experimental Psychology: General, 149(4), 651–661. https://doi.org/10.1037/xge0000675"
     },
     {
@@ -701,7 +701,7 @@
         }
       ],
       "explorer": "data/",
-      "procedure": "../../tasks/macarthur-ladder/",
+      "procedure": "../../tasks/macarthur-ladder/#task-simulation",
       "citation": "Amir, D., Valeggia, C. R., Srinivasan, M., Sugiyama, L. S., & Dunham, Y. (2019). Measuring subjective social status in children of diverse societies. PLOS ONE, 14(12), e0226550. https://doi.org/10.1371/journal.pone.0226550"
     }
   ]

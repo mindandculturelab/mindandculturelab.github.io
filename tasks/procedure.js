@@ -199,6 +199,7 @@ const picker = window.experiencePicker || {
 const tabButtons = picker.buttons;
 const tabThumbs = picker.thumbs;
 const simBand = document.getElementById("task-simulation");
+let didInitialSimScroll = false;
 
 function setThumbExtrasVisible(root, visible) {
   root.traverse(function (obj) {
@@ -729,6 +730,11 @@ function tasksDirectoryPath() {
   return parts.join("/") + "/";
 }
 
+function scrollToSimulation(behavior) {
+  if (!simBand) return;
+  simBand.scrollIntoView({ behavior: behavior || "auto", block: "start" });
+}
+
 function syncUrl() {
   if (!(window.history && window.history.replaceState)) return;
   const slug = STUDY_SLUG_BY_ID[activeProc.id];
@@ -745,6 +751,7 @@ function syncUrl() {
   } else {
     url.searchParams.delete("task");
   }
+  url.hash = "task-simulation";
   window.history.replaceState({}, "", url.pathname + url.search + url.hash);
 }
 
@@ -879,6 +886,13 @@ function presentProcedure(nextProc, updateUrl) {
     if (activeProc === nextProc && stepIndex === 0) snapshotActiveThumb();
     warmRemainingThumbs();
   });
+  // Deep links (/tasks/<slug>/, legacy ?study=, or #task-simulation) jump to the 3D band.
+  if (!didInitialSimScroll && picker.deepLinked) {
+    didInitialSimScroll = true;
+    requestAnimationFrame(function () {
+      scrollToSimulation("auto");
+    });
+  }
 }
 
 function selectProcedure(studyId, updateUrl) {

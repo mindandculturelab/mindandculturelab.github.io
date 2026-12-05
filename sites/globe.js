@@ -347,7 +347,7 @@ function selectSite(id, fromUser) {
         if (!meta || !meta.tabName) return null;
         return {
           label: meta.tabName,
-          href: "../tasks/" + (STUDY_SLUG_BY_ID[sid] || sid) + "/",
+          href: "../tasks/" + (STUDY_SLUG_BY_ID[sid] || sid) + "/#task-simulation",
           extra:
             study && study.explorer
               ? {

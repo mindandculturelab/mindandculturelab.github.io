@@ -258,7 +258,7 @@ Chart code should compute from the rows it is given. Hard-coded percentages drif
 | `/data/topics/` | Catalog, filtered by keyword. `/explore/` redirects here |
 | `/studies/<id>/` | Study page. Downloads come from the catalog |
 | `/studies/<id>/data/` | `records.json` or, for TSA, `trials.json` |
-| `/tasks/<slug>/` | One procedure module (e.g. `/tasks/novel-object-exploration/`) |
+| `/tasks/<slug>/` | One procedure module (e.g. `/tasks/novel-object-exploration/#task-simulation`) |
 | `/sites/` | `data/sites.json` and `data/studies.json` |
 | `/participate/` | How to take part, in Durham and online |
 
