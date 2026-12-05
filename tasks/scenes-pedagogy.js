@@ -311,7 +311,6 @@ export function buildPedagogyProcedure() {
   const toyGoal = toyShelf.clone();
   toy.position.copy(toyShelf);
 
-  const phonePlay = window.matchMedia("(pointer: coarse)").matches;
   const video = document.createElement("video");
   video.src = "../studies/peers-double-edged-sword/files/explore-adult.mp4";
   video.preload = "auto";
@@ -319,13 +318,13 @@ export function buildPedagogyProcedure() {
   video.setAttribute("playsinline", "");
   video.setAttribute("webkit-playsinline", "");
   video.controls = false;
-  // Phones block an unmuted clip, and a display:none video never paints into the iPad.
-  if (phonePlay) {
-    video.muted = true;
-    video.setAttribute("muted", "");
-  }
+  video.muted = false;
+  video.removeAttribute("muted");
+  // Keep a tiny on-screen element so the phone will paint frames into the VideoTexture.
   video.style.cssText = "position:fixed;left:0;top:0;width:8px;height:8px;opacity:0.02;pointer-events:none;z-index:-1;";
   document.body.appendChild(video);
+  let videoWantsSound = true;
+  let gesturePlayPending = false;
   const videoTex = new THREE.VideoTexture(video);
   videoTex.colorSpace = THREE.SRGBColorSpace;
   videoTex.generateMipmaps = false;
@@ -363,33 +362,65 @@ export function buildPedagogyProcedure() {
     adultStart = null;
   }
 
-  function beginAdult() {
-    if (stepIndex !== 1) return;
-    if (video.readyState >= 2 && video.currentTime > 0.05) {
+  function unlockAdultSound() {
+    videoWantsSound = true;
+    video.muted = false;
+    video.removeAttribute("muted");
+  }
+
+  function beginAdult(fromGesture) {
+    if (stepIndex !== 0) return;
+    if (fromGesture) {
+      gesturePlayPending = true;
+      unlockAdultSound();
+    }
+    const treatAsGesture = fromGesture || gesturePlayPending;
+    // Seeking before play() can drop the user-gesture unlock on iOS. Only rewind
+    // when we are already allowed to make noise, or when the clip is mid-way.
+    if (video.readyState >= 2 && video.currentTime > 0.05 && (treatAsGesture || !video.muted)) {
       try { video.currentTime = 0; } catch (err) { /* not seekable yet */ }
     }
+    if (videoWantsSound) {
+      video.muted = false;
+      video.removeAttribute("muted");
+    }
     const pending = video.play();
-    if (pending && pending.catch) {
-      pending.catch(function () {
-        if (stepIndex !== 1) return;
-        video.muted = true;
-        video.setAttribute("muted", "");
-        video.play().catch(function () {});
+    if (pending && pending.then) {
+      pending.then(function () {
+        if (!video.muted) gesturePlayPending = false;
+      }).catch(function (err) {
+        if (stepIndex !== 0) return;
+        const name = err && err.name;
+        // NotAllowedError: browser blocked sound. Anything else (not ready yet) keeps
+        // wanting sound so a later Play tap or loadeddata retry can still unmute.
+        if (name === "NotAllowedError") {
+          gesturePlayPending = false;
+          videoWantsSound = false;
+          video.muted = true;
+          video.setAttribute("muted", "");
+          video.play().catch(function () {});
+          return;
+        }
+        if (video.readyState >= 2) {
+          video.play().catch(function () {});
+        }
       });
     }
   }
 
-  function showAdult() {
+  function showAdult(fromGesture) {
     stopAdultPending();
     if (!video.parentNode) document.body.appendChild(video);
     screenMat.map = videoTex;
     screenMat.needsUpdate = true;
-    // Call play inside the tap. A later loadeddata callback is not a user gesture on a phone.
-    beginAdult();
+    // Prefer play() inside a tap. A later loadeddata callback is not a gesture,
+    // but we keep gesturePlayPending so a tap that raced ahead of loadeddata still
+    // retries unmuted once frames are ready when the stack is still user-driven.
+    beginAdult(fromGesture);
     if (video.readyState < 2) {
       adultStart = function () {
         adultStart = null;
-        beginAdult();
+        beginAdult(gesturePlayPending);
       };
       video.addEventListener("loadeddata", adultStart, { once: true });
     }
@@ -402,12 +433,12 @@ export function buildPedagogyProcedure() {
     screenMat.needsUpdate = true;
   }
 
-  function placeLesson() {
+  function placeLesson(fromGesture) {
     const onTable = stepIndex === steps.length - 1;
     toyGoal.copy(onTable ? toyTable : toyShelf);
-    ipad.visible = stepIndex === 1 || stepIndex === 2;
-    if (stepIndex === 1) showAdult();
-    else if (stepIndex === 2) showPeer();
+    ipad.visible = stepIndex === 0 || stepIndex === 1;
+    if (stepIndex === 0) showAdult(fromGesture);
+    else if (stepIndex === 1) showPeer();
     else {
       stopAdultPending();
       if (!video.paused) video.pause();
@@ -582,24 +613,16 @@ export function buildPedagogyProcedure() {
   const ipadCam = { pos: [0.02, 1.28, 0.58], look: [0, 0.84, 0.02] };
   const steps = [
     {
-      short: "1. General setup",
-      title: "The toy is out of reach",
-      badge: "On a high shelf",
-      body: "Children sit at a table, where they can see a toy out of reach. The experimenter says \"Let me see what fun toys I have for you to play with. Ooh, look! This looks fun, but I'm not really sure how the toy works. I think Sam has the same toy, and Sam made a video to tell you about it. Let's watch the video to see what Sam has to say.\"",
-      why: "",
-      camera: { pos: [0.55, 1.7, 1.35], look: [0, 1.45, -0.55] }
-    },
-    {
-      short: "2. Demonstration video",
+      short: "1. Demonstration video",
       title: "A teacher demonstrates the squeaker",
       badge: "On an iPad",
-      body: "Children watch a video of a teacher demonstrating the squeaker function.",
+      body: "Children sit at a table with a toy out of reach and watch a video of a teacher demonstrating the squeaker function. The experimenter says the teacher made a video to tell them about the toy.",
       why: "",
       camera: ipadCam,
       holdCamera: true
     },
     {
-      short: "3. The manipulation",
+      short: "2. The manipulation",
       title: "Peer versus adult instruction",
       badge: "What we manipulated",
       body: "We manipulated whether the teacher was an adult, a peer, or a peer expert. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
@@ -608,7 +631,7 @@ export function buildPedagogyProcedure() {
       holdCamera: true
     },
     {
-      short: "4. Other functions",
+      short: "3. Other functions",
       title: "A mirror, a light, and a piano",
       badge: "Not demonstrated",
       body: "Even though only one function of the toy was taught (the squeaker), the toy also has several, non-obvious functions that can be discovered through exploration: a mirror, a light, and a piano.",
@@ -616,7 +639,7 @@ export function buildPedagogyProcedure() {
       camera: shelfCam
     },
     {
-      short: "5. Free play",
+      short: "4. Free play",
       title: "Up to five minutes with the toy",
       badge: "The experimenter steps away",
       body: "After the video demonstration, the children had up to 5 minutes to freely explore the toy while the experimenter leaves to do work in the corner.",
@@ -638,7 +661,7 @@ export function buildPedagogyProcedure() {
     root: root,
     inspectables: inspectables,
     setCondition: function () {},
-    setStep: function (idx, now) {
+    setStep: function (idx, now, fromGesture) {
       stepIndex = idx;
       squeakPlay = -1;
       lightPlay = -1;
@@ -647,9 +670,8 @@ export function buildPedagogyProcedure() {
       explorePlay = idx === steps.length - 1 ? now : -1;
       exploreMark = -1;
       syncStep();
-      placeLesson();
+      placeLesson(Boolean(fromGesture));
       const labels = [
-        "Try this part",
         "Play the video",
         "Show the still",
         "Try this part",
@@ -662,8 +684,8 @@ export function buildPedagogyProcedure() {
       if (el && showing) el.textContent = label;
     },
     playAction: function (now) {
-      if (stepIndex === 1) showAdult();
-      if (stepIndex === 2) showPeer();
+      if (stepIndex === 0) showAdult(true);
+      if (stepIndex === 1) showPeer();
       if (stepIndex === steps.length - 1) {
         explorePlay = now;
         exploreMark = -1;
@@ -679,7 +701,7 @@ export function buildPedagogyProcedure() {
       if (!video.paused) video.pause();
       restChild();
       syncStep();
-      placeLesson();
+      placeLesson(false);
     },
     unmount: function () {
       stopAdultPending();
@@ -687,7 +709,7 @@ export function buildPedagogyProcedure() {
       if (video.parentNode) video.parentNode.removeChild(video);
     },
     update: function (t) {
-      if (stepIndex === 1 && video.readyState >= 2) videoTex.needsUpdate = true;
+      if (stepIndex === 0 && video.readyState >= 2) videoTex.needsUpdate = true;
       const squeakT = squeakPlay < 0 ? -1 : t - squeakPlay;
       if (squeakT >= 0 && squeakT < 4.4) {
         const cycle = 2.2;

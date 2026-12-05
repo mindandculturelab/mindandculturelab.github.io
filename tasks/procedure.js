@@ -644,7 +644,7 @@ function updateSimTitle() {
   }
 }
 
-function applyStep(idx) {
+function applyStep(idx, fromGesture) {
   stepIndex = idx;
   hideInspectCard(false);
   const st = activeProc.steps[stepIndex];
@@ -669,7 +669,8 @@ function applyStep(idx) {
   if (st.condition && typeof activeProc.setCondition === "function") {
     activeProc.setCondition(st.condition, nowSeconds);
   }
-  activeProc.setStep(stepIndex, nowSeconds);
+  // Pass the click through so media (e.g. unmuted video) can start under a user gesture.
+  activeProc.setStep(stepIndex, nowSeconds, Boolean(fromGesture));
   if (!isFlat2d(activeProc) && activeProc.root && !st.holdCamera) {
     widenCameraToTask(activeProc.root, basePos, lookTarget, stageAspect());
   }
@@ -693,7 +694,7 @@ function buildStepPills() {
     label.textContent = stepRailLabel(st.short);
     b.append(num, label);
     b.addEventListener("click", function () {
-      applyStep(idx);
+      applyStep(idx, true);
     });
     stepsNav.appendChild(b);
     return b;
@@ -888,7 +889,7 @@ playAnimBtn.addEventListener("click", function () {
 
 prevBtn.addEventListener("click", function () {
   if (stepIndex > 0) {
-    applyStep(stepIndex - 1);
+    applyStep(stepIndex - 1, true);
     return;
   }
   const walk = walkNeighbors();
@@ -898,7 +899,7 @@ prevBtn.addEventListener("click", function () {
 nextBtn.addEventListener("click", function () {
   if (!activeProc) return;
   if (stepIndex < activeProc.steps.length - 1) {
-    applyStep(stepIndex + 1);
+    applyStep(stepIndex + 1, true);
     return;
   }
   const walk = walkNeighbors();
