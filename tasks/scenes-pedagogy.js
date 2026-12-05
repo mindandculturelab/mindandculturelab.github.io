@@ -311,8 +311,18 @@ export function buildPedagogyProcedure() {
   const toyGoal = toyShelf.clone();
   toy.position.copy(toyShelf);
 
+  // Resolve against this module URL so slug pages (/tasks/<slug>/) still find the files.
+  const adultVideoUrl = new URL(
+    "../studies/peers-double-edged-sword/files/explore-adult.mp4",
+    import.meta.url
+  ).href;
+  const peerStillUrl = new URL(
+    "../studies/peers-double-edged-sword/files/peer-still.png",
+    import.meta.url
+  ).href;
+
   const video = document.createElement("video");
-  video.src = "../studies/peers-double-edged-sword/files/explore-adult.mp4";
+  video.src = adultVideoUrl;
   video.preload = "auto";
   video.playsInline = true;
   video.setAttribute("playsinline", "");
@@ -331,9 +341,7 @@ export function buildPedagogyProcedure() {
   videoTex.minFilter = THREE.LinearFilter;
   videoTex.magFilter = THREE.LinearFilter;
 
-  const peerTex = new THREE.TextureLoader().load(
-    "../studies/peers-double-edged-sword/files/peer-still.png"
-  );
+  const peerTex = new THREE.TextureLoader().load(peerStillUrl);
   peerTex.colorSpace = THREE.SRGBColorSpace;
 
   const ipad = new THREE.Group();

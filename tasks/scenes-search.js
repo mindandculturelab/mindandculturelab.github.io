@@ -6,7 +6,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 import { STUDY_META_BY_ID } from "./study-meta.js";
 
-const ASSET = "./assets/search/";
+const ASSET = new URL("./assets/search/", import.meta.url).href;
 const HORIZON = 15;
 const START_CELL = 18;
 
