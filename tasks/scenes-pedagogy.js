@@ -659,7 +659,7 @@ export function buildPedagogyProcedure() {
       short: "1. Demonstration video",
       title: "A teacher demonstrates the squeaker",
       badge: "On an iPad",
-      body: "Children sit at a table with a toy out of reach and watch a video of a teacher demonstrating the squeaker function. The experimenter says the teacher made a video to tell them about the toy.",
+      body: "Children sit at a table, where they can see a toy out of reach. The experimenter says \"Let me see what fun toys I have for you to play with. Ooh, look! This looks fun, but I'm not really sure how the toy works. I think Sam has the same toy, and Sam made a video to tell you about it. Let's watch the video to see what Sam has to say.\" Children watch a video of a teacher demonstrating the squeaker function.",
       why: "",
       camera: ipadCam,
       holdCamera: true
