@@ -1698,16 +1698,6 @@ export function buildCoopBatteryProcedure() {
   stationD.add(hBoxBase, hLidPivot, surplusCandies, returnBowl);
   root.add(stationD);
 
-  // Highlight ring moving across the 4 stations
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.25, 0.28, 44),
-    new THREE.MeshBasicMaterial({ color: 0x285c3f, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.set(-0.42, 0.625, 0.16);
-  ring.userData.thumbHide = true;
-  root.add(ring);
-
   // Full Fairness Task scene (people, board, trays, handles) for the single-task Fairness view
   const fairRig = buildFairnessRig();
   root.add(fairRig.group);
@@ -1756,13 +1746,6 @@ export function buildCoopBatteryProcedure() {
       function (nowSec) { animStart = nowSec; }
     )
   );
-
-  const stationTargets = [
-    [-0.42, 0.16],
-    [-0.42, -0.22],
-    [0.42, -0.22],
-    [0.42, 0.16]
-  ];
 
   /* ---- Single-task views: one apparatus at a time, centered on the table ---- */
   const soloCam = {
@@ -2290,7 +2273,6 @@ export function buildCoopBatteryProcedure() {
       }
     });
     binC.visible = view.id === "forgiveness";
-    ring.visible = !solo;
     fairRig.group.visible = view.id === "fairness";
     trustRig.group.visible = view.id === "trust";
     honestyRig.group.visible = view.id === "honesty";
@@ -2322,8 +2304,6 @@ export function buildCoopBatteryProcedure() {
       activeRig().setStepState(st);
       return;
     }
-    const tgt = stationTargets[st.station || 0];
-    ring.position.set(tgt[0], 0.625, tgt[1]);
     if (view.id === "all") {
       hLidPivot.rotation.x = stepIndex === 2 ? -0.95 : -0.35;
       surplusCandies.visible = true;
@@ -2396,10 +2376,6 @@ export function buildCoopBatteryProcedure() {
       applyPose();
     },
     update: function (t) {
-      const pulse = 1 + Math.sin(t * 3.2) * 0.04;
-      ring.scale.set(pulse, pulse, 1);
-      ring.visible = false;
-
       if (activeRig()) {
         activeRig().update(t);
         return;
@@ -2409,10 +2385,6 @@ export function buildCoopBatteryProcedure() {
         // Single-task views start partway into the shared timeline so each task animates on its own
         const e = t - animStart + view.animOffset;
         if (e <= view.animEnd) {
-          if (view.id === "all") {
-            const stIdx = Math.min(3, Math.floor((e / 5.2) * 4));
-            ring.position.set(stationTargets[stIdx][0], 0.625, stationTargets[stIdx][1]);
-          }
           hRed.rotation.z = Math.sin(Math.min(1, e / 1.2) * Math.PI) * 0.35;
           bDish.position.x = 0.14 - Math.sin(Math.min(1, Math.max(0, (e - 1.2) / 1.3)) * Math.PI) * 0.2;
           sheetsC.forEach(function (sh, idx) {

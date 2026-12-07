@@ -341,16 +341,6 @@ export function buildTsaProcedure() {
     };
   });
 
-  // Unlock ring around square box
-  const focusRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.28, 0.315, 48),
-    new THREE.MeshBasicMaterial({ color: 0x285c3f, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
-  );
-  focusRing.rotation.x = -Math.PI / 2;
-  focusRing.position.y = 0.623;
-  focusRing.userData.thumbHide = true;
-  root.add(focusRing);
-
   // Micro-animation timers & full key-matching state
   let lidPeekUntil = 0;
   let musicChimeUntil = 0;
@@ -508,7 +498,6 @@ export function buildTsaProcedure() {
       p.child.userData.rightArm.rotation.x = 0;
     });
 
-    focusRing.visible = st.boxVisible;
   }
 
   return {
@@ -560,7 +549,6 @@ export function buildTsaProcedure() {
     playAction: function (nowSec) {
       if (!steps[stepIndex].boxVisible) {
         boxGroup.visible = true;
-        focusRing.visible = true;
       }
       keyMatchStart = nowSec;
     },
@@ -595,7 +583,6 @@ export function buildTsaProcedure() {
         const elapsed = t - keyMatchStart;
         if (elapsed <= 7.6) {
           boxGroup.visible = true;
-          focusRing.visible = true;
 
           // Phase 1: initial placement
           const p1 = Math.min(1, Math.max(0, elapsed / 1.35));
@@ -642,10 +629,8 @@ export function buildTsaProcedure() {
           // Phase 2: Mismatch lock shake (1.45s - 2.65s)
           if (elapsed >= 1.45 && elapsed < 2.65) {
             boxGroup.position.x = Math.sin((elapsed - 1.45) * 34) * 0.014;
-            focusRing.material.color.setHex(palette.coralRed);
           } else {
             boxGroup.position.x = 0;
-            focusRing.material.color.setHex(0x285c3f);
           }
 
           // Phase 3: Peer speech bubbles + east swaps to matching key (2.65s - 4.5s)
@@ -745,10 +730,6 @@ export function buildTsaProcedure() {
         }
       });
 
-      if (focusRing.visible) {
-        const pulse = 1 + Math.sin(t * 3) * 0.035;
-        focusRing.scale.set(pulse, pulse, 1);
-      }
     }
   };
 }
