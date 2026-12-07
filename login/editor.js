@@ -55,6 +55,10 @@
   var uploadLabel = document.getElementById("upload-label");
   var uploadFile = document.getElementById("upload-file");
   var uploadStatus = document.getElementById("upload-status");
+  var copySection = document.getElementById("copy-section");
+  var copyForm = document.getElementById("copy-form");
+  var copyFields = document.getElementById("copy-fields");
+  var copyStatus = document.getElementById("copy-status");
 
   var baseSha = "";
   var catalog = null;
@@ -63,6 +67,32 @@
   var pageHtml = {};
   var publishing = false;
   var loaded = false;
+  var siteCopy = null;
+  var peopleData = null;
+  var walkCopy = {};
+  var WALKTHROUGHS = [
+    { id: "pure-coordination", label: "Walkthrough · Pure Coordination" },
+    { id: "epistemic-uncertainty", label: "Walkthrough · Epistemic Uncertainty" },
+    { id: "trust-apparatus", label: "Walkthrough · Trust Apparatus" },
+    { id: "inequity-game", label: "Walkthrough · Inequity Game" },
+    { id: "cooperation-battery", label: "Walkthrough · Cooperation Battery" },
+    { id: "forgiveness-task", label: "Walkthrough · Forgiveness Task" },
+    { id: "marble-draw", label: "Walkthrough · Marble Draw" },
+    { id: "macarthur-ladder", label: "Walkthrough · MacArthur Ladder" },
+    { id: "novel-object-exploration", label: "Walkthrough · Novel Toy" },
+    { id: "volcano-escape", label: "Walkthrough · Volcano Escape" }
+  ];
+  var SITE_SECTIONS = [
+    { id: "chrome", label: "Navigation & footer" },
+    { id: "home", label: "Home" },
+    { id: "participate", label: "Participate" },
+    { id: "data", label: "Data" },
+    { id: "topics", label: "Topics" },
+    { id: "sites", label: "Testing Sites" },
+    { id: "studies", label: "Studies directory" },
+    { id: "researchers", label: "Researchers" },
+    { id: "tasks", label: "Tasks picker" }
+  ];
 
   function sha256(text) {
     var data = new TextEncoder().encode(text);
@@ -363,25 +393,28 @@
     return catalog.studies.filter(function (study) { return study.id === id; })[0] || null;
   }
 
-  function sectionHtml(title, text) {
+  function sectionHtml(title, text, field) {
     if (!text) return "";
-    return "      <section>\n        <h2>" + esc(title) + "</h2>\n        <p>" + esc(text) + "</p>\n      </section>\n";
+    var inner = field
+      ? "<span data-page-field=\"" + esc(field) + "\">" + esc(text) + "</span>"
+      : esc(text);
+    return "      <section>\n        <h2>" + esc(title) + "</h2>\n        <p>" + inner + "</p>\n      </section>\n";
   }
 
   function studyPage(study, page) {
     var slug = topicId(study.topic);
-    var bits = sectionHtml("Participants", page.participants) + sectionHtml("What was measured", page.measured);
+    var bits = sectionHtml("Participants", page.participants, "participants") + sectionHtml("What was measured", page.measured, "measured");
     var question = page.question
-      ? "    <div class=\"study-question\">\n      <h2>Research question</h2>\n      <p>" + esc(page.question) + "</p>\n    </div>\n"
+      ? "    <div class=\"study-question\">\n      <h2>Research question</h2>\n      <p><span data-page-field=\"question\">" + esc(page.question) + "</span></p>\n    </div>\n"
       : "";
     var soon = page.collecting
-      ? "    <p class=\"study-soon\">This study is still in data collection! Check back soon to see the results.</p>\n"
+      ? "    <p class=\"study-soon\"><span data-page-field=\"soon\">This study is still in data collection! Check back soon to see the results.</span></p>\n"
       : "";
     var bitsBlock = bits
       ? "    <div class=\"study-bits\">\n" + bits + "    </div>\n"
       : "";
     var description = study.name + ". " + study.topic + ". " + agesPhrase(study.ageLabel) + ".";
-    return "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>" + esc(study.name) + " — Mind &amp; Culture Lab</title>\n    <meta name=\"description\" content=\"" + esc(description) + "\" />\n    <meta name=\"robots\" content=\"index, follow\" />\n    <link rel=\"canonical\" href=\"https://mindandculturelab.github.io/studies/" + esc(study.id) + "/\" />\n    <meta property=\"og:title\" content=\"" + esc(study.name) + " — Mind &amp; Culture Lab\" />\n    <meta property=\"og:description\" content=\"" + esc(description) + "\" />\n    <meta property=\"og:url\" content=\"https://mindandculturelab.github.io/studies/" + esc(study.id) + "/\" />\n    <meta property=\"og:image\" content=\"https://mindandculturelab.github.io/assets/images/og-image.svg\" />\n    <meta name=\"theme-color\" content=\"#3d7a56\" />\n    <link rel=\"icon\" href=\"../../assets/images/favicon.svg\" type=\"image/svg+xml\" />\n    <link rel=\"icon\" href=\"../../assets/images/favicon-32.png\" type=\"image/png\" sizes=\"32x32\" />\n    <link rel=\"shortcut icon\" href=\"../../favicon.ico\" />\n    <link rel=\"apple-touch-icon\" href=\"../../assets/images/apple-touch-icon.png\" sizes=\"180x180\" />\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />\n    <link href=\"https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;700&family=Source+Sans+3:wght@400;500;600;700&display=swap\" rel=\"stylesheet\" />\n    <link rel=\"stylesheet\" href=\"../../assets/css/styles.css\" />\n    <script src=\"../../site-config.js\"></script>\n    <script src=\"../../assets/js/apply-site-url.js\"></script>\n  </head>\n  <body>\n    <a class=\"skip-link\" href=\"#main\">Skip to content</a>\n    <header class=\"site-header\">\n      <div class=\"wrap bar\">\n        <a class=\"logo\" href=\"../../index.html\">\n          <img src=\"../../assets/images/maclab-mark.png\" alt=\"\" width=\"280\" height=\"254\" />\n          <span class=\"logo-lockup\">\n            <span class=\"logo-name\">Mind &amp; Culture Lab</span>\n          </span>\n        </a>\n        <button class=\"nav-toggle\" type=\"button\" data-nav-toggle aria-expanded=\"false\" aria-controls=\"site-nav\">Menu</button>\n        <nav id=\"site-nav\" class=\"site-nav\" data-nav aria-label=\"Primary\">\n          <a href=\"../../data/\">Data</a>\n          <a href=\"../../tasks/\">Tasks</a>\n          <a href=\"../../sites/\">Testing Sites</a>\n          <a href=\"../../index.html#about\">About</a>\n          <a href=\"../../index.html#contact\">Contact</a>\n          <a class=\"nav-participate\" href=\"../../participate/\">Participate</a>\n          <a class=\"nav-external\" href=\"https://www.mindandculturelab.com/\" target=\"_blank\" rel=\"noopener\">Lab Site <span aria-hidden=\"true\">↗</span></a>\n        </nav>\n      </div>\n      <div class=\"stripe\" aria-hidden=\"true\"></div>\n    </header>\n    <main id=\"main\" class=\"study-sheet\">\n  <article class=\"wrap study-sheet-inner\">\n    <p class=\"eyebrow\">Study · " + esc(study.topic) + "</p>\n    <h1>" + esc(study.name) + "</h1>\n    <p class=\"study-byline\"><strong>" + authorHtml(study.authors) + "</strong> · " + esc(agesPhrase(study.ageLabel)) + "</p>\n" + soon + question + bitsBlock + "    <nav class=\"study-links\" aria-label=\"Paper, task, and files\">\n      <a href=\"../../data/topics/#" + esc(slug) + "\">Related topic</a>\n      <a href=\"../../data/researchers/\">Researchers</a>\n    </nav>\n    <p class=\"study-back\"><a class=\"crumb-link\" href=\"../\">← All studies</a></p>\n  </article>\n</main>\n    <footer class=\"site-footer\">\n      <div class=\"wrap footer-inner\">\n        <div class=\"footer-brand\">\n          <p class=\"footer-title\">© <span data-year>2026</span> Mind &amp; Culture Lab · Duke University</p>\n          <p class=\"footer-sub\">Department of Psychology &amp; Neuroscience · Durham, North Carolina</p>\n          <p class=\"footer-contact\">\n            <a href=\"mailto:dukemaclab@gmail.com\">dukemaclab@gmail.com</a>\n            <span aria-hidden=\"true\"> · </span>\n            <a href=\"../../index.html#contact\">Contact</a>\n          </p>\n        </div>\n        <nav class=\"footer-nav\" aria-label=\"Footer\">\n          <a href=\"../../data/\">Data</a>\n          <a href=\"../../tasks/\">Tasks</a>\n          <a href=\"../../sites/\">Testing Sites</a>\n          <a href=\"../../data/researchers/\">Researchers</a>\n          <a href=\"https://www.mindandculturelab.com/\" target=\"_blank\" rel=\"noopener\">Lab Website ↗</a>\n        </nav>\n      </div>\n    </footer>\n    <script src=\"../../assets/js/main.js\"></script>\n  </body>\n</html>\n";
+    return "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>" + esc(study.name) + " — Mind &amp; Culture Lab</title>\n    <meta name=\"description\" content=\"" + esc(description) + "\" />\n    <meta name=\"robots\" content=\"index, follow\" />\n    <link rel=\"canonical\" href=\"https://mindandculturelab.github.io/studies/" + esc(study.id) + "/\" />\n    <meta property=\"og:title\" content=\"" + esc(study.name) + " — Mind &amp; Culture Lab\" />\n    <meta property=\"og:description\" content=\"" + esc(description) + "\" />\n    <meta property=\"og:url\" content=\"https://mindandculturelab.github.io/studies/" + esc(study.id) + "/\" />\n    <meta property=\"og:image\" content=\"https://mindandculturelab.github.io/assets/images/og-image.svg\" />\n    <meta name=\"theme-color\" content=\"#3d7a56\" />\n    <link rel=\"icon\" href=\"../../assets/images/favicon.svg\" type=\"image/svg+xml\" />\n    <link rel=\"icon\" href=\"../../assets/images/favicon-32.png\" type=\"image/png\" sizes=\"32x32\" />\n    <link rel=\"shortcut icon\" href=\"../../favicon.ico\" />\n    <link rel=\"apple-touch-icon\" href=\"../../assets/images/apple-touch-icon.png\" sizes=\"180x180\" />\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />\n    <link href=\"https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;700&family=Source+Sans+3:wght@400;500;600;700&display=swap\" rel=\"stylesheet\" />\n    <link rel=\"stylesheet\" href=\"../../assets/css/styles.css\" />\n    <script src=\"../../site-config.js\"></script>\n    <script src=\"../../assets/js/apply-site-url.js\"></script>\n  </head>\n  <body data-study-id=\"" + esc(study.id) + "\">\n    <a class=\"skip-link\" href=\"#main\">Skip to content</a>\n    <header class=\"site-header\">\n      <div class=\"wrap bar\">\n        <a class=\"logo\" href=\"../../index.html\">\n          <img src=\"../../assets/images/maclab-mark.png\" alt=\"\" width=\"280\" height=\"254\" />\n          <span class=\"logo-lockup\">\n            <span class=\"logo-name\">Mind &amp; Culture Lab</span>\n          </span>\n        </a>\n        <button class=\"nav-toggle\" type=\"button\" data-nav-toggle aria-expanded=\"false\" aria-controls=\"site-nav\">Menu</button>\n        <nav id=\"site-nav\" class=\"site-nav\" data-nav aria-label=\"Primary\">\n          <a href=\"../../data/\" data-copy=\"nav.data\">Data</a>\n          <a href=\"../../tasks/\" data-copy=\"nav.tasks\">Tasks</a>\n          <a href=\"../../sites/\" data-copy=\"nav.sites\">Testing Sites</a>\n          <a href=\"../../index.html#about\" data-copy=\"nav.about\">About</a>\n          <a href=\"../../index.html#contact\" data-copy=\"nav.contact\">Contact</a>\n          <a class=\"nav-participate\" href=\"../../participate/\" data-copy=\"nav.participate\">Participate</a>\n          <a class=\"nav-external\" href=\"https://www.mindandculturelab.com/\" target=\"_blank\" rel=\"noopener\"><span data-copy=\"nav.labSite\">Lab Site</span> <span aria-hidden=\"true\">↗</span></a>\n        </nav>\n      </div>\n      <div class=\"stripe\" aria-hidden=\"true\"></div>\n    </header>\n    <main id=\"main\" class=\"study-sheet\">\n  <article class=\"wrap study-sheet-inner\">\n    <p class=\"eyebrow\"><span data-page-field=\"eyebrow\">Study · " + esc(study.topic) + "</span></p>\n    <h1><span data-page-field=\"title\">" + esc(study.name) + "</span></h1>\n    <p class=\"study-byline\"><span data-page-field=\"byline\"><strong>" + authorHtml(study.authors) + "</strong> · " + esc(agesPhrase(study.ageLabel)) + "</span></p>\n" + soon + question + bitsBlock + "    <nav class=\"study-links\" aria-label=\"Paper, task, and files\">\n      <a href=\"../../data/topics/#" + esc(slug) + "\">Related topic</a>\n      <a href=\"../../data/researchers/\">Researchers</a>\n    </nav>\n    <p class=\"study-back\"><a class=\"crumb-link\" href=\"../\">← All studies</a></p>\n  </article>\n</main>\n    <footer class=\"site-footer\">\n      <div class=\"wrap footer-inner\">\n        <div class=\"footer-brand\">\n          <p class=\"footer-title\"><span data-copy=\"footer.titlePrefix\">© </span><span data-year>2026</span><span data-copy=\"footer.titleSuffix\"> Mind &amp; Culture Lab · Duke University</span></p>\n          <p class=\"footer-sub\"><span data-copy=\"footer.sub\">Department of Psychology &amp; Neuroscience · Durham, North Carolina</span></p>\n          <p class=\"footer-contact\">\n            <a href=\"mailto:dukemaclab@gmail.com\"><span data-copy=\"footer.email\">dukemaclab@gmail.com</span></a>\n            <span aria-hidden=\"true\"> · </span>\n            <a href=\"../../index.html#contact\">Contact</a>\n          </p>\n        </div>\n        <nav class=\"footer-nav\" aria-label=\"Footer\">\n          <a href=\"../../data/\">Data</a>\n          <a href=\"../../tasks/\">Tasks</a>\n          <a href=\"../../sites/\">Testing Sites</a>\n          <a href=\"../../data/researchers/\">Researchers</a>\n          <a href=\"https://www.mindandculturelab.com/\" target=\"_blank\" rel=\"noopener\">Lab Website ↗</a>\n        </nav>\n      </div>\n    </footer>\n    <script src=\"../../assets/js/main.js\"></script>\n    <script src=\"../../assets/js/apply-copy.js\"></script>\n  </body>\n</html>\n";
   }
 
   function withSitemap(xml, slug) {
@@ -526,6 +559,207 @@
     });
   }
 
+  function fieldLabel(key) {
+    return key
+      .replace(/([A-Z])/g, " $1")
+      .replace(/[_-]+/g, " ")
+      .replace(/^\w/, function (ch) { return ch.toUpperCase(); });
+  }
+
+  function addTextField(host, key, label, value, multiline) {
+    var wrap = document.createElement("label");
+    wrap.className = "editor-field";
+    var span = document.createElement("span");
+    span.textContent = label;
+    wrap.appendChild(span);
+    var input = multiline || (String(value || "").length > 80)
+      ? document.createElement("textarea")
+      : document.createElement("input");
+    input.setAttribute("data-copy-key", key);
+    input.value = value == null ? "" : String(value);
+    wrap.appendChild(input);
+    host.appendChild(wrap);
+    return input;
+  }
+
+  function fillCopySections() {
+    copySection.replaceChildren();
+    SITE_SECTIONS.forEach(function (section) {
+      var option = document.createElement("option");
+      option.value = "site:" + section.id;
+      option.textContent = section.label;
+      copySection.appendChild(option);
+    });
+    (catalog.studies || []).forEach(function (study) {
+      var option = document.createElement("option");
+      option.value = "study:" + study.id;
+      option.textContent = "Study page · " + study.name;
+      copySection.appendChild(option);
+    });
+    WALKTHROUGHS.forEach(function (walk) {
+      var option = document.createElement("option");
+      option.value = "walk:" + walk.id;
+      option.textContent = walk.label;
+      copySection.appendChild(option);
+    });
+  }
+
+  function renderCopyForm() {
+    copyFields.replaceChildren();
+    copyStatus.textContent = "";
+    var value = copySection.value || "";
+    if (value.indexOf("site:") === 0) {
+      var section = value.slice(5);
+      if (section === "chrome") {
+        addTextField(copyFields, "nav.data", "Nav · Data", siteCopy.nav.data);
+        addTextField(copyFields, "nav.tasks", "Nav · Tasks", siteCopy.nav.tasks);
+        addTextField(copyFields, "nav.sites", "Nav · Testing Sites", siteCopy.nav.sites);
+        addTextField(copyFields, "nav.about", "Nav · About", siteCopy.nav.about);
+        addTextField(copyFields, "nav.contact", "Nav · Contact", siteCopy.nav.contact);
+        addTextField(copyFields, "nav.participate", "Nav · Participate", siteCopy.nav.participate);
+        addTextField(copyFields, "nav.labSite", "Nav · Lab Site", siteCopy.nav.labSite);
+        addTextField(copyFields, "footer.titlePrefix", "Footer title prefix", siteCopy.footer.titlePrefix);
+        addTextField(copyFields, "footer.titleSuffix", "Footer title after year", siteCopy.footer.titleSuffix);
+        addTextField(copyFields, "footer.sub", "Footer subtitle", siteCopy.footer.sub);
+        addTextField(copyFields, "footer.email", "Footer email", siteCopy.footer.email);
+        return;
+      }
+      if (section === "researchers") {
+        Object.keys(siteCopy.researchers || {}).forEach(function (key) {
+          addTextField(copyFields, "researchers." + key, "Page · " + fieldLabel(key), siteCopy.researchers[key], true);
+        });
+        (peopleData.order || []).forEach(function (name) {
+          var info = (peopleData.details && peopleData.details[name]) || {};
+          addTextField(copyFields, "person." + name + ".role", name + " · role", info.role || "", true);
+          addTextField(copyFields, "person." + name + ".education", name + " · education", info.education || "", true);
+          addTextField(copyFields, "person." + name + ".bio", name + " · bio", info.bio || "", true);
+        });
+        return;
+      }
+      if (section === "home") {
+        var homeKeys = [
+          "eyebrow", "title", "lede", "glimpseData", "glimpseTasks", "glimpseSites",
+          "featuredEyebrow", "featuredHeading", "featuredAll",
+          "aboutEyebrow", "aboutHeading", "aboutAffiliation", "aboutLead", "aboutBody",
+          "contactEyebrow", "contactHeading", "contactCopy"
+        ];
+        homeKeys.forEach(function (key) {
+          addTextField(copyFields, "home." + key, fieldLabel(key), siteCopy.home[key], true);
+        });
+        (siteCopy.home.featured || []).forEach(function (item, index) {
+          addTextField(copyFields, "home.featured." + index + ".meta", "Featured " + (index + 1) + " · meta", item.meta, true);
+          addTextField(copyFields, "home.featured." + index + ".title", "Featured " + (index + 1) + " · title", item.title, true);
+          addTextField(copyFields, "home.featured." + index + ".authors", "Featured " + (index + 1) + " · authors", item.authors || "");
+          addTextField(copyFields, "home.featured." + index + ".blurb", "Featured " + (index + 1) + " · blurb", item.blurb, true);
+        });
+        return;
+      }
+      var block = siteCopy[section] || {};
+      Object.keys(block).forEach(function (key) {
+        if (typeof block[key] === "object") return;
+        addTextField(copyFields, section + "." + key, fieldLabel(key), block[key], true);
+      });
+      return;
+    }
+    if (value.indexOf("study:") === 0) {
+      var studyId = value.slice(6);
+      var study = studyById(studyId);
+      var page = (study && study.page) || {};
+      [
+        ["eyebrow", "Eyebrow"],
+        ["title", "Title"],
+        ["byline", "Byline"],
+        ["soon", "Collection notice"],
+        ["question", "Research question"],
+        ["participants", "Participants"],
+        ["measured", "What was measured"],
+        ["results", "Results"],
+        ["citation", "Citation"]
+      ].forEach(function (pair) {
+        addTextField(copyFields, pair[0], pair[1], page[pair[0]], true);
+      });
+      return;
+    }
+    if (value.indexOf("walk:") === 0) {
+      var slug = value.slice(5);
+      var steps = ((walkCopy[slug] && walkCopy[slug].steps) || []);
+      if (!steps.length) {
+        var note = document.createElement("p");
+        note.className = "editor-hint";
+        note.textContent = "Loading walkthrough steps…";
+        copyFields.appendChild(note);
+        fetch("../tasks/copy/" + slug + ".json")
+          .then(function (response) {
+            if (!response.ok) throw new Error("walk");
+            return response.json();
+          })
+          .then(function (data) {
+            walkCopy[slug] = data;
+            if (copySection.value === value) renderCopyForm();
+          })
+          .catch(function () {
+            copyStatus.textContent = "That walkthrough copy file could not be loaded.";
+          });
+        return;
+      }
+      steps.forEach(function (step, index) {
+        var heading = document.createElement("p");
+        heading.className = "editor-hint";
+        heading.textContent = "Step " + (index + 1);
+        copyFields.appendChild(heading);
+        addTextField(copyFields, "step." + index + ".title", "Title", step.title);
+        addTextField(copyFields, "step." + index + ".badge", "Badge", step.badge || "");
+        addTextField(copyFields, "step." + index + ".body", "Body", step.body, true);
+        addTextField(copyFields, "step." + index + ".why", "Why this design", step.why || "", true);
+      });
+    }
+  }
+
+  function setPath(obj, path, value) {
+    var parts = path.split(".");
+    var cursor = obj;
+    for (var i = 0; i < parts.length - 1; i += 1) {
+      var key = parts[i];
+      if (/^\d+$/.test(parts[i + 1])) {
+        if (!Array.isArray(cursor[key])) cursor[key] = cursor[key] || [];
+      } else if (!cursor[key] || typeof cursor[key] !== "object") {
+        cursor[key] = {};
+      }
+      cursor = cursor[key];
+    }
+    var last = parts[parts.length - 1];
+    cursor[last] = value;
+  }
+
+  function readCopyFieldsInto(target) {
+    copyFields.querySelectorAll("[data-copy-key]").forEach(function (input) {
+      var key = input.getAttribute("data-copy-key");
+      var value = input.value;
+      if (key.indexOf("person.") === 0) {
+        var bits = key.split(".");
+        var name = bits[1];
+        var field = bits[2];
+        if (!peopleData.details[name]) peopleData.details[name] = {};
+        peopleData.details[name][field] = value;
+        return;
+      }
+      if (key.indexOf("step.") === 0) {
+        var walkSlug = copySection.value.slice(5);
+        var stepBits = key.split(".");
+        var index = Number(stepBits[1]);
+        var fieldName = stepBits[2];
+        if (!walkCopy[walkSlug]) walkCopy[walkSlug] = { steps: [] };
+        if (!walkCopy[walkSlug].steps[index]) walkCopy[walkSlug].steps[index] = {};
+        walkCopy[walkSlug].steps[index][fieldName] = value;
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(target, "page") || false) {
+        /* unused */
+      }
+      setPath(target, key, value);
+    });
+  }
+
   function showEditor() {
     loginPanel.hidden = true;
     editor.hidden = false;
@@ -540,17 +774,30 @@
       fetch("../data/participate.json").then(function (response) {
         if (!response.ok) throw new Error("participate");
         return response.json();
+      }),
+      fetch("../data/site-copy.json").then(function (response) {
+        if (!response.ok) throw new Error("copy");
+        return response.json();
+      }),
+      fetch("../data/researchers/people.json").then(function (response) {
+        if (!response.ok) throw new Error("people");
+        return response.json();
       })
     ]).then(function (parts) {
       catalog = parts[0];
       catalog.studies.forEach(function (study) {
         drafts[study.id] = draftFrom(study);
+        if (!study.page) study.page = {};
       });
+      siteCopy = parts[2];
+      peopleData = parts[3];
       fillTopicSelect(newTopic, TOPICS[0]);
       fillStudySelect(catalogStudy);
       fillCatalogForm(catalogStudy.value);
       fillStudySelect(uploadStudy);
       renderOffers(parts[1].offers || []);
+      fillCopySections();
+      renderCopyForm();
       rememberBase();
     }).catch(function () {
       loaded = false;
@@ -646,6 +893,17 @@
       return;
     }
     var ages = parseAges(ageLabel);
+    var pageFields = {
+      eyebrow: "Study · " + newTopic.value,
+      title: title,
+      byline: joinNames(authors) + " · " + ageLabel,
+      soon: newCollecting.checked ? "This study is still in data collection! Check back soon to see the results." : null,
+      question: newQuestion.value.trim() || null,
+      participants: newParticipants.value.trim() || null,
+      measured: newMeasured.value.trim() || null,
+      results: null,
+      citation: newCitation.value.trim() || null
+    };
     var study = {
       id: slug,
       name: title,
@@ -660,12 +918,13 @@
       stats: null,
       figures: [],
       downloads: [],
-      citation: newCitation.value.trim() || null
+      citation: newCitation.value.trim() || null,
+      page: pageFields
     };
     var html = studyPage(study, {
-      question: newQuestion.value.trim(),
-      participants: newParticipants.value.trim(),
-      measured: newMeasured.value.trim(),
+      question: pageFields.question || "",
+      participants: pageFields.participants || "",
+      measured: pageFields.measured || "",
       collecting: newCollecting.checked
     });
     catalog.studies.push(study);
@@ -725,6 +984,69 @@
     runPublish(participateStatus, "Update participate listings from the site editor.", [
       { path: "data/participate.json", text: jsonText({ offers: read.offers }) }
     ]);
+  });
+
+  copySection.addEventListener("change", function () {
+    renderCopyForm();
+  });
+
+  copyForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!siteCopy || !catalog || publishing) return;
+    var value = copySection.value || "";
+    if (value.indexOf("site:") === 0) {
+      var section = value.slice(5);
+      if (section === "researchers") {
+        readCopyFieldsInto(siteCopy);
+        return runPublish(copyStatus, "Update researchers text from the site editor.", [
+          { path: "data/site-copy.json", text: jsonText(siteCopy) },
+          { path: "data/researchers/people.json", text: jsonText(peopleData) }
+        ]);
+      }
+      readCopyFieldsInto(siteCopy);
+      return runPublish(copyStatus, "Update site text (" + section + ") from the site editor.", [
+        { path: "data/site-copy.json", text: jsonText(siteCopy) }
+      ]);
+    }
+    if (value.indexOf("study:") === 0) {
+      var studyId = value.slice(6);
+      var study = studyById(studyId);
+      if (!study) {
+        copyStatus.textContent = "That study could not be found.";
+        return;
+      }
+      if (!study.page) study.page = {};
+      copyFields.querySelectorAll("[data-copy-key]").forEach(function (input) {
+        var key = input.getAttribute("data-copy-key");
+        var text = input.value.trim();
+        study.page[key] = text || null;
+      });
+      if (study.page.title) {
+        study.name = study.page.title;
+        if (drafts[studyId]) drafts[studyId].name = study.page.title;
+      }
+      return runPublish(copyStatus, "Update study page text for " + studyId + " from the site editor.", [
+        { path: "data/studies.json", text: jsonText(catalog) }
+      ]).then(function (ok) {
+        if (ok) {
+          fillStudySelect(catalogStudy, currentId);
+          fillStudySelect(uploadStudy, uploadStudy.value);
+          fillCopySections();
+          copySection.value = value;
+        }
+      });
+    }
+    if (value.indexOf("walk:") === 0) {
+      var slug = value.slice(5);
+      readCopyFieldsInto({});
+      if (!walkCopy[slug]) {
+        copyStatus.textContent = "Walkthrough copy is not loaded yet.";
+        return;
+      }
+      return runPublish(copyStatus, "Update walkthrough text for " + slug + " from the site editor.", [
+        { path: "tasks/copy/" + slug + ".json", text: jsonText(walkCopy[slug]) }
+      ]);
+    }
   });
 
   uploadForm.addEventListener("submit", function (event) {

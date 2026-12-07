@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "title": "Two dishes under a cover",
+      "badge": "2 candies near · 6 candies far",
+      "body": "A clear cover sits over two channels. A short hooked tool reaches the closer metal dish, which holds 2 Starbursts, and does not reach the farther dish, which holds 6. Two short tools join with a red attachment piece.",
+      "why": ""
+    },
+    {
+      "title": "The other child gives up their rod",
+      "badge": "Their short tool, so you can reach 6",
+      "body": "In the trustworthiness version, a child who played before could take the 2 Starbursts with their own short tool, or give that tool away. They give it away, and get nothing, knowing this child can share some of the 6.",
+      "why": "Giving up the rod means that child cannot get the candies unless this child shares."
+    },
+    {
+      "title": "Hook the far dish, then share",
+      "badge": "Six candies, two bags",
+      "body": "The child joins the tools, hooks the dish of 6, and puts Starbursts into two marked paper bags (one that they can take home, and one that the other child can take home). The experimenter turns away. The child rings a bell when they are done.",
+      "why": ""
+    },
+    {
+      "title": "The generosity control",
+      "badge": "The child already has both rods",
+      "body": "In the generosity version, the experimenter hands over the second tool and does not mention another child until the 6 Starbursts are already out. Then the child hears that another child who likes candy could not be here, and that they may share if they want.",
+      "why": "The candies and the tool are the same. What changes is whether another child first gave something up."
+    }
+  ]
+}

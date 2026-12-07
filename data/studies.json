@@ -31,7 +31,18 @@
       "stats": null,
       "figures": [],
       "downloads": [],
-      "citation": null
+      "citation": null,
+      "page": {
+        "eyebrow": "Study · Randomization",
+        "title": "The development of randomization and strategic behavior",
+        "byline": "<strong>Julia Bainbridge, Gita Paladugu</strong> · Ages 3–8 and 18+",
+        "soon": "Coming soon.",
+        "question": null,
+        "participants": null,
+        "measured": null,
+        "results": null,
+        "citation": null
+      }
     },
     {
       "id": "search",
@@ -69,7 +80,18 @@
         }
       ],
       "procedure": "../../tasks/volcano-escape/#task-simulation",
-      "citation": "Rivero, A., Deus, C., Pitt, B., & Amir, D. Goals shape children's explore-exploit tendencies."
+      "citation": "Rivero, A., Deus, C., Pitt, B., & Amir, D. Goals shape children's explore-exploit tendencies.",
+      "page": {
+        "eyebrow": "Study · Exploration",
+        "title": "Goals shape children's explore-exploit tendencies",
+        "byline": "<strong>Alissa Rivero, Carolina Deus, Ben Pitt, &amp; Dorsa Amir</strong> · Ages 4–9 · Volcano Escape Game",
+        "soon": null,
+        "question": "Would children exploit more with a more intuitive, intrinsically motivating goal?",
+        "participants": "80 children ages 4–9 &amp; 80 adults located in Durham, NC.",
+        "measured": "Children’s explore-exploit choices in a virtual grid multi-armed bandit task. Children were shown six 8×8 grids, for each of which they received 15 clicks. With each click, they could either uncover a new square with a rock of an unknown size or re-click an uncovered square to get a rock of the same size.",
+        "results": null,
+        "citation": null
+      }
     },
     {
       "id": "true-self",
@@ -98,7 +120,18 @@
       "stats": null,
       "figures": [],
       "downloads": [],
-      "citation": null
+      "citation": null,
+      "page": {
+        "eyebrow": "Study · Exploration",
+        "title": "The Essential Moral Self Across Cultures",
+        "byline": "<strong>Julia Smith &amp; Dorsa Amir</strong> · Ages 5–12",
+        "soon": "Coming soon.",
+        "question": null,
+        "participants": null,
+        "measured": null,
+        "results": null,
+        "citation": null
+      }
     },
     {
       "id": "create",
@@ -130,7 +163,18 @@
       "stats": null,
       "figures": [],
       "downloads": [],
-      "citation": null
+      "citation": null,
+      "page": {
+        "eyebrow": "Study · Creativity",
+        "title": "Children 'reset' more than adults in creative tasks",
+        "byline": "<strong>Alissa Rivero &amp; Dorsa Amir</strong> · Ages 4–6, 18+",
+        "soon": "This study is still in data collection! Check back soon to see the results.",
+        "question": "Do children ‘reset’ — or fully take apart their last creation before starting a new one — more than adults?",
+        "participants": "60 children ages 4–6 &amp; 60 adults located in Durham, NC.",
+        "measured": "Whether or not participants ‘reset’ before starting their next creation.",
+        "results": null,
+        "citation": null
+      }
     },
     {
       "id": "sas",
@@ -168,7 +212,18 @@
       "stats": null,
       "figures": [],
       "downloads": [],
-      "citation": null
+      "citation": null,
+      "page": {
+        "eyebrow": "Study · Social Cognition",
+        "title": "Who’s Keeping Track? The Development and Cultural Sensitivity of Social Accounting",
+        "byline": "<strong>Serena Spada &amp; Dorsa Amir</strong> · Ages 4–5, 7–8, and 18+",
+        "soon": "This study is still in data collection! Check back soon to see the results.",
+        "question": "How do children and adults evaluate people who keep track of social favors and harms—and how do those judgments change with age, valence, and how openly the accounting is expressed?",
+        "participants": "Children ages 4–5 and 7–8, and adults 18+.",
+        "measured": null,
+        "results": null,
+        "citation": null
+      }
     },
     {
       "id": "peers-double-edged-sword",
@@ -197,7 +252,18 @@
       "figures": [],
       "downloads": [],
       "citation": null,
-      "procedure": "../../tasks/novel-object-exploration/#task-simulation"
+      "procedure": "../../tasks/novel-object-exploration/#task-simulation",
+      "page": {
+        "eyebrow": "Study · Exploration",
+        "title": "Do peers wield the double-edged sword of pedagogy?",
+        "byline": "<strong>Alissa Rivero &amp; Michael Tomasello</strong> · Ages 5–6",
+        "soon": "This study is still in data collection! Check back soon to see the results.",
+        "question": "Does peer instruction constrain exploration of a novel object in the same way as adult instruction?",
+        "participants": "Sixty 5- and 6-year-old children located in Durham, NC.",
+        "measured": "Exploration of a novel object. Participants were taught one function, but the novel object also had several, non-obvious functions. (Proportion of time spent on the demonstrated function; number of target functions discovered; number of unique actions; time spent playing).",
+        "results": null,
+        "citation": null
+      }
     },
     {
       "id": "directive-adults",
@@ -227,7 +293,18 @@
       "stats": null,
       "figures": [],
       "downloads": [],
-      "citation": null
+      "citation": null,
+      "page": {
+        "eyebrow": "Study · Persistence",
+        "title": "Do directive adults lead children to persist less after instruction goes away?",
+        "byline": "<strong>Alissa Rivero, Julia Leonard, Michael Tomasello, &amp; Dorsa Amir</strong> · Ages 5–6",
+        "soon": "This study is still in data collection! Check back soon to see the results.",
+        "question": "Do directive adults lead children to persist less after instructions go away?",
+        "participants": "120 children ages 5–6 located in Durham, NC.",
+        "measured": "Whether children keep building or give up after instructions go away in a block-building task.",
+        "results": null,
+        "citation": null
+      }
     },
     {
       "id": "tsa",
@@ -284,7 +361,18 @@
       ],
       "explorer": "data/",
       "procedure": "../../tasks/pure-coordination/#task-simulation",
-      "citation": "Rivero, A., Vasil, J., & Tomasello, M. (2026). Two- and three-year-olds coordinate decisions in dyads and triads. Child Development. https://doi.org/10.1093/chidev/aacag167"
+      "citation": "Rivero, A., Vasil, J., & Tomasello, M. (2026). Two- and three-year-olds coordinate decisions in dyads and triads. Child Development. https://doi.org/10.1093/chidev/aacag167",
+      "page": {
+        "eyebrow": "Study · Cooperation",
+        "title": "Two- and three-year-olds coordinate decisions in dyads and triads",
+        "byline": "<strong>Alissa Rivero, Jared Vasil, and Michael Tomasello</strong> · <em>Child Development</em> (2026) · Ages 2–3",
+        "soon": null,
+        "question": "When can children coordinate decisions in groups?",
+        "participants": "100 children in 40 groups in Durham, ages 2 and 3, tested in pairs and in groups of three.",
+        "measured": "Whether children put the same key on a box (coordinated on a decision) and whether they talked about which key to choose.",
+        "results": "Both ages mostly succeed in pairs. In groups of three, 3-year-olds still succeed and 2-year-olds often do not. Talking about a specific key predicts success.",
+        "citation": "Rivero, A., Vasil, J., &amp; Tomasello, M. (2026). Two- and three-year-olds coordinate decisions in dyads and triads. <em>Child Development</em>. <a href=\"https://doi.org/10.1093/chidev/aacag167\">https://doi.org/10.1093/chidev/aacag167</a>"
+      }
     },
     {
       "id": "epistemic-uncertainty",
@@ -352,7 +440,18 @@
       ],
       "explorer": "data/",
       "procedure": "../../tasks/epistemic-uncertainty/#task-simulation",
-      "citation": "Smith, J. M., Mohamadpour, H., Engelmann, J., Davis, H. E., Krieger, J., Sørensen, B. G., Koster, J., Heysieattalab, S., & Amir, D. (2025). No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures. Developmental Science, 28, e70078. https://doi.org/10.1111/desc.70078"
+      "citation": "Smith, J. M., Mohamadpour, H., Engelmann, J., Davis, H. E., Krieger, J., Sørensen, B. G., Koster, J., Heysieattalab, S., & Amir, D. (2025). No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures. Developmental Science, 28, e70078. https://doi.org/10.1111/desc.70078",
+      "page": {
+        "eyebrow": "Study · Decision-making",
+        "title": "No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures",
+        "byline": "<strong>Julia M. Smith, Hadi Mohamadpour, Jan Engelmann, Helen Elizabeth Davis, Justine Krieger, Bettina Gro Sørensen, Jeremy Koster, Soomaayeh Heysieattalab, &amp; Dorsa Amir</strong> · <em>Developmental Science</em> (2025) · Ages 6–19",
+        "soon": null,
+        "question": "Do children across cultures prefer epistemic or physical uncertainty?",
+        "participants": "Children and adolescents ages 6–19 in Iran, the USA, and Tsimané communities in Bolivia.",
+        "measured": "Whether children prefer epistemic uncertainty (dice is rolled, then participant guesses; outcome is physically decided, but unknown to the participant) or physical uncertainty (participant guesses, then dice is rolled).",
+        "results": "About 60% prefer the hidden outcome that has already happened. That preference does not shift with age, and it does not depend on having used dice before.",
+        "citation": "Smith, J. M., Mohamadpour, H., Engelmann, J., Davis, H. E., Krieger, J., Sørensen, B. G., Koster, J., Heysieattalab, S., &amp; Amir, D. (2025). No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures. <em>Developmental Science</em>, 28, e70078. <a href=\"https://doi.org/10.1111/desc.70078\">https://doi.org/10.1111/desc.70078</a>"
+      }
     },
     {
       "id": "cooperative-behaviors",
@@ -426,7 +525,18 @@
       ],
       "explorer": "data/",
       "procedure": "../../tasks/cooperation-battery/#task-simulation",
-      "citation": "Amir, D., Ahl, R. E., Jordan, M. R., Bolotin, H., Bogese, M., González, G. T., Callaghan, T., Sugiyama, L. S., Kabatabazi, J., Otali, E., Tusiime, P., Bangayan, S., Snodgrass, J. J., & McAuliffe, K. (2025). The emergence of cooperative behaviors, norms, and strategies across five diverse societies. Science Advances, 11, eadw9995. https://doi.org/10.1126/sciadv.adw9995"
+      "citation": "Amir, D., Ahl, R. E., Jordan, M. R., Bolotin, H., Bogese, M., González, G. T., Callaghan, T., Sugiyama, L. S., Kabatabazi, J., Otali, E., Tusiime, P., Bangayan, S., Snodgrass, J. J., & McAuliffe, K. (2025). The emergence of cooperative behaviors, norms, and strategies across five diverse societies. Science Advances, 11, eadw9995. https://doi.org/10.1126/sciadv.adw9995",
+      "page": {
+        "eyebrow": "Study · Cooperation",
+        "title": "The emergence of cooperative behaviors, norms, and strategies across five diverse societies",
+        "byline": "<strong>Dorsa Amir, Richard E. Ahl, Matthew R. Jordan, Hannah Bolotin, Michael Bogese, Gabriela T. González, Tara Callaghan, Lawrence S. Sugiyama, Joshua Kabatabazi, Emily Otali, Patrick Tusiime, Samantha Bangayan, J. Josh Snodgrass, &amp; Katherine McAuliffe</strong> · <em>Science Advances</em> (2025) · Ages 5–13 &amp; 18+",
+        "soon": null,
+        "question": null,
+        "participants": "413 children, ages 5–13, in Ecuador (Shuar), Peru, Uganda, Canada, and the USA.",
+        "measured": "Fairness (reject an unequal split), trustworthiness (candies shared after a partner’s help), forgiveness (sheets returned), and honesty (extra candies given back).",
+        "results": "With age, children shift toward what peers and adults in their own community expect.",
+        "citation": "Amir, D., Ahl, R. E., Jordan, M. R., Bolotin, H., Bogese, M., González, G. T., Callaghan, T., Sugiyama, L. S., Kabatabazi, J., Otali, E., Tusiime, P., Bangayan, S., Snodgrass, J. J., &amp; McAuliffe, K. (2025). The emergence of cooperative behaviors, norms, and strategies across five diverse societies. <em>Science Advances</em>, 11, eadw9995. <a href=\"https://doi.org/10.1126/sciadv.adw9995\">https://doi.org/10.1126/sciadv.adw9995</a>"
+      }
     },
     {
       "id": "trustworthiness-generosity",
@@ -473,7 +583,18 @@
       ],
       "explorer": "data/",
       "procedure": "../../tasks/trust-apparatus/#task-simulation",
-      "citation": "Amir, D., Parsons, W. S., Ahl, R. E., & McAuliffe, K. (2021). Trustworthiness is distinct from generosity in children. Developmental Psychology, 57(8), 1318–1324. https://doi.org/10.1037/dev0001214"
+      "citation": "Amir, D., Parsons, W. S., Ahl, R. E., & McAuliffe, K. (2021). Trustworthiness is distinct from generosity in children. Developmental Psychology, 57(8), 1318–1324. https://doi.org/10.1037/dev0001214",
+      "page": {
+        "eyebrow": "Study · Morality",
+        "title": "Trustworthiness is distinct from generosity in children",
+        "byline": "<strong>Dorsa Amir, Winter S. Parsons, Richard E. Ahl, &amp; Katherine McAuliffe</strong> · <em>Developmental Psychology</em> (2021) · Ages 5–8",
+        "soon": null,
+        "question": null,
+        "participants": "Children ages 5–8.",
+        "measured": "Of 6 Starbursts, how many a child gives back after a partner gave up their tool so the child could reach the larger dish, versus when the experimenter hands over that tool and mentions the other child only afterward.",
+        "results": "Children return more after that costly act of trust than when nothing was given up. Returning more is not the same as simply being willing to share.",
+        "citation": "Amir, D., Parsons, W. S., Ahl, R. E., &amp; McAuliffe, K. (2021). Trustworthiness is distinct from generosity in children. <em>Developmental Psychology</em>, 57(8), 1318–1324. <a href=\"https://doi.org/10.1037/dev0001214\">https://doi.org/10.1037/dev0001214</a>"
+      }
     },
     {
       "id": "accidental-harms",
@@ -519,7 +640,18 @@
       ],
       "explorer": "data/",
       "procedure": "../../tasks/forgiveness-task/#task-simulation",
-      "citation": "Amir, D., Ahl, R. E., Parsons, W. S., & McAuliffe, K. (2021). Children are more forgiving of accidental harms across development. Journal of Experimental Child Psychology, 205, 105081. https://doi.org/10.1016/j.jecp.2020.105081"
+      "citation": "Amir, D., Ahl, R. E., Parsons, W. S., & McAuliffe, K. (2021). Children are more forgiving of accidental harms across development. Journal of Experimental Child Psychology, 205, 105081. https://doi.org/10.1016/j.jecp.2020.105081",
+      "page": {
+        "eyebrow": "Study · Morality",
+        "title": "Children are more forgiving of accidental harms across development",
+        "byline": "<strong>Dorsa Amir, Richard E. Ahl, Winter S. Parsons, &amp; Katherine McAuliffe</strong> · <em>Journal of Experimental Child Psychology</em> (2021) · Ages 5–10",
+        "soon": null,
+        "question": null,
+        "participants": "Children ages 5–10.",
+        "measured": "How many of five already-used scratch drawing sheets a child puts in an envelope for the child who drew on them (even though they were supposed to be given to the participant), after a note about whether that was an accident and whether they are sorry.",
+        "results": "Children are generally forgiving. With age they forgive accidents more than intentional harms, and intent matters more than the apology.",
+        "citation": "Amir, D., Ahl, R. E., Parsons, W. S., &amp; McAuliffe, K. (2021). Children are more forgiving of accidental harms across development. <em>Journal of Experimental Child Psychology</em>, 205, 105081. <a href=\"https://doi.org/10.1016/j.jecp.2020.105081\">https://doi.org/10.1016/j.jecp.2020.105081</a>"
+      }
     },
     {
       "id": "inequity-aversion",
@@ -580,7 +712,18 @@
       ],
       "explorer": "data/",
       "procedure": "../../tasks/inequity-game/#task-simulation",
-      "citation": "Amir, D., Melnikoff, D., Warneken, F., Blake, P. R., Corbit, J., Callaghan, T. C., Barry, O., Bowie, A., Kleutsch, L., Kramer, K. L., Ross, E., Vongsachang, H., Wrangham, R., & McAuliffe, K. (2023). Computational signatures of inequity aversion in children across seven societies. Journal of Experimental Psychology: General, 152(8), 2361–2373. https://doi.org/10.1037/xge0001385"
+      "citation": "Amir, D., Melnikoff, D., Warneken, F., Blake, P. R., Corbit, J., Callaghan, T. C., Barry, O., Bowie, A., Kleutsch, L., Kramer, K. L., Ross, E., Vongsachang, H., Wrangham, R., & McAuliffe, K. (2023). Computational signatures of inequity aversion in children across seven societies. Journal of Experimental Psychology: General, 152(8), 2361–2373. https://doi.org/10.1037/xge0001385",
+      "page": {
+        "eyebrow": "Study · Morality",
+        "title": "Computational signatures of inequity aversion in children across seven societies",
+        "byline": "<strong>Dorsa Amir, David Melnikoff, Felix Warneken, Peter R. Blake, John Corbit, Tara C. Callaghan, Oumar Barry, Aleah Bowie, Lauren Kleutsch, Karen L. Kramer, Elizabeth Ross, Hina Vongsachang, Richard Wrangham, &amp; Katherine McAuliffe</strong> · <em>Journal of Experimental Psychology: General</em> (2023) · Ages 4–15",
+        "soon": null,
+        "question": null,
+        "participants": "Children in seven societies.",
+        "measured": "Whether a child accepts or rejects a split of small food items. Each pair sees one unequal split, either 4 and 1 or 1 and 4, mixed with equal 1 and 1 trials, and how long that decision takes.",
+        "results": "Inequity aversion differs by society and changes with age.",
+        "citation": "Amir, D., Melnikoff, D., Warneken, F., Blake, P. R., Corbit, J., Callaghan, T. C., Barry, O., Bowie, A., Kleutsch, L., Kramer, K. L., Ross, E., Vongsachang, H., Wrangham, R., &amp; McAuliffe, K. (2023). Computational signatures of inequity aversion in children across seven societies. <em>Journal of Experimental Psychology: General</em>, 152(8), 2361–2373. <a href=\"https://doi.org/10.1037/xge0001385\">https://doi.org/10.1037/xge0001385</a>"
+      }
     },
     {
       "id": "risk-time-preferences",
@@ -646,7 +789,18 @@
       ],
       "explorer": "data/",
       "procedure": "../../tasks/marble-draw/#task-simulation",
-      "citation": "Amir, D., Jordan, M. R., McAuliffe, K., Valeggia, C. R., Sugiyama, L. S., Bribiescas, R. G., Snodgrass, J. J., & Dunham, Y. (2020). The developmental origins of risk and time preferences across diverse societies. Journal of Experimental Psychology: General, 149(4), 651–661. https://doi.org/10.1037/xge0000675"
+      "citation": "Amir, D., Jordan, M. R., McAuliffe, K., Valeggia, C. R., Sugiyama, L. S., Bribiescas, R. G., Snodgrass, J. J., & Dunham, Y. (2020). The developmental origins of risk and time preferences across diverse societies. Journal of Experimental Psychology: General, 149(4), 651–661. https://doi.org/10.1037/xge0000675",
+      "page": {
+        "eyebrow": "Study · Decision-Making",
+        "title": "The developmental origins of risk and time preferences across diverse societies",
+        "byline": "<strong>Dorsa Amir, Matthew R. Jordan, Katherine McAuliffe, Claudia R. Valeggia, Lawrence S. Sugiyama, Richard G. Bribiescas, J. Josh Snodgrass, &amp; Yarrow Dunham</strong> · <em>Journal of Experimental Psychology: General</em> (2020) · Ages 5–17",
+        "soon": null,
+        "question": null,
+        "participants": "About 400 children and adolescents in India, the USA, Argentina, and two Shuar communities in Ecuador.",
+        "measured": "Five choices between 1 candy today and 1 to 5 candies tomorrow, and five choices between a safe bag that always pays 1 candy and a risky bag with a 1-in-6 chance of 1 to 5 candies.",
+        "results": "Children in more market-integrated communities wait longer and take more risks.",
+        "citation": "Amir, D., Jordan, M. R., McAuliffe, K., Valeggia, C. R., Sugiyama, L. S., Bribiescas, R. G., Snodgrass, J. J., &amp; Dunham, Y. (2020). The developmental origins of risk and time preferences across diverse societies. <em>Journal of Experimental Psychology: General</em>, 149(4), 651–661. <a href=\"https://doi.org/10.1037/xge0000675\">https://doi.org/10.1037/xge0000675</a>"
+      }
     },
     {
       "id": "subjective-social-status",
@@ -708,7 +862,18 @@
       ],
       "explorer": "data/",
       "procedure": "../../tasks/macarthur-ladder/#task-simulation",
-      "citation": "Amir, D., Valeggia, C. R., Srinivasan, M., Sugiyama, L. S., & Dunham, Y. (2019). Measuring subjective social status in children of diverse societies. PLOS ONE, 14(12), e0226550. https://doi.org/10.1371/journal.pone.0226550"
+      "citation": "Amir, D., Valeggia, C. R., Srinivasan, M., Sugiyama, L. S., & Dunham, Y. (2019). Measuring subjective social status in children of diverse societies. PLOS ONE, 14(12), e0226550. https://doi.org/10.1371/journal.pone.0226550",
+      "page": {
+        "eyebrow": "Study · Social Cognition",
+        "title": "Measuring subjective social status in children of diverse societies",
+        "byline": "<strong>Dorsa Amir, Claudia R. Valeggia, Mahesh Srinivasan, Lawrence S. Sugiyama, &amp; Yarrow Dunham</strong> · <em>PLOS ONE</em> (2019) · Ages 4–18",
+        "soon": null,
+        "question": null,
+        "participants": "Children ages 4–18 in several societies, plus repeat visits in India.",
+        "measured": "Where the child places their family on a 10-rung ladder, compared with other families in the same country, and four questions about house, food, money, and things.",
+        "results": "In most places the ladder agrees with the concrete comparisons, and placements fall with age. Remote Cross-Cutucú Shuar ratings are the exception.",
+        "citation": "Amir, D., Valeggia, C. R., Srinivasan, M., Sugiyama, L. S., &amp; Dunham, Y. (2019). Measuring subjective social status in children of diverse societies. <em>PLOS ONE</em>, 14(12), e0226550. <a href=\"https://doi.org/10.1371/journal.pone.0226550\">https://doi.org/10.1371/journal.pone.0226550</a>"
+      }
     }
   ]
 }

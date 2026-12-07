@@ -78,13 +78,13 @@
         </a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
         <nav id="site-nav" class="site-nav" data-nav aria-label="Primary">
-          <a href="data/">Data</a>
-          <a href="tasks/">Tasks</a>
-          <a href="sites/">Testing Sites</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
-          <a class="nav-participate" href="participate/">Participate</a>
-          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Site <span aria-hidden="true">↗</span></a>
+          <a href="data/" data-copy="nav.data">Data</a>
+          <a href="tasks/" data-copy="nav.tasks">Tasks</a>
+          <a href="sites/" data-copy="nav.sites">Testing Sites</a>
+          <a href="#about" data-copy="nav.about">About</a>
+          <a href="#contact" data-copy="nav.contact">Contact</a>
+          <a class="nav-participate" href="participate/" data-copy="nav.participate">Participate</a>
+          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener"><span data-copy="nav.labSite">Lab Site </span><span aria-hidden="true">↗</span></a>
         </nav>
       </div>
       <div class="stripe" aria-hidden="true"></div>
@@ -94,9 +94,9 @@
       <div class="home-hero-backdrop">
         <section class="hero hero-home wrap" id="top">
           <div class="hero-home-copy">
-            <p class="eyebrow">Duke University · PI: Dorsa Amir</p>
-            <h1>Mind &amp; Culture Lab</h1>
-            <p class="lede hero-home-lede">
+            <p class="eyebrow" data-copy="home.eyebrow">Duke University · PI: Dorsa Amir</p>
+            <h1 data-copy="home.title">Mind &amp; Culture Lab</h1>
+            <p class="lede hero-home-lede" data-copy="home.lede">
               We investigate how culture shapes the mind — and how the mind, in turn, shapes culture.
             </p>
           </div>
@@ -104,7 +104,7 @@
           <div class="home-glimpses" aria-label="Ways to explore the lab">
             <article class="glimpse glimpse-data">
               <a class="glimpse-link" href="data/">
-                <span>Explore our data</span>
+                <span data-copy="home.glimpseData">Explore our data</span>
                 <span class="cta-arrow" aria-hidden="true">→</span>
               </a>
               <div class="glimpse-panel">
@@ -114,7 +114,7 @@
 
             <article class="glimpse glimpse-tasks">
               <a class="glimpse-link" href="tasks/">
-                <span>Experience our tasks in 3D</span>
+                <span data-copy="home.glimpseTasks">Experience our tasks in 3D</span>
                 <span class="cta-arrow" aria-hidden="true">→</span>
               </a>
               <div class="glimpse-panel">
@@ -131,7 +131,7 @@
 
             <article class="glimpse glimpse-sites">
               <a class="glimpse-link" href="sites/">
-                <span>Visit our testing sites</span>
+                <span data-copy="home.glimpseSites">Visit our testing sites</span>
                 <span class="cta-arrow" aria-hidden="true">→</span>
               </a>
               <div class="glimpse-panel">
@@ -151,21 +151,21 @@
       <section class="wrap home-section home-featured" aria-labelledby="featured-heading">
         <div class="section-header section-header-inline">
           <div>
-            <p class="eyebrow">Selected Scholarship</p>
-            <h2 id="featured-heading">Featured studies &amp; open datasets</h2>
+            <p class="eyebrow" data-copy="home.featuredEyebrow">Selected Scholarship</p>
+            <h2 id="featured-heading" data-copy="home.featuredHeading">Featured studies &amp; open datasets</h2>
           </div>
-          <a class="section-link" href="studies/">View all 15 studies <span aria-hidden="true">→</span></a>
+          <a class="section-link" href="studies/"><span data-copy="home.featuredAll">View all 15 studies</span> <span aria-hidden="true">→</span></a>
         </div>
 
-        <div class="featured-grid">
-          <article class="featured-lead">
+        <div class="featured-grid" data-copy-list="home.featured">
+          <article class="featured-lead" data-copy-item="0">
             <div class="featured-lead-body">
-              <p class="featured-meta">Cooperation · Ages 2–3 · <em>Child Development</em> (2026)</p>
+              <p class="featured-meta" data-copy-field="meta" data-copy-mode="html">Cooperation · Ages 2–3 · <em>Child Development</em> (2026)</p>
               <h3>
-                <a href="studies/tsa/">Two- and three-year-olds coordinate decisions in dyads and triads</a>
+                <a href="studies/tsa/" data-copy-field="title">Two- and three-year-olds coordinate decisions in dyads and triads</a>
               </h3>
-              <p class="featured-authors">Alissa Rivero, Jared Vasil, &amp; Michael Tomasello</p>
-              <p>
+              <p class="featured-authors" data-copy-field="authors">Alissa Rivero, Jared Vasil, &amp; Michael Tomasello</p>
+              <p data-copy-field="blurb">
                 By about age three, children coordinate matching choices with peers in both dyads and triads—and peer talk about which key to choose predicts success. Two-year-olds mainly succeed in dyads and struggle when a third partner is added. Open data, analysis scripts, and a 3D apparatus walkthrough accompany the paper.
               </p>
             </div>
@@ -177,12 +177,12 @@
             </div>
           </article>
 
-          <article class="study featured-card">
-            <p class="meta">Decision-making · Ages 6–19 · <em>Developmental Science</em> (2025)</p>
+          <article class="study featured-card" data-copy-item="1">
+            <p class="meta" data-copy-field="meta" data-copy-mode="html">Decision-making · Ages 6–19 · <em>Developmental Science</em> (2025)</p>
             <h3>
-              <a href="studies/epistemic-uncertainty/">No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures</a>
+              <a href="studies/epistemic-uncertainty/" data-copy-field="title">No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures</a>
             </h3>
-            <p>Children and adolescents across Iran, the USA, and Tsimané Bolivia prefer epistemic over physical uncertainty—with no developmental shift.</p>
+            <p data-copy-field="blurb">Children and adolescents across Iran, the USA, and Tsimané Bolivia prefer epistemic over physical uncertainty—with no developmental shift.</p>
             <p class="featured-card-foot">
               <a href="studies/epistemic-uncertainty/data/">Explore data →</a>
               <span aria-hidden="true"> · </span>
@@ -190,12 +190,12 @@
             </p>
           </article>
 
-          <article class="study featured-card">
-            <p class="meta">Cooperation · Ages 5–13 &amp; 18+ · <em>Science Advances</em> (2025)</p>
+          <article class="study featured-card" data-copy-item="2">
+            <p class="meta" data-copy-field="meta" data-copy-mode="html">Cooperation · Ages 5–13 &amp; 18+ · <em>Science Advances</em> (2025)</p>
             <h3>
-              <a href="studies/cooperative-behaviors/">The emergence of cooperative behaviors, norms, and strategies across five diverse societies</a>
+              <a href="studies/cooperative-behaviors/" data-copy-field="title">The emergence of cooperative behaviors, norms, and strategies across five diverse societies</a>
             </h3>
-            <p>Fairness, trustworthiness, forgiveness, and honesty vary across five societies yet converge toward local norms in middle childhood—with three distinct cooperative strategy profiles.</p>
+            <p data-copy-field="blurb">Fairness, trustworthiness, forgiveness, and honesty vary across five societies yet converge toward local norms in middle childhood—with three distinct cooperative strategy profiles.</p>
             <p class="featured-card-foot">
               <a href="studies/cooperative-behaviors/data/">Explore data →</a>
               <span aria-hidden="true"> · </span>
@@ -208,18 +208,18 @@
       <section id="about" class="panel about-panel">
         <div class="wrap split about-split">
           <div class="about-heading">
-            <p class="eyebrow">Our Mission</p>
-            <h2>About the Lab</h2>
-            <p class="about-affiliation">
+            <p class="eyebrow" data-copy="home.aboutEyebrow">Our Mission</p>
+            <h2 data-copy="home.aboutHeading">About the Lab</h2>
+            <p class="about-affiliation" data-copy="home.aboutAffiliation" data-copy-mode="html">
               Department of Psychology &amp; Neuroscience<br />
               Duke University · Durham, NC
             </p>
           </div>
           <div class="about-content">
-            <p class="about-lead">
+            <p class="about-lead" data-copy="home.aboutLead">
               The Mind &amp; Culture (MAC) Lab investigates how culture shapes the developing mind. We work with families all around the globe, bringing together tools from developmental psychology and anthropology to better understand cognitive development across cultures.
             </p>
-            <p>
+            <p data-copy="home.aboutBody">
               Because rigorous science should be transparent and accessible, this website brings together our open datasets, reproducible analysis scripts, study documentation, and interactive 3D walkthroughs.
             </p>
           </div>
@@ -229,15 +229,15 @@
       <section id="contact" class="contact-band">
         <div class="wrap split contact-split">
           <div>
-            <p class="eyebrow contact-eyebrow">Get in Touch</p>
-            <h2>Contact</h2>
+            <p class="eyebrow contact-eyebrow" data-copy="home.contactEyebrow">Get in Touch</p>
+            <h2 data-copy="home.contactHeading">Contact</h2>
           </div>
           <div>
-            <p class="contact-copy">
+            <p class="contact-copy" data-copy="home.contactCopy">
               Questions about the Mind &amp; Culture Lab, a specific study, research collaborations, or using our open datasets? Reach out to our team at Duke University.
             </p>
             <p class="links">
-              <a href="mailto:dukemaclab@gmail.com">dukemaclab@gmail.com</a>
+              <a href="mailto:dukemaclab@gmail.com"><span data-copy="footer.email">dukemaclab@gmail.com</span></a>
               <a class="links-primary" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Main Lab Website ↗</a>
               <a href="https://www.linkedin.com/company/duke-mind-and-culture-lab" target="_blank" rel="noopener">LinkedIn ↗</a>
               <a href="https://www.instagram.com/dukemaclab" target="_blank" rel="noopener">Instagram ↗</a>
@@ -251,8 +251,8 @@
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <div class="footer-brand">
-          <p class="footer-title">© <span data-year>2026</span> Mind &amp; Culture Lab · Duke University</p>
-          <p class="footer-sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</p>
+          <p class="footer-title"><span data-copy="footer.titlePrefix">© </span><span data-year>2026</span><span data-copy="footer.titleSuffix"> Mind &amp; Culture Lab · Duke University</span></p>
+          <p class="footer-sub"><span data-copy="footer.sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</span></p>
           <p class="footer-contact">
             <a href="mailto:dukemaclab@gmail.com">dukemaclab@gmail.com</a>
             <span aria-hidden="true"> · </span>
@@ -271,6 +271,7 @@
       </div>
     </footer>
     <script src="assets/js/main.js"></script>
+    <script src="assets/js/apply-copy.js"></script>
     <script src="assets/js/hero-charts.js"></script>
     <script type="module" src="assets/js/hero-task.js"></script>
     <script type="module" src="assets/js/hero-globe.js"></script>

@@ -23,7 +23,7 @@
     <script src="../../site-config.js"></script>
     <script src="../../assets/js/apply-site-url.js"></script>
   </head>
-  <body>
+  <body data-study-id="peers-double-edged-sword">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap bar">
@@ -35,25 +35,25 @@
         </a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
         <nav id="site-nav" class="site-nav" data-nav aria-label="Primary">
-          <a href="../../data/">Data</a>
-          <a href="../../tasks/">Tasks</a>
-          <a href="../../sites/">Testing Sites</a>
-          <a href="../../index.html#about">About</a>
-          <a href="../../index.html#contact">Contact</a>
-          <a class="nav-participate" href="../../participate/">Participate</a>
-          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Site <span aria-hidden="true">↗</span></a>
+          <a href="../../data/" data-copy="nav.data">Data</a>
+          <a href="../../tasks/" data-copy="nav.tasks">Tasks</a>
+          <a href="../../sites/" data-copy="nav.sites">Testing Sites</a>
+          <a href="../../index.html#about" data-copy="nav.about">About</a>
+          <a href="../../index.html#contact" data-copy="nav.contact">Contact</a>
+          <a class="nav-participate" href="../../participate/" data-copy="nav.participate">Participate</a>
+          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener"><span data-copy="nav.labSite">Lab Site </span><span aria-hidden="true">↗</span></a>
         </nav>
       </div>
       <div class="stripe" aria-hidden="true"></div>
     </header>
     <main id="main" class="study-sheet">
   <article class="wrap study-sheet-inner">
-    <p class="eyebrow">Study · Exploration</p>
-    <h1>Do peers wield the double-edged sword of pedagogy?</h1>
-    <p class="study-byline"><strong>Alissa Rivero &amp; Michael Tomasello</strong> · Ages 5–6</p>
+    <p class="eyebrow"><span data-page-field="eyebrow">Study · Exploration</span></p>
+    <h1><span data-page-field="title">Do peers wield the double-edged sword of pedagogy?</span></h1>
+    <p class="study-byline"><span data-page-field="byline"><strong>Alissa Rivero &amp; Michael Tomasello</strong> · Ages 5–6</span></p>
     <div class="study-question">
       <h2>Research question</h2>
-      <p>Does peer instruction constrain exploration of a novel object in the same way as adult instruction?</p>
+      <p><span data-page-field="question">Does peer instruction constrain exploration of a novel object in the same way as adult instruction?</span></p>
     </div>
     <a class="study-open" href="../../tasks/novel-object-exploration/#task-simulation">
       <span class="study-open-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" fill="none" focusable="false"><path d="M8 23V11M16 23V7M24 23v-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 25h20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
@@ -63,15 +63,15 @@
       </span>
       <span class="study-open-go" aria-hidden="true">→</span>
     </a>
-    <p class="study-soon">This study is still in data collection! Check back soon to see the results.</p>
+    <p class="study-soon"><span data-page-field="soon">This study is still in data collection! Check back soon to see the results.</span></p>
     <div class="study-bits">
       <section>
         <h2>Participants</h2>
-        <p>Sixty 5- and 6-year-old children located in Durham, NC.</p>
+        <p><span data-page-field="participants">Sixty 5- and 6-year-old children located in Durham, NC.</span></p>
       </section>
       <section>
         <h2>What was measured</h2>
-        <p>Exploration of a novel object. Participants were taught one function, but the novel object also had several, non-obvious functions. (Proportion of time spent on the demonstrated function; number of target functions discovered; number of unique actions; time spent playing).</p>
+        <p><span data-page-field="measured">Exploration of a novel object. Participants were taught one function, but the novel object also had several, non-obvious functions. (Proportion of time spent on the demonstrated function; number of target functions discovered; number of unique actions; time spent playing).</span></p>
       </section>
       <section>
         <h2>Manipulation</h2>
@@ -88,10 +88,10 @@
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <div class="footer-brand">
-          <p class="footer-title">© <span data-year>2026</span> Mind &amp; Culture Lab · Duke University</p>
-          <p class="footer-sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</p>
+          <p class="footer-title"><span data-copy="footer.titlePrefix">© </span><span data-year>2026</span><span data-copy="footer.titleSuffix"> Mind &amp; Culture Lab · Duke University</span></p>
+          <p class="footer-sub"><span data-copy="footer.sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</span></p>
           <p class="footer-contact">
-            <a href="mailto:dukemaclab@gmail.com">dukemaclab@gmail.com</a>
+            <a href="mailto:dukemaclab@gmail.com"><span data-copy="footer.email">dukemaclab@gmail.com</span></a>
             <span aria-hidden="true"> · </span>
             <a href="../../index.html#contact">Contact</a>
           </p>
@@ -106,5 +106,6 @@
       </div>
     </footer>
     <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/apply-copy.js"></script>
   </body>
 </html>

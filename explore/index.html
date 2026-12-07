@@ -31,13 +31,13 @@
         </a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
         <nav id="site-nav" class="site-nav" data-nav aria-label="Primary">
-          <a href="../data/">Data</a>
-          <a href="../tasks/">Tasks</a>
-          <a href="../sites/">Testing Sites</a>
-          <a href="../index.html#about">About</a>
-          <a href="../index.html#contact">Contact</a>
-          <a class="nav-participate" href="../participate/">Participate</a>
-          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Site <span aria-hidden="true">↗</span></a>
+          <a href="../data/" data-copy="nav.data">Data</a>
+          <a href="../tasks/" data-copy="nav.tasks">Tasks</a>
+          <a href="../sites/" data-copy="nav.sites">Testing Sites</a>
+          <a href="../index.html#about" data-copy="nav.about">About</a>
+          <a href="../index.html#contact" data-copy="nav.contact">Contact</a>
+          <a class="nav-participate" href="../participate/" data-copy="nav.participate">Participate</a>
+          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener"><span data-copy="nav.labSite">Lab Site </span><span aria-hidden="true">↗</span></a>
         </nav>
       </div>
       <div class="stripe" aria-hidden="true"></div>
@@ -52,5 +52,6 @@
       document.getElementById("continue").href = "../data/topics/" + location.hash;
     </script>
     <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/apply-copy.js"></script>
   </body>
 </html>

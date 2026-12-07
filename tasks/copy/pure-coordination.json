@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "title": "The coordination box",
+      "badge": "Two coins for each child",
+      "body": "Same-aged peers sit around a square table. On it is a locked wooden box with a clear lid. Inside are two coins per child that can be used to make music in the nearby music box.",
+      "why": ""
+    },
+    {
+      "title": "Individual training with adults",
+      "badge": "Matched to criterion before peer trials",
+      "body": "Before peers sit together, each child completes individual training: children learn how to match colors, as well as how to open the locked box by placing the same color key as their adult partner.",
+      "why": "Ensures all participants could complete the task with an adult."
+    },
+    {
+      "title": "Children practice together",
+      "badge": "The box waits 10 seconds",
+      "body": "Children sit together with red and blue magnetic keys on the table, and no box yet. The experimenter says, “Pick your color… Remember, you all need to pick the same color,” and waits 10 seconds before setting the box down.",
+      "why": "To encourage children to coordinate on a color before attempting to open the box."
+    },
+    {
+      "title": "Two children match hidden keys",
+      "badge": "Each child picks a side the other cannot see",
+      "body": "Each child sticks one magnet to their side of the box, out of the other child's sight. If the keys do not match, the lid stays locked.",
+      "why": ""
+    },
+    {
+      "title": "Dyads versus triads",
+      "badge": "Manipulation: dyads versus triads",
+      "body": "We manipulated whether children completed the task in dyads (pairs) or triads (groups of three).",
+      "why": ""
+    },
+    {
+      "title": "Generalization trial",
+      "badge": "No extra instruction",
+      "body": "Red and blue magnets are replaced with pig and cow magnets. The three children still have to match, without being explicitly told to do so.",
+      "why": "New pictures mean a child cannot simply repeat the color that worked last time."
+    }
+  ]
+}

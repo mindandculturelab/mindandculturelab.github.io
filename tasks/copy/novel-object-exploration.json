@@ -1,0 +1,28 @@
+{
+  "steps": [
+    {
+      "title": "A teacher demonstrates the squeaker",
+      "badge": "On an iPad",
+      "body": "Children sit at a table, where they can see a toy out of reach. The experimenter says \"Let me see what fun toys I have for you to play with. Ooh, look! This looks fun, but I'm not really sure how the toy works. I think Sam has the same toy, and Sam made a video to tell you about it. Let's watch the video to see what Sam has to say.\" Children watch a video of a teacher demonstrating the squeaker function.",
+      "why": ""
+    },
+    {
+      "title": "Peer versus adult instruction",
+      "badge": "What we manipulated",
+      "body": "We manipulated whether the teacher was an adult, a peer, or a peer expert. The peer expert said, \"I play with this toy a lot, so I know all about it.\"",
+      "why": ""
+    },
+    {
+      "title": "A mirror, a light, and a piano",
+      "badge": "Not demonstrated",
+      "body": "Even though only one function of the toy was taught (the squeaker), the toy also has several, non-obvious functions that can be discovered through exploration: a mirror, a light, and a piano.",
+      "why": ""
+    },
+    {
+      "title": "Up to five minutes with the toy",
+      "badge": "The experimenter steps away",
+      "body": "After the video demonstration, the children had up to 5 minutes to freely explore the toy while the experimenter leaves to do work in the corner.",
+      "why": ""
+    }
+  ]
+}

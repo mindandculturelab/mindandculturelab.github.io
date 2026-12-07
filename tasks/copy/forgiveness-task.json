@@ -1,0 +1,22 @@
+{
+  "steps": [
+    {
+      "title": "The five sheets were already used",
+      "badge": "Practice sheet, then a box of five",
+      "body": "The experimenter draws a star on one magic color scratch sheet, then the child practices. They are told they will make five more drawings. The box is already drawn on: \"Oh no, it looks like someone before you already drew on them and you won't get to complete this activity. We don't have any more of these.\" The note is one of five. \"A kid that was here before drew on these scratch sheets.\" Or the previous child did not know the sheets were for this one and drew on them accidentally, and is really sorry — or is not sorry. Or they knew the sheets were for this one and drew on them on purpose, and are really sorry — or are not sorry.",
+      "why": "The harm is that this child cannot do the activity. The note says whether that was an accident, and whether the other child is sorry."
+    },
+    {
+      "title": "Envelope or trash, in private",
+      "badge": "Experimenter turns around · Ring bell when done",
+      "body": "The child cannot keep any of the five already-drawn sheets. Each one goes into the manila envelope for the child who drew on them, or into the trash, while the experimenter is turned away. Press play to see four sheets returned in this example.",
+      "why": "Deciding in private means the choice is not about looking forgiving for an audience."
+    },
+    {
+      "title": "A 1–6 badness rating",
+      "badge": "After the bell",
+      "body": "After the bell, the child rates the action from \"very, very good\" (1) to \"very, very bad\" (6).",
+      "why": "The rating is about using the scratch sheets, which is the same event in every condition. The note is what differs."
+    }
+  ]
+}

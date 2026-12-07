@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "title": "A ladder for the child's family",
+      "badge": "Top is the most · bottom is the least",
+      "body": "The experimenter walks through a picture of a 10-rung ladder. The top stands for families with the most money, the most schooling, and the jobs that bring the most respect. The bottom stands for the least. The child places their own family on one rung, compared with other families in the same country.",
+      "why": "The picture lets a child answer by pointing, without reading a numbered scale."
+    },
+    {
+      "title": "House, food, money, and things",
+      "badge": "Nicer, the same, or less",
+      "body": "On the same worksheet, the child answers four questions about other families in the same country. Is their house nicer, the same, or less nice? Do they have more, the same, or less food, money, and things?",
+      "why": ""
+    }
+  ]
+}

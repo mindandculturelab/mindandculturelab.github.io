@@ -145,6 +145,31 @@ function loadedProcedures() {
   });
 }
 
+function applyStepCopy(id, proc) {
+  const slug = STUDY_SLUG_BY_ID[id] || id;
+  const steps = proc && proc.steps;
+  if (!steps || !steps.length) return Promise.resolve(proc);
+  return fetch(new URL("./copy/" + slug + ".json", import.meta.url))
+    .then(function (response) {
+      if (!response.ok) throw new Error("copy");
+      return response.json();
+    })
+    .then(function (data) {
+      const rows = (data && data.steps) || [];
+      rows.forEach(function (row, index) {
+        if (!row || !steps[index]) return;
+        if (row.title != null) steps[index].title = row.title;
+        if (row.badge != null) steps[index].badge = row.badge;
+        if (row.body != null) steps[index].body = row.body;
+        if (row.why != null) steps[index].why = row.why;
+      });
+      return proc;
+    })
+    .catch(function () {
+      return proc;
+    });
+}
+
 function ensureProcedure(id) {
   if (procMap[id]) return Promise.resolve(procMap[id]);
   if (procLoading[id]) return procLoading[id];
@@ -152,13 +177,15 @@ function ensureProcedure(id) {
   if (!loader) return Promise.reject(new Error("Unknown study"));
   procLoading[id] = loader().then(function (build) {
     const proc = build();
-    if (proc.root) {
-      proc.root.visible = false;
-      scene.add(proc.root);
-    }
-    procMap[id] = proc;
-    delete procLoading[id];
-    return proc;
+    return applyStepCopy(id, proc).then(function () {
+      if (proc.root) {
+        proc.root.visible = false;
+        scene.add(proc.root);
+      }
+      procMap[id] = proc;
+      delete procLoading[id];
+      return proc;
+    });
   }, function (err) {
     delete procLoading[id];
     throw err;

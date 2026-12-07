@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "title": "Count the dots, then practice a roll",
+      "badge": "Dots from 1 to 6",
+      "body": "Because children from some cultures had not seen a die before, the researcher asks whether the child has seen a die. If not, the experimenter teaches them how the die works. Then the child rolls it twice.",
+      "why": "Every child, including a child who has never seen a die, starts from the same knowledge base."
+    },
+    {
+      "title": "The cup hides the outcome",
+      "badge": "Shake, then flip the cup down",
+      "body": "The researcher shakes the die inside the opaque cup and flips it upside-down on the mat so the number stays hidden.",
+      "why": ""
+    },
+    {
+      "title": "Two game versions & practice rounds",
+      "badge": "Roll-Then-Guess and Guess-Then-Roll",
+      "body": "Children were shown two ways of playing the game in counterbalanced order: Roll-Then-Guess and Guess-Then-Roll. Then, children pick which version to play.",
+      "why": ""
+    },
+    {
+      "title": "Roll-Then-Guess",
+      "badge": "The die is rolled before the guess",
+      "body": "In Roll-Then-Guess, the die is shaken under the cup first, so the outcome is already physically decided, and then the child guesses it.",
+      "why": "The outcome is already determined. The child does not know what the outcome is (epistemic uncertainty)."
+    },
+    {
+      "title": "Guess-Then-Roll",
+      "badge": "The guess comes before the roll",
+      "body": "In Guess-Then-Roll, the child guesses first and the die is rolled afterward, so the outcome has not been decided at the time of the guess.",
+      "why": "This represents a preference for physical over epistemic uncertainty."
+    }
+  ]
+}

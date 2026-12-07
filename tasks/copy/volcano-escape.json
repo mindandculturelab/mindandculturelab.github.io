@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "title": "A volcano rocks game",
+      "badge": "Each cell hides a rock",
+      "body": "Participants are introduced to a fun volcano rocks iPad game where they learn that each grid cell contains a rock of an unknown size.",
+      "why": ""
+    },
+    {
+      "title": "Explore or exploit",
+      "badge": "15 clicks per round",
+      "body": "Participants have 15 clicks per round, and with each click they can either choose to click a new square to get a rock of an unknown size (explore), or click a square they’ve already clicked to keep getting rocks that size (exploit).",
+      "why": ""
+    },
+    {
+      "title": "The goal is what changes",
+      "badge": "Bigger prizes or farther from the volcano",
+      "body": "We manipulated the goal --- participants were either told that “bigger rocks get you bigger prizes” (as is typical of explore-exploit tasks) or that “bigger rocks get you further away from the volcano”.",
+      "why": ""
+    },
+    {
+      "title": "Who will exploit more",
+      "badge": "Volcano escape vs. bigger prizes",
+      "body": "We hypothesize that children who hear the volcano escape goal will exploit more than those who hear the typical explore-exploit goal (“bigger rocks get you bigger prizes”).",
+      "why": ""
+    },
+    {
+      "title": "Explore: uncover a new square",
+      "badge": "Click an empty cell",
+      "body": "The game looks the same either way. While you learn it, the two goals are: “Bigger rocks get you farther away from the volcano” or “Bigger rocks get you a bigger prize.” Start by exploring—one square is already revealed; click an empty cell to learn a new rock size (nearby squares tend to be similar).",
+      "why": "Children are given one of those two goals. The map, the rocks, and the screen stay the same."
+    },
+    {
+      "title": "Exploit: re-click a known high-value rock",
+      "badge": "Re-click a revealed cell",
+      "body": "Find your biggest revealed rock and click it again. That is exploitation: you collect another rock of about the same size without learning anything new. Notice how the side panel grows with each click.",
+      "why": "Exploitation cashes in on what you already know—powerful once you have found a good patch, but it stops you from discovering better ones."
+    },
+    {
+      "title": "Every click is explore or exploit",
+      "badge": "Keep playing · watch clicks fall",
+      "body": "Keep clicking. Mix new squares (explore) with re-clicks on large rocks (exploit). With a fixed horizon, children must decide when to stop searching and when to harvest what they have found.",
+      "why": "A fixed number of clicks creates the classic explore–exploit tradeoff inside a single map."
+    },
+    {
+      "title": "Same screen, two goals",
+      "badge": "The picture does not change",
+      "body": "Children hear one of two goals, and the game looks the same either way: “Bigger rocks get you farther away from the volcano” or “Bigger rocks get you a bigger prize.”",
+      "why": "Only the goal changes. The map, the rocks, and the screen stay the same."
+    }
+  ]
+}

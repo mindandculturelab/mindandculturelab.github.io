@@ -1,0 +1,101 @@
+{
+  "nav": {
+    "data": "Data",
+    "tasks": "Tasks",
+    "sites": "Testing Sites",
+    "about": "About",
+    "contact": "Contact",
+    "participate": "Participate",
+    "labSite": "Lab Site"
+  },
+  "footer": {
+    "titlePrefix": "© ",
+    "titleSuffix": " Mind & Culture Lab · Duke University",
+    "sub": "Department of Psychology & Neuroscience · Durham, North Carolina",
+    "email": "dukemaclab@gmail.com"
+  },
+  "home": {
+    "eyebrow": "Duke University · PI: Dorsa Amir",
+    "title": "Mind & Culture Lab",
+    "lede": "We investigate how culture shapes the mind — and how the mind, in turn, shapes culture.",
+    "glimpseData": "Explore our data",
+    "glimpseTasks": "Experience our tasks in 3D",
+    "glimpseSites": "Visit our testing sites",
+    "featuredEyebrow": "Selected Scholarship",
+    "featuredHeading": "Featured studies & open datasets",
+    "featuredAll": "View all 15 studies",
+    "featured": [
+      {
+        "id": "tsa",
+        "meta": "Cooperation · Ages 2–3 · <em>Child Development</em> (2026)",
+        "title": "Two- and three-year-olds coordinate decisions in dyads and triads",
+        "authors": "Alissa Rivero, Jared Vasil, & Michael Tomasello",
+        "blurb": "By about age three, children coordinate matching choices with peers in both dyads and triads—and peer talk about which key to choose predicts success. Two-year-olds mainly succeed in dyads and struggle when a third partner is added. Open data, analysis scripts, and a 3D apparatus walkthrough accompany the paper."
+      },
+      {
+        "id": "epistemic-uncertainty",
+        "meta": "Decision-making · Ages 6–19 · <em>Developmental Science</em> (2025)",
+        "title": "No developmental differences in preferences for epistemic versus physical uncertainty across three diverse cultures",
+        "authors": "",
+        "blurb": "Children and adolescents across Iran, the USA, and Tsimané Bolivia prefer epistemic over physical uncertainty—with no developmental shift."
+      },
+      {
+        "id": "cooperative-behaviors",
+        "meta": "Cooperation · Ages 5–13 &amp; 18+ · <em>Science Advances</em> (2025)",
+        "title": "The emergence of cooperative behaviors, norms, and strategies across five diverse societies",
+        "authors": "",
+        "blurb": "Fairness, trustworthiness, forgiveness, and honesty vary across five societies yet converge toward local norms in middle childhood—with three distinct cooperative strategy profiles."
+      }
+    ],
+    "aboutEyebrow": "Our Mission",
+    "aboutHeading": "About the Lab",
+    "aboutAffiliation": "Department of Psychology & Neuroscience\nDuke University · Durham, NC",
+    "aboutLead": "The Mind & Culture (MAC) Lab investigates how culture shapes the developing mind. We work with families all around the globe, bringing together tools from developmental psychology and anthropology to better understand cognitive development across cultures.",
+    "aboutBody": "Because rigorous science should be transparent and accessible, this website brings together our open datasets, reproducible analysis scripts, study documentation, and interactive 3D walkthroughs.",
+    "contactEyebrow": "Get in Touch",
+    "contactHeading": "Contact",
+    "contactCopy": "Questions about the Mind & Culture Lab, a specific study, research collaborations, or using our open datasets? Reach out to our team at Duke University."
+  },
+  "participate": {
+    "kicker": "Recruiting now · Duke University",
+    "heading": "Help us understand how culture shapes the mind",
+    "lede": "Families and Duke students can join short, carefully designed studies— online from home or in person at our Durham lab.",
+    "ctaPrimary": "Request a spot",
+    "ctaSecondary": "See open studies",
+    "trust1Strong": "Duke Psychology & Neuroscience",
+    "trust2": "Online + Durham, NC",
+    "trust3": "Children, families & Duke undergrads",
+    "openHeading": "Open studies",
+    "openLead": "Pick a study below, then request a spot. We’ll follow up with scheduling details.",
+    "finalHeading": "Not sure which study fits?",
+    "finalBody": "Send one email with your child’s age (or that you’re a Duke student). We’ll recommend the best open study and handle the rest.",
+    "finalCta": "Email dukemaclab@gmail.com"
+  },
+  "data": {
+    "eyebrow": "Open data",
+    "heading": "Explore our data",
+    "lede": "Browse every study, or jump in by researcher or topic."
+  },
+  "topics": {
+    "eyebrow": "Open data · Topics",
+    "heading": "Topics",
+    "lede": "These words name the questions behind the studies. Choose one to see the studies connected to it."
+  },
+  "sites": {
+    "eyebrow": "Field sites · Cross-cultural sampling",
+    "heading": "Cognitive science on a global scale",
+    "pinHint": "Click a pin. Drag to turn the globe."
+  },
+  "studies": {
+    "eyebrow": "Open data · Studies",
+    "heading": "Studies",
+    "lede": "Each study has its own page, with the people who lead it and the files posted for it. Prefer filtering by topic? Browse Topics instead."
+  },
+  "researchers": {
+    "eyebrow": "Open data · People",
+    "heading": "Researchers"
+  },
+  "tasks": {
+    "heading": "Experience our tasks in 3D"
+  }
+}

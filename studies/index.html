@@ -36,13 +36,13 @@
         </a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
         <nav id="site-nav" class="site-nav" data-nav aria-label="Primary">
-          <a href="../data/">Data</a>
-          <a href="../tasks/">Tasks</a>
-          <a href="../sites/">Testing Sites</a>
-          <a href="../index.html#about">About</a>
-          <a href="../index.html#contact">Contact</a>
-          <a class="nav-participate" href="../participate/">Participate</a>
-          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Site <span aria-hidden="true">↗</span></a>
+          <a href="../data/" data-copy="nav.data">Data</a>
+          <a href="../tasks/" data-copy="nav.tasks">Tasks</a>
+          <a href="../sites/" data-copy="nav.sites">Testing Sites</a>
+          <a href="../index.html#about" data-copy="nav.about">About</a>
+          <a href="../index.html#contact" data-copy="nav.contact">Contact</a>
+          <a class="nav-participate" href="../participate/" data-copy="nav.participate">Participate</a>
+          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener"><span data-copy="nav.labSite">Lab Site </span><span aria-hidden="true">↗</span></a>
         </nav>
       </div>
       <div class="stripe" aria-hidden="true"></div>
@@ -52,10 +52,10 @@
       <div class="interior-hero-backdrop">
         <section class="hero wrap" id="top">
           <div>
-            <p class="eyebrow">Open data · Studies</p>
-            <h1>Studies</h1>
+            <p class="eyebrow" data-copy="studies.eyebrow">Open data · Studies</p>
+            <h1 data-copy="studies.heading">Studies</h1>
           </div>
-          <p class="lede">Each study has its own page, with the people who lead it and the files posted for it. Prefer filtering by topic? Browse Topics instead.</p>
+          <p class="lede" data-copy="studies.lede">Each study has its own page, with the people who lead it and the files posted for it. Prefer filtering by topic? Browse Topics instead.</p>
         </section>
       </div>
 
@@ -91,10 +91,10 @@
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <div class="footer-brand">
-          <p class="footer-title">© <span data-year>2026</span> Mind &amp; Culture Lab · Duke University</p>
-          <p class="footer-sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</p>
+          <p class="footer-title"><span data-copy="footer.titlePrefix">© </span><span data-year>2026</span><span data-copy="footer.titleSuffix"> Mind &amp; Culture Lab · Duke University</span></p>
+          <p class="footer-sub"><span data-copy="footer.sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</span></p>
           <p class="footer-contact">
-            <a href="mailto:dukemaclab@gmail.com">dukemaclab@gmail.com</a>
+            <a href="mailto:dukemaclab@gmail.com"><span data-copy="footer.email">dukemaclab@gmail.com</span></a>
             <span aria-hidden="true"> · </span>
             <a href="../index.html#contact">Contact</a>
           </p>
@@ -109,6 +109,7 @@
       </div>
     </footer>
     <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/apply-copy.js"></script>
     <script src="list.js"></script>
   </body>
 </html>

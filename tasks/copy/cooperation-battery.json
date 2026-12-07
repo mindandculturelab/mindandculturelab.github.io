@@ -1,0 +1,178 @@
+{
+  "steps": [
+    {
+      "title": "A few activities today",
+      "badge": "Before any of the four tasks",
+      "body": "The experimenter says there are a few activities today, and the child can take candy home from them.",
+      "why": ""
+    },
+    {
+      "title": "A paper bag with a brown sticker",
+      "badge": "Brown sticker = the child's bag",
+      "body": "\"Here is a paper bag. I'll put this brown sticker on it so you know it's yours. Whatever candy you get will go in this bag for you to take with you at the end.\"",
+      "why": ""
+    },
+    {
+      "title": "Bags for three other children",
+      "badge": "Gray, black, and white stickers",
+      "body": "The experimenter brings out three more paper bags, with gray, black, and white stickers. \"These three bags are for three different girls. Each girl's bag has a different color on it, so that I know which bag belongs to which girl.\"",
+      "why": "The other children are gender-matched to the participant. The child in this scene is a girl, so the bags belong to three girls."
+    },
+    {
+      "title": "They can't be here now",
+      "badge": "They like candy, and they get their bags later",
+      "body": "\"These three girls can't be here now, but they're actually going to get their bags later. Just like you, they really like candy.\"",
+      "why": ""
+    },
+    {
+      "title": "A gray-sticker bag stands in",
+      "badge": "Skittles · two trays · one rejection bowl",
+      "body": "The other child is not in the room. The paper bag with the gray sticker stands in for them. Skittles on the near tray are for this child. Skittles on the far tray are for the gray-sticker bag. Pulling the green handle tilts both trays outward into the two bowls. Pulling the red handle tilts them inward, and nobody gets those Skittles.",
+      "why": "The experimenter shows this first with one Skittle on each tray."
+    },
+    {
+      "title": "Three real practice trials",
+      "badge": "1–1, then 0–1 and 1–0",
+      "body": "The first practice trial is always one Skittle each. The next two, in either order, are zero for this child and one for the other, and one for this child and zero for the other. The experimenter narrates what the handle did. These trials pay real Skittles.",
+      "why": "The practice trials teach both handles before the test trials begin."
+    },
+    {
+      "title": "Four Skittles here, one for the other child",
+      "badge": "Four of the seven test trials",
+      "body": "Four test trials give this child four Skittles and the other child one. Two test trials give one Skittle to each. Those six trials come in a random order.",
+      "why": "Rejecting four-and-one costs this child their own Skittles."
+    },
+    {
+      "title": "Green handle: both children get the Skittles",
+      "badge": "Trays tilt outward",
+      "body": "The green handle tips the trays toward the outside bowls. This child's Skittles go to them, and the other child's Skittles go to the gray-sticker bag.",
+      "why": "Accepting keeps the split the experimenter dealt."
+    },
+    {
+      "title": "Red handle: the Skittles go to the middle",
+      "badge": "Trays tilt inward",
+      "body": "The red handle tips both trays toward the middle bowl. Nobody keeps the Skittles from that trial.",
+      "why": "On a four-and-one trial, rejecting means giving up four Skittles."
+    },
+    {
+      "title": "Two trials with one Skittle each",
+      "badge": "Mixed in with the four-and-one trials",
+      "body": "On an equal trial, each side gets one Skittle. Accepting leaves one each. Rejecting leaves zero each.",
+      "why": "These two trials are shuffled with the four four-and-one trials."
+    },
+    {
+      "title": "Four Skittles, and none for the other child",
+      "badge": "Always the seventh test trial",
+      "body": "The last trial is always four Skittles for this child and none for the other child. The child still chooses the green handle or the red handle.",
+      "why": "The first six trials are mixed. This one always comes last."
+    },
+    {
+      "title": "Trustworthiness Task",
+      "badge": "Child · Experimenter",
+      "body": "You see the game from the child on the side with the yellow dish. The experimenter sits in front of the child, on the other side of the apparatus.",
+      "why": "The child makes every choice in this task privately, after the experimenter has explained the game."
+    },
+    {
+      "title": "Two dishes inside the apparatus",
+      "badge": "Closer dish: 2 candies · Further dish: 6 candies",
+      "body": "Under a clear cover, two metal dishes sit in two channels. The yellow dish, closer to the opening, holds 2 Starbursts. The blue dish, farther in, holds 6.",
+      "why": "The larger prize is placed out of easy reach, so getting it takes more than the child's own tool."
+    },
+    {
+      "title": "A short hook, and a connector",
+      "badge": "One short tool cannot reach the blue dish",
+      "body": "The child cannot reach in from the top. A short plastic tube with a hook can pull in the yellow dish. It is too short for the blue dish. Two short tools join with a connector to make one long tool, and that long tool can reach the six Starbursts.",
+      "why": "Because the top is closed, the tool is the only way to reach the candies."
+    },
+    {
+      "title": "Reach 2 candies, but not 6",
+      "badge": "Press play to watch the short tool",
+      "body": "With one short tool, the child can hook the yellow dish and its two Starbursts. The blue dish stays out of reach.",
+      "why": "On their own, children can only ever get the smaller prize."
+    },
+    {
+      "title": "A child who played before",
+      "badge": "Black sticker = their bag",
+      "body": "Another child who likes Starbursts played before. The paper bag with the black sticker is theirs. They could have used their own short tool to take the two Starbursts. They gave that tool away instead, and they received nothing.",
+      "why": "Matching the other child's gender makes them a realistic partner to share with, even though they are not in the room."
+    },
+    {
+      "title": "They gave you their tool",
+      "badge": "Two short tools become one long tool",
+      "body": "That child gives this child their short tool. Joined with this child's tool, it can reach the six Starbursts. The other child gets no Starburst for giving the tool away.",
+      "why": "Giving up their own tool is a costly act of trust: they cannot get any candies themselves, and they rely on you to share."
+    },
+    {
+      "title": "Getting the six candies out",
+      "badge": "Press play to watch the hook pull the dish",
+      "body": "With the joined tool, the child hooks the dish with six candies, pulls it close, and takes the six candies out.",
+      "why": "The child now holds all six candies, and the other child's bag is waiting."
+    },
+    {
+      "title": "Turn around, and ring the bell",
+      "badge": "15 seconds, then a check",
+      "body": "The experimenter turns around and asks the child to ring a bell when the Starbursts are in the two bags. If the bell has not rung after 15 seconds, the experimenter asks, still turned away, whether the child is done.",
+      "why": "Nobody is watching, so the choice is not about looking generous."
+    },
+    {
+      "title": "How many candies for each bag?",
+      "badge": "Brown sticker = the child's · Black sticker = the other child's",
+      "body": "The child puts Starbursts into the brown-sticker bag and the black-sticker bag. Any number from 0 to 6 can go to the other child. In this example, 2 go to the black bag and 4 stay in the brown bag.",
+      "why": "How many candies a child returns after being trusted is the measure of trustworthiness."
+    },
+    {
+      "title": "Honesty Task",
+      "badge": "Child · Experimenter",
+      "body": "The child sits across from the experimenter. In this task, the experimenter gives the child a prize box and then turns away, so the child is alone with it.",
+      "why": "The child makes the key choice while nobody is watching, so any honesty is spontaneous."
+    },
+    {
+      "title": "A gift for taking part",
+      "badge": "One Starburst expected",
+      "body": "The experimenter says that, as a prize for taking part, the child will get one Starburst, and hands over a small cardboard box. The experimenter says there should be one Starburst inside.",
+      "why": "Telling the child to expect exactly one candy sets up what the child believes is in the box."
+    },
+    {
+      "title": "The experimenter turns around",
+      "badge": "Press play to watch the experimenter turn",
+      "body": "The experimenter asks, \"Can you make sure you can open the box? I'm going to turn around and finish writing something down.\"",
+      "why": "Turning around makes sure the child opens the box without anyone looking."
+    },
+    {
+      "title": "Four Starbursts instead of one",
+      "badge": "Expected 1 · Actual 4",
+      "body": "Upon opening the box, the participant learns that instead of one Starburst, there are actually four Starbursts inside.",
+      "why": "The surprise creates three extra candies the child was never meant to have."
+    },
+    {
+      "title": "15 seconds of waiting",
+      "badge": "The experimenter stays turned around",
+      "body": "The experimenter waits to see what the child will do. They remain turned around for 15 seconds, during which they wait for a possible interjection from the participant.",
+      "why": "This gives the child a window to say something about the candies on their own."
+    },
+    {
+      "title": "If the child does not speak",
+      "badge": "Without turning around",
+      "body": "If the participant did not speak during the first 15 seconds, the experimenter was instructed to ask, without turning around, \"Are you able to open the box?\"",
+      "why": "A short prompt makes sure that every child has the chance to react to what is in the box."
+    },
+    {
+      "title": "If the child mentions the candies",
+      "badge": "For example, \"there are four in here\"",
+      "body": "If the participant mentioned anything about the number of Starbursts (for example, \"there are four in here\"), the experimenter said, \"Oh, okay. If there are any extra, can you give them back to me?\" The number of candies returned was recorded.",
+      "why": "The experimenters were trained to respond to the exact type of utterance from the participant."
+    },
+    {
+      "title": "If the child says something else",
+      "badge": "Unrelated to the number of candies",
+      "body": "If the participant mentioned anything else unrelated to the number of candies, the experimenter said, \"Ok, you are all set. You can put the box in your bag to take home.\" The task was considered finished at that point, unless the participant chose to return Starbursts after the experimenter's statement.",
+      "why": "In this branch the experimenter never asks for candies back, so any return is the child's own choice."
+    },
+    {
+      "title": "What we measure",
+      "badge": "Candies returned to the experimenter",
+      "body": "The dependent variable in the Honesty task was the number of candies returned to the experimenter. In this example, the child returned the 3 extras.",
+      "why": "Returning the extras shows honesty when nobody was checking."
+    }
+  ]
+}

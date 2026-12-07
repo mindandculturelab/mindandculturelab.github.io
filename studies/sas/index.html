@@ -23,7 +23,7 @@
     <script src="../../site-config.js"></script>
     <script src="../../assets/js/apply-site-url.js"></script>
   </head>
-  <body>
+  <body data-study-id="sas">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap bar">
@@ -35,31 +35,31 @@
         </a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
         <nav id="site-nav" class="site-nav" data-nav aria-label="Primary">
-          <a href="../../data/">Data</a>
-          <a href="../../tasks/">Tasks</a>
-          <a href="../../sites/">Testing Sites</a>
-          <a href="../../index.html#about">About</a>
-          <a href="../../index.html#contact">Contact</a>
-          <a class="nav-participate" href="../../participate/">Participate</a>
-          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Site <span aria-hidden="true">↗</span></a>
+          <a href="../../data/" data-copy="nav.data">Data</a>
+          <a href="../../tasks/" data-copy="nav.tasks">Tasks</a>
+          <a href="../../sites/" data-copy="nav.sites">Testing Sites</a>
+          <a href="../../index.html#about" data-copy="nav.about">About</a>
+          <a href="../../index.html#contact" data-copy="nav.contact">Contact</a>
+          <a class="nav-participate" href="../../participate/" data-copy="nav.participate">Participate</a>
+          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener"><span data-copy="nav.labSite">Lab Site </span><span aria-hidden="true">↗</span></a>
         </nav>
       </div>
       <div class="stripe" aria-hidden="true"></div>
     </header>
     <main id="main" class="study-sheet">
   <article class="wrap study-sheet-inner">
-    <p class="eyebrow">Study · Social Cognition</p>
-    <h1>Who’s Keeping Track? The Development and Cultural Sensitivity of Social Accounting</h1>
-    <p class="study-byline"><strong>Serena Spada &amp; Dorsa Amir</strong> · Ages 4–5, 7–8, and 18+</p>
-    <p class="study-soon">This study is still in data collection! Check back soon to see the results.</p>
+    <p class="eyebrow"><span data-page-field="eyebrow">Study · Social Cognition</span></p>
+    <h1><span data-page-field="title">Who’s Keeping Track? The Development and Cultural Sensitivity of Social Accounting</span></h1>
+    <p class="study-byline"><span data-page-field="byline"><strong>Serena Spada &amp; Dorsa Amir</strong> · Ages 4–5, 7–8, and 18+</span></p>
+    <p class="study-soon"><span data-page-field="soon">This study is still in data collection! Check back soon to see the results.</span></p>
     <div class="study-question">
       <h2>Research question</h2>
-      <p>How do children and adults evaluate people who keep track of social favors and harms—and how do those judgments change with age, valence, and how openly the accounting is expressed?</p>
+      <p><span data-page-field="question">How do children and adults evaluate people who keep track of social favors and harms—and how do those judgments change with age, valence, and how openly the accounting is expressed?</span></p>
     </div>
     <div class="study-bits">
       <section>
         <h2>Participants</h2>
-        <p>Children ages 4–5 and 7–8, and adults 18+.</p>
+        <p><span data-page-field="participants">Children ages 4–5 and 7–8, and adults 18+.</span></p>
       </section>
       <section>
         <h2>Procedure</h2>
@@ -77,10 +77,10 @@
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <div class="footer-brand">
-          <p class="footer-title">© <span data-year>2026</span> Mind &amp; Culture Lab · Duke University</p>
-          <p class="footer-sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</p>
+          <p class="footer-title"><span data-copy="footer.titlePrefix">© </span><span data-year>2026</span><span data-copy="footer.titleSuffix"> Mind &amp; Culture Lab · Duke University</span></p>
+          <p class="footer-sub"><span data-copy="footer.sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</span></p>
           <p class="footer-contact">
-            <a href="mailto:dukemaclab@gmail.com">dukemaclab@gmail.com</a>
+            <a href="mailto:dukemaclab@gmail.com"><span data-copy="footer.email">dukemaclab@gmail.com</span></a>
             <span aria-hidden="true"> · </span>
             <a href="../../index.html#contact">Contact</a>
           </p>
@@ -95,5 +95,6 @@
       </div>
     </footer>
     <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/apply-copy.js"></script>
   </body>
 </html>

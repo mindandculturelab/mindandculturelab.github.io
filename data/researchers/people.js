@@ -1,70 +1,7 @@
 (function () {
-  var order = [
-    "Dorsa Amir",
-    "Julia Smith",
-    "Alissa Rivero",
-    "Julia Bainbridge",
-    "Gita Paladugu",
-    "Serena Spada"
-  ];
-  var photos = {
-    "Dorsa Amir": "../../assets/images/researchers/dorsa-amir.png",
-    "Alissa Rivero": "../../assets/images/researchers/alissa-rivero.jpg",
-    "Julia Bainbridge": "../../assets/images/researchers/julia-bainbridge.png",
-    "Gita Paladugu": "../../assets/images/researchers/gita-paladugu.png",
-    "Serena Spada": "../../assets/images/researchers/serena-spada.png"
-  };
-  var details = {
-    "Dorsa Amir": {
-      role: "Assistant Professor of Psychology & Neuroscience, Duke University · Principal Investigator",
-      education: "PhD in Anthropology, Yale University",
-      bio: "Culture and cognition",
-      links: [
-        { label: "Website", href: "https://www.dorsaamir.com/" },
-        { label: "Google Scholar", href: "https://scholar.google.com/citations?user=0r5bdCYAAAAJ" },
-        { label: "ORCID", href: "https://orcid.org/0000-0003-0255-0228" },
-        { label: "ResearchGate", href: "https://www.researchgate.net/profile/Dorsa_Amir" },
-        { label: "Email", href: "mailto:dorsa.amir@duke.edu" }
-      ]
-    },
-    "Julia Smith": {
-      role: "Visiting Professor, Sarah Lawrence College · Previous postdoc",
-      education: "PhD in Psychology, University of Michigan",
-      bio: "Morality and the self · Mind & Culture Lab ('24–'26)",
-      links: [
-        { label: "ORCID", href: "https://orcid.org/0000-0001-8788-6948" },
-        { label: "Email", href: "mailto:julia.smith@duke.edu" }
-      ]
-    },
-    "Alissa Rivero": {
-      role: "PhD Student in Psychology & Neuroscience, Duke University · NSF GRFP Fellow",
-      bio: "Exploration, creativity, and motivation · Mind & Culture Lab ('25-present)",
-      links: [
-        { label: "Website", href: "https://alissarivero.github.io/" },
-        { label: "CV", href: "https://alissarivero.github.io/cv/" },
-        { label: "Email", href: "mailto:alissa.rivero@duke.edu" }
-      ]
-    },
-    "Julia Bainbridge": {
-      role: "Former lab manager · Mind & Culture Lab ('24–'25)",
-      links: [
-        { label: "Email", href: "mailto:julia.bainbridge@duke.edu" }
-      ]
-    },
-    "Gita Paladugu": {
-      role: "Lab manager · Mind & Culture Lab ('25-present)",
-      links: [
-        { label: "Email", href: "mailto:gita.paladugu@duke.edu" }
-      ]
-    },
-    "Serena Spada": {
-      role: "PhD Student in Psychology & Neuroscience, Duke University",
-      bio: "Moral development · Mind & Culture Lab ('25-present)",
-      links: [
-        { label: "Email", href: "mailto:serena.spada@duke.edu" }
-      ]
-    }
-  };
+  var order = [];
+  var photos = {};
+  var details = {};
   var gallery = document.querySelector("[data-people-gallery]");
   var detail = document.querySelector("[data-people]");
   var count = document.querySelector("[data-count]");
@@ -280,15 +217,22 @@
     render();
   });
 
-  fetch("../studies.json")
-    .then(function (response) {
-      if (!response.ok) {
-        throw new Error("Could not load studies");
-      }
+  Promise.all([
+    fetch("./people.json").then(function (response) {
+      if (!response.ok) throw new Error("people");
+      return response.json();
+    }),
+    fetch("../studies.json").then(function (response) {
+      if (!response.ok) throw new Error("studies");
       return response.json();
     })
-    .then(function (data) {
-      studies = data.studies || [];
+  ])
+    .then(function (results) {
+      var people = results[0] || {};
+      order = people.order || [];
+      photos = people.photos || {};
+      details = people.details || {};
+      studies = (results[1] && results[1].studies) || [];
       selected = nameFromHash();
       render();
     })
