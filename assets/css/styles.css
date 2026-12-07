@@ -256,7 +256,114 @@ a {
 }
 
 .participate-hero {
-  padding: 3.4rem 0 3.6rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
+  gap: 1.75rem 2.75rem;
+  align-items: center;
+  padding: 3.2rem 0 3.4rem;
+}
+
+.participate-hero-art {
+  margin: 0;
+  justify-self: end;
+  width: min(100%, 26rem);
+}
+
+.participate-hero-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.participate-hero-art .orbit,
+.participate-hero-art .mind {
+  transform-box: view-box;
+  transform-origin: 50% 50.4%;
+}
+
+.participate-hero-art .drift {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.participate-hero-art .orbit-slow {
+  animation: participate-spin 46s linear infinite;
+}
+
+.participate-hero-art .orbit-reverse {
+  animation: participate-spin 62s linear infinite reverse;
+}
+
+.participate-hero-art .orbit-pearls {
+  animation: participate-spin 22s linear infinite;
+}
+
+.participate-hero-art .mind {
+  animation: participate-breathe 6.5s ease-in-out infinite alternate;
+}
+
+.participate-hero-art .drift-a {
+  animation: participate-drift 7s ease-in-out infinite alternate;
+}
+
+.participate-hero-art .drift-b {
+  animation: participate-drift 8.5s ease-in-out infinite alternate-reverse;
+}
+
+.participate-hero-art .drift-c {
+  animation: participate-drift 6.2s ease-in-out infinite alternate;
+}
+
+.participate-hero-art .comet-a,
+.participate-hero-art .comet-b,
+.participate-hero-art .comet-c {
+  stroke-dasharray: 14 160;
+  animation: participate-comet 6.5s linear infinite;
+}
+
+.participate-hero-art .comet-b {
+  animation-duration: 8s;
+  animation-delay: -2s;
+}
+
+.participate-hero-art .comet-c {
+  animation-duration: 7.2s;
+  animation-delay: -4s;
+}
+
+.participate-hero-art .bud {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: participate-bud 4.8s ease-in-out infinite alternate;
+}
+
+.participate-hero-art .bud-b { animation-delay: -1.2s; }
+.participate-hero-art .bud-c { animation-delay: -2s; }
+.participate-hero-art .bud-d { animation-delay: -2.8s; }
+.participate-hero-art .bud-e { animation-delay: -0.6s; }
+
+@keyframes participate-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes participate-breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.045); }
+}
+
+@keyframes participate-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+
+@keyframes participate-comet {
+  to { stroke-dashoffset: -174; }
+}
+
+@keyframes participate-bud {
+  from { transform: scale(1); }
+  to { transform: scale(1.18); }
 }
 
 .participate-hero-copy {
@@ -4681,7 +4788,13 @@ main > .section + .contact-band {
   }
 
   .participate-hero {
-    padding: 2.4rem 0 2.5rem;
+    grid-template-columns: 1fr;
+    padding: 2.2rem 0 2.3rem;
+  }
+
+  .participate-hero-art {
+    justify-self: center;
+    width: min(72vw, 16.5rem);
   }
 
   .participate-hero-actions {
@@ -4791,6 +4904,8 @@ main > .section + .contact-band {
   }
 
   .participate-hero-copy,
+  .participate-hero-art,
+  .participate-hero-art *,
   .participate-trust-inner,
   .participate-section-head,
   .participate-audience,

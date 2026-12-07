@@ -63,6 +63,89 @@
               <a class="button button-secondary participate-cta-secondary" href="#open-studies">See open studies</a>
             </div>
           </div>
+          <figure class="participate-hero-art">
+            <svg viewBox="0 0 480 520" role="img" aria-labelledby="participate-art-title">
+              <title id="participate-art-title">Patterned threads gather into a growing mind</title>
+              <defs>
+                <radialGradient id="hero-field" cx="70%" cy="18%" r="75%">
+                  <stop offset="0%" stop-color="#3d6b4e" />
+                  <stop offset="55%" stop-color="#234432" />
+                  <stop offset="100%" stop-color="#15281d" />
+                </radialGradient>
+                <radialGradient id="hero-mind" cx="48%" cy="40%" r="62%">
+                  <stop offset="0%" stop-color="#fffaf4" />
+                  <stop offset="48%" stop-color="#e4f0e6" />
+                  <stop offset="100%" stop-color="#7eae8e" />
+                </radialGradient>
+                <linearGradient id="hero-braid" x1="0" y1="0" x2="480" y2="520" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e08c3c" />
+                  <stop offset="38%" stop-color="#f4f7f4" />
+                  <stop offset="70%" stop-color="#c8b8f0" />
+                  <stop offset="100%" stop-color="#e08c3c" />
+                </linearGradient>
+                <filter id="hero-glow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="10" />
+                </filter>
+              </defs>
+              <rect x="8" y="8" width="464" height="504" rx="32" fill="url(#hero-field)" />
+              <rect x="8" y="8" width="464" height="504" rx="32" fill="none" stroke="rgba(255,255,255,0.16)" />
+              <circle cx="390" cy="86" r="70" fill="#e08c3c" opacity="0.16" filter="url(#hero-glow)" />
+              <circle cx="92" cy="430" r="78" fill="#c8b8f0" opacity="0.18" filter="url(#hero-glow)" />
+
+              <g class="orbit orbit-slow" fill="none" stroke="url(#hero-braid)" stroke-width="7" stroke-linecap="round">
+                <circle cx="240" cy="262" r="176" stroke-dasharray="12 18" />
+              </g>
+              <g class="orbit orbit-reverse" fill="none" stroke="rgba(244,247,244,0.55)" stroke-width="1.5" stroke-linecap="round">
+                <circle cx="240" cy="262" r="150" stroke-dasharray="2 9" />
+              </g>
+
+              <g class="comet" fill="none" stroke-linecap="round">
+                <path d="M36 168C98 132 132 196 156 228" stroke="rgba(224,140,60,0.45)" stroke-width="2" />
+                <path class="comet-a" d="M36 168C98 132 132 196 156 228" stroke="#f6c48a" stroke-width="3" />
+                <path d="M444 150C392 118 348 168 318 206" stroke="rgba(200,184,240,0.5)" stroke-width="2" />
+                <path class="comet-b" d="M444 150C392 118 348 168 318 206" stroke="#e2aaf5" stroke-width="3" />
+                <path d="M78 392C130 360 168 332 188 300" stroke="rgba(244,247,244,0.35)" stroke-width="2" />
+                <path class="comet-c" d="M78 392C130 360 168 332 188 300" stroke="#f4f7f4" stroke-width="3" />
+              </g>
+
+              <g class="drift drift-a" fill="#e08c3c">
+                <rect x="48" y="196" width="11" height="11" rx="1.5" transform="rotate(45 53.5 201.5)" />
+                <circle cx="70" cy="214" r="3" fill="#f4f7f4" />
+              </g>
+              <g class="drift drift-b" fill="#c8b8f0">
+                <circle cx="412" cy="132" r="5" />
+                <circle cx="426" cy="146" r="2.5" fill="#f4f7f4" />
+              </g>
+              <g class="drift drift-c" fill="none" stroke="#f4f7f4" stroke-width="1.6">
+                <path d="M92 360l8 14h-16z" />
+              </g>
+
+              <g class="orbit orbit-pearls">
+                <circle cx="240" cy="86" r="5" fill="#fffaf4" />
+                <circle cx="416" cy="262" r="4" fill="#e08c3c" />
+                <circle cx="240" cy="438" r="3.5" fill="#c8b8f0" />
+                <circle cx="64" cy="262" r="3" fill="#f4f7f4" />
+              </g>
+
+              <circle cx="240" cy="262" r="118" fill="#2f6244" opacity="0.35" filter="url(#hero-glow)" />
+              <g class="mind">
+                <circle cx="240" cy="262" r="108" fill="url(#hero-mind)" />
+                <circle cx="240" cy="262" r="108" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" />
+                <g fill="none" stroke="#24543a" stroke-width="2.3" stroke-linecap="round">
+                  <path d="M240 338c-2-28 2-52 0-128" />
+                  <path d="M240 292c-22-8-40-28-52-48" />
+                  <path d="M240 274c24-10 42-30 54-52" />
+                  <path d="M240 248c-18-14-28-36-32-58" />
+                  <path d="M240 236c16-16 30-28 46-40" />
+                </g>
+                <circle class="bud bud-a" cx="188" cy="244" r="6" fill="#e08c3c" />
+                <circle class="bud bud-b" cx="294" cy="222" r="6" fill="#c8b8f0" />
+                <circle class="bud bud-c" cx="208" cy="190" r="5" fill="#2f6244" />
+                <circle class="bud bud-d" cx="286" cy="196" r="5" fill="#d85f27" />
+                <circle class="bud bud-e" cx="240" cy="168" r="7" fill="#fffaf4" stroke="#24543a" stroke-width="1.5" />
+              </g>
+            </svg>
+          </figure>
         </div>
       </section>
 
