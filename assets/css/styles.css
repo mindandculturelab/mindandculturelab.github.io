@@ -276,94 +276,38 @@ a {
   overflow: visible;
 }
 
-.participate-hero-art .orbit,
-.participate-hero-art .mind {
-  transform-box: view-box;
-  transform-origin: 50% 50.4%;
+.participate-hero-art .draw {
+  /* Hidden until JS sets exact path lengths; large enough for all strokes */
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
 }
 
-.participate-hero-art .drift {
-  transform-box: fill-box;
-  transform-origin: center;
+.participate-hero-art.is-drawing .draw {
+  animation: participate-draw 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-.participate-hero-art .orbit-slow {
-  animation: participate-spin 46s linear infinite;
+.participate-hero-art.is-drawing .draw-culture {
+  animation-duration: 1.35s;
+  animation-delay: 0.12s;
 }
 
-.participate-hero-art .orbit-reverse {
-  animation: participate-spin 62s linear infinite reverse;
+.participate-hero-art.is-drawing .draw-flow {
+  animation-duration: 1.05s;
+  animation-delay: 1.15s;
 }
 
-.participate-hero-art .orbit-pearls {
-  animation: participate-spin 22s linear infinite;
+.participate-hero-art.is-drawing .draw-mind {
+  animation-duration: 1.25s;
+  animation-delay: 1.95s;
 }
 
-.participate-hero-art .mind {
-  animation: participate-breathe 6.5s ease-in-out infinite alternate;
+.participate-hero-art.is-drawing .draw-growth {
+  animation-duration: 1.4s;
+  animation-delay: 2.9s;
 }
 
-.participate-hero-art .drift-a {
-  animation: participate-drift 7s ease-in-out infinite alternate;
-}
-
-.participate-hero-art .drift-b {
-  animation: participate-drift 8.5s ease-in-out infinite alternate-reverse;
-}
-
-.participate-hero-art .drift-c {
-  animation: participate-drift 6.2s ease-in-out infinite alternate;
-}
-
-.participate-hero-art .comet-a,
-.participate-hero-art .comet-b,
-.participate-hero-art .comet-c {
-  stroke-dasharray: 14 160;
-  animation: participate-comet 6.5s linear infinite;
-}
-
-.participate-hero-art .comet-b {
-  animation-duration: 8s;
-  animation-delay: -2s;
-}
-
-.participate-hero-art .comet-c {
-  animation-duration: 7.2s;
-  animation-delay: -4s;
-}
-
-.participate-hero-art .bud {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: participate-bud 4.8s ease-in-out infinite alternate;
-}
-
-.participate-hero-art .bud-b { animation-delay: -1.2s; }
-.participate-hero-art .bud-c { animation-delay: -2s; }
-.participate-hero-art .bud-d { animation-delay: -2.8s; }
-.participate-hero-art .bud-e { animation-delay: -0.6s; }
-
-@keyframes participate-spin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes participate-breathe {
-  from { transform: scale(1); }
-  to { transform: scale(1.045); }
-}
-
-@keyframes participate-drift {
-  from { transform: translateY(0); }
-  to { transform: translateY(-10px); }
-}
-
-@keyframes participate-comet {
-  to { stroke-dashoffset: -174; }
-}
-
-@keyframes participate-bud {
-  from { transform: scale(1); }
-  to { transform: scale(1.18); }
+@keyframes participate-draw {
+  to { stroke-dashoffset: 0; }
 }
 
 .participate-hero-copy {
@@ -4905,7 +4849,6 @@ main > .section + .contact-band {
 
   .participate-hero-copy,
   .participate-hero-art,
-  .participate-hero-art *,
   .participate-trust-inner,
   .participate-section-head,
   .participate-audience,
@@ -4914,5 +4857,10 @@ main > .section + .contact-band {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+
+  .participate-hero-art .draw {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }

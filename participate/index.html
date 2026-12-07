@@ -64,85 +64,97 @@
             </div>
           </div>
           <figure class="participate-hero-art">
-            <svg viewBox="0 0 480 520" role="img" aria-labelledby="participate-art-title">
-              <title id="participate-art-title">Patterned threads gather into a growing mind</title>
-              <defs>
-                <radialGradient id="hero-field" cx="70%" cy="18%" r="75%">
-                  <stop offset="0%" stop-color="#3d6b4e" />
-                  <stop offset="55%" stop-color="#234432" />
-                  <stop offset="100%" stop-color="#15281d" />
-                </radialGradient>
-                <radialGradient id="hero-mind" cx="48%" cy="40%" r="62%">
-                  <stop offset="0%" stop-color="#fffaf4" />
-                  <stop offset="48%" stop-color="#e4f0e6" />
-                  <stop offset="100%" stop-color="#7eae8e" />
-                </radialGradient>
-                <linearGradient id="hero-braid" x1="0" y1="0" x2="480" y2="520" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#e08c3c" />
-                  <stop offset="38%" stop-color="#f4f7f4" />
-                  <stop offset="70%" stop-color="#c8b8f0" />
-                  <stop offset="100%" stop-color="#e08c3c" />
-                </linearGradient>
-                <filter id="hero-glow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="10" />
-                </filter>
-              </defs>
-              <rect x="8" y="8" width="464" height="504" rx="32" fill="url(#hero-field)" />
-              <rect x="8" y="8" width="464" height="504" rx="32" fill="none" stroke="rgba(255,255,255,0.16)" />
-              <circle cx="390" cy="86" r="70" fill="#e08c3c" opacity="0.16" filter="url(#hero-glow)" />
-              <circle cx="92" cy="430" r="78" fill="#c8b8f0" opacity="0.18" filter="url(#hero-glow)" />
-
-              <g class="orbit orbit-slow" fill="none" stroke="url(#hero-braid)" stroke-width="7" stroke-linecap="round">
-                <circle cx="240" cy="262" r="176" stroke-dasharray="12 18" />
-              </g>
-              <g class="orbit orbit-reverse" fill="none" stroke="rgba(244,247,244,0.55)" stroke-width="1.5" stroke-linecap="round">
-                <circle cx="240" cy="262" r="150" stroke-dasharray="2 9" />
-              </g>
-
-              <g class="comet" fill="none" stroke-linecap="round">
-                <path d="M36 168C98 132 132 196 156 228" stroke="rgba(224,140,60,0.45)" stroke-width="2" />
-                <path class="comet-a" d="M36 168C98 132 132 196 156 228" stroke="#f6c48a" stroke-width="3" />
-                <path d="M444 150C392 118 348 168 318 206" stroke="rgba(200,184,240,0.5)" stroke-width="2" />
-                <path class="comet-b" d="M444 150C392 118 348 168 318 206" stroke="#e2aaf5" stroke-width="3" />
-                <path d="M78 392C130 360 168 332 188 300" stroke="rgba(244,247,244,0.35)" stroke-width="2" />
-                <path class="comet-c" d="M78 392C130 360 168 332 188 300" stroke="#f4f7f4" stroke-width="3" />
-              </g>
-
-              <g class="drift drift-a" fill="#e08c3c">
-                <rect x="48" y="196" width="11" height="11" rx="1.5" transform="rotate(45 53.5 201.5)" />
-                <circle cx="70" cy="214" r="3" fill="#f4f7f4" />
-              </g>
-              <g class="drift drift-b" fill="#c8b8f0">
-                <circle cx="412" cy="132" r="5" />
-                <circle cx="426" cy="146" r="2.5" fill="#f4f7f4" />
-              </g>
-              <g class="drift drift-c" fill="none" stroke="#f4f7f4" stroke-width="1.6">
-                <path d="M92 360l8 14h-16z" />
-              </g>
-
-              <g class="orbit orbit-pearls">
-                <circle cx="240" cy="86" r="5" fill="#fffaf4" />
-                <circle cx="416" cy="262" r="4" fill="#e08c3c" />
-                <circle cx="240" cy="438" r="3.5" fill="#c8b8f0" />
-                <circle cx="64" cy="262" r="3" fill="#f4f7f4" />
-              </g>
-
-              <circle cx="240" cy="262" r="118" fill="#2f6244" opacity="0.35" filter="url(#hero-glow)" />
-              <g class="mind">
-                <circle cx="240" cy="262" r="108" fill="url(#hero-mind)" />
-                <circle cx="240" cy="262" r="108" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" />
-                <g fill="none" stroke="#24543a" stroke-width="2.3" stroke-linecap="round">
-                  <path d="M240 338c-2-28 2-52 0-128" />
-                  <path d="M240 292c-22-8-40-28-52-48" />
-                  <path d="M240 274c24-10 42-30 54-52" />
-                  <path d="M240 248c-18-14-28-36-32-58" />
-                  <path d="M240 236c16-16 30-28 46-40" />
-                </g>
-                <circle class="bud bud-a" cx="188" cy="244" r="6" fill="#e08c3c" />
-                <circle class="bud bud-b" cx="294" cy="222" r="6" fill="#c8b8f0" />
-                <circle class="bud bud-c" cx="208" cy="190" r="5" fill="#2f6244" />
-                <circle class="bud bud-d" cx="286" cy="196" r="5" fill="#d85f27" />
-                <circle class="bud bud-e" cx="240" cy="168" r="7" fill="#fffaf4" stroke="#24543a" stroke-width="1.5" />
+            <svg viewBox="0 0 520 400" role="img" aria-labelledby="participate-art-title" fill="none">
+              <title id="participate-art-title">Line drawing of culture flowing into a developing mind</title>
+              <g
+                class="participate-line"
+                stroke="#f4f7f4"
+                stroke-width="2.35"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <!-- Culture: three standing figures linked by shared ground -->
+                <path
+                  class="draw draw-culture"
+                  d="M36 214
+                     a16 16 0 1 1 0.01 0
+                     M52 230 V302
+                     M52 252 L28 284
+                     M52 252 L76 284
+                     M52 302 L34 338
+                     M52 302 L70 338
+                     M102 204
+                     a14 14 0 1 1 0.01 0
+                     M116 218 V288
+                     M116 240 L96 268
+                     M116 240 L136 268
+                     M116 288 L100 322
+                     M116 288 L132 322
+                     M164 220
+                     a12 12 0 1 1 0.01 0
+                     M176 232 V278
+                     M176 250 L160 272
+                     M176 250 L192 272
+                     M176 278 L164 306
+                     M176 278 L188 306
+                     M28 338
+                     C72 352 120 352 188 338
+                     M76 230
+                     C90 218 100 214 102 218
+                     M136 224
+                     C148 216 158 216 164 220"
+                />
+                <!-- Flow: cultural threads toward the mind -->
+                <path
+                  class="draw draw-flow"
+                  d="M192 246
+                     C232 228 268 214 304 208
+                     M188 268
+                     C236 262 272 248 308 228
+                     M184 292
+                     C230 290 270 276 310 252"
+                />
+                <!-- Developing mind: child head in profile, facing culture -->
+                <path
+                  class="draw draw-mind"
+                  d="M318 246
+                     C318 188 362 148 418 148
+                     C474 148 508 190 508 246
+                     C508 292 480 328 440 340
+                     C428 344 420 352 418 366
+                     C416 378 408 386 396 386
+                     C382 386 372 376 372 362
+                     C372 348 378 338 390 332
+                     C348 312 318 284 318 246
+                     M492 232
+                     a4 4 0 1 1 0.01 0"
+                />
+                <!-- Growth branching inside the mind -->
+                <path
+                  class="draw draw-growth"
+                  d="M404 330
+                     C408 300 412 276 418 248
+                     M418 280
+                     C392 266 372 246 360 220
+                     M418 268
+                     C440 252 456 232 466 208
+                     M418 240
+                     C400 224 390 204 386 182
+                     M418 232
+                     C436 214 450 196 458 176
+                     M360 220
+                     C350 206 346 192 344 180
+                     M360 220
+                     C372 206 378 194 382 184
+                     M466 208
+                     C474 194 478 184 482 174
+                     M466 208
+                     C458 194 454 184 452 174
+                     M386 182
+                     C380 170 378 160 378 152
+                     M458 176
+                     C464 164 468 156 472 148"
+                />
               </g>
             </svg>
           </figure>
@@ -200,5 +212,22 @@
     </footer>
     <script src="./offers.js"></script>
     <script src="../assets/js/main.js"></script>
+    <script>
+      (() => {
+        const art = document.querySelector(".participate-hero-art");
+        if (!art) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        art.querySelectorAll(".draw").forEach((path) => {
+          const length = path.getTotalLength();
+          path.style.strokeDasharray = String(length);
+          path.style.strokeDashoffset = reduce ? "0" : String(length);
+        });
+        if (!reduce) {
+          requestAnimationFrame(() => {
+            art.classList.add("is-drawing");
+          });
+        }
+      })();
+    </script>
   </body>
 </html>
