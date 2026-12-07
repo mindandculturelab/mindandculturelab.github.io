@@ -1,0 +1,148 @@
+.editor-page {
+  padding: 2.4rem 0 4.5rem;
+}
+
+.editor-wrap {
+  max-width: 46rem;
+}
+
+.editor-card {
+  margin: 0 0 1.25rem;
+  padding: 1.45rem 1.4rem 1.5rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.editor-card h1,
+.editor-card h2 {
+  margin: 0 0 0.35rem;
+}
+
+.editor-lead,
+.editor-hint {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.editor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.editor-bar p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 0 0.9rem;
+  font-weight: 600;
+}
+
+.editor-field span {
+  font-size: 0.92rem;
+}
+
+.editor-field input,
+.editor-field textarea,
+.editor-field select {
+  width: 100%;
+  font: inherit;
+  font-weight: 500;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.editor-field textarea {
+  min-height: 6.5rem;
+  resize: vertical;
+}
+
+.editor-check {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  margin: 0 0 0.9rem;
+  font-weight: 600;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.editor-page button.button {
+  border: 0;
+  cursor: pointer;
+}
+
+.editor-status {
+  min-height: 1.4em;
+  margin: 0.75rem 0 0;
+  color: var(--sage-deep);
+  font-weight: 600;
+}
+
+.editor-error {
+  margin: 0.75rem 0 0;
+  color: #9a3412;
+  font-weight: 600;
+}
+
+.editor-offer {
+  margin: 0 0 1rem;
+  padding: 1rem 1rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.editor-text {
+  margin: 0 0 0.9rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sage-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor-dialog {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(26, 26, 26, 0.4);
+}
+
+.editor-dialog[hidden] {
+  display: none;
+}
+
+.editor-dialog .editor-card {
+  width: min(100%, 32rem);
+  margin: 0;
+}
+
+@media (max-width: 580px) {
+  .editor-actions .button {
+    width: 100%;
+  }
+}

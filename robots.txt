@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /login/
 
 # Keep this Sitemap in sync with siteUrl in site-config.js
 Sitemap: https://mindandculturelab.github.io/sitemap.xml

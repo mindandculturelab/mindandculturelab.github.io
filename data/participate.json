@@ -1,0 +1,49 @@
+{
+  "offers": [
+    {
+      "audience": "families",
+      "mode": "online",
+      "title": "Who’s Keeping Track",
+      "ages": "Ages 4–5 & 7–8",
+      "blurb": "Children hear short stories and decide whether an action is okay—helping us study how people keep track of social favors and harms.",
+      "study": "../studies/sas/",
+      "subject": "Participate: Who's Keeping Track"
+    },
+    {
+      "audience": "families",
+      "mode": "person",
+      "title": "Play with Toys!",
+      "ages": "Ages 4–6",
+      "blurb": "Children create different objects with toys in a hands-on lab visit.",
+      "study": "../studies/create/",
+      "subject": "Participate: Play with Toys"
+    },
+    {
+      "audience": "families",
+      "mode": "person",
+      "title": "Play with a New Tool!",
+      "ages": "Ages 5–6",
+      "blurb": "Children learn about and explore a new tool with our research team.",
+      "study": "../studies/peers-double-edged-sword/",
+      "subject": "Participate: Play with a New Tool"
+    },
+    {
+      "audience": "families",
+      "mode": "person",
+      "title": "Building Blocks Game",
+      "ages": "Ages 5–6",
+      "blurb": "Children build animals with blocks in a short, engaging session.",
+      "study": "../studies/directive-adults/",
+      "subject": "Participate: Building Blocks Game"
+    },
+    {
+      "audience": "undergrads",
+      "mode": "person",
+      "title": "Fun Volcano Rocks iPad Game",
+      "ages": "Duke undergrads",
+      "blurb": "Play an iPad search game finding rocks in a grid—fast to join via SONA or email.",
+      "study": "../studies/search/",
+      "subject": "Participate: Volcano Rocks iPad Game"
+    }
+  ]
+}

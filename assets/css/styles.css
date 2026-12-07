@@ -357,6 +357,10 @@ a {
   gap: 2.75rem;
 }
 
+.participate-offers {
+  display: contents;
+}
+
 .participate-section-head {
   max-width: 40rem;
 }

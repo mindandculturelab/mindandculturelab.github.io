@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log in — Mind &amp; Culture Lab</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href="https://mindandculturelab.github.io/login/" />
+    <meta name="theme-color" content="#2f6244" />
+    <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../assets/images/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="shortcut icon" href="../favicon.ico" />
+    <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png" sizes="180x180" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/styles.css" />
+    <link rel="stylesheet" href="./editor.css" />
+    <script src="../site-config.js"></script>
+    <script src="../assets/js/apply-site-url.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="logo" href="../index.html">
+          <img src="../assets/images/maclab-mark.png" alt="" width="280" height="254" />
+          <span class="logo-lockup">
+            <span class="logo-name">Mind &amp; Culture Lab</span>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav id="site-nav" class="site-nav" data-nav aria-label="Primary">
+          <a href="../data/">Data</a>
+          <a href="../tasks/">Tasks</a>
+          <a href="../sites/">Testing Sites</a>
+          <a href="../index.html#about">About</a>
+          <a href="../index.html#contact">Contact</a>
+          <a class="nav-participate" href="../participate/">Participate</a>
+          <a class="nav-external" href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Site <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+      <div class="stripe" aria-hidden="true"></div>
+    </header>
+
+    <main id="main" class="editor-page">
+      <div class="wrap editor-wrap">
+        <section id="login-panel" class="editor-card" aria-labelledby="login-heading">
+          <h1 id="login-heading">Log in</h1>
+          <p class="editor-lead">Edit studies, participate cards, and files. Publishing writes those changes to the lab site.</p>
+          <form id="login-form">
+            <label class="editor-field">
+              <span>Username</span>
+              <input name="username" autocomplete="username" required />
+            </label>
+            <label class="editor-field">
+              <span>Password</span>
+              <input name="password" type="password" autocomplete="current-password" required />
+            </label>
+            <button class="button" type="submit">Log in</button>
+            <p id="login-error" class="editor-error" hidden>That username or password does not match.</p>
+          </form>
+        </section>
+
+        <div id="editor" hidden>
+          <div class="editor-card editor-bar">
+            <p id="token-status">No token yet. The first publish will ask for one.</p>
+            <div class="editor-actions">
+              <button class="button button-secondary" id="forget-token" type="button">Forget token</button>
+              <button class="button button-secondary" id="log-out" type="button">Log out</button>
+            </div>
+          </div>
+
+          <div id="token-panel" class="editor-dialog" hidden>
+            <section class="editor-card" aria-label="GitHub token">
+              <h2>GitHub token</h2>
+              <p class="editor-hint">Paste a fine-grained personal access token that can read and write contents of mindandculturelab/mindandculturelab.github.io. It stays in this browser and is not saved in the site.</p>
+              <label class="editor-field">
+                <span>Token</span>
+                <input id="token-input" type="password" autocomplete="off" />
+              </label>
+              <div class="editor-actions">
+                <button class="button" id="token-save" type="button">Save token and publish</button>
+                <button class="button button-secondary" id="token-cancel" type="button">Cancel</button>
+              </div>
+            </section>
+          </div>
+
+          <form id="catalog-form" class="editor-card">
+            <h2>Studies</h2>
+            <p class="editor-hint">Title, topic, ages, authors, leads, and citation. Chart settings and 3D walkthroughs stay in the code.</p>
+            <label class="editor-field">
+              <span>Study</span>
+              <select id="catalog-study"></select>
+            </label>
+            <label class="editor-field">
+              <span>Title</span>
+              <input id="catalog-name" required />
+            </label>
+            <label class="editor-field">
+              <span>Topic</span>
+              <select id="catalog-topic"></select>
+            </label>
+            <label class="editor-field">
+              <span>Age label</span>
+              <input id="catalog-age" required />
+            </label>
+            <label class="editor-field">
+              <span>Authors</span>
+              <input id="catalog-authors" required />
+            </label>
+            <p class="editor-hint">Comma-separated names.</p>
+            <label class="editor-field">
+              <span>Leads</span>
+              <input id="catalog-leads" />
+            </label>
+            <p class="editor-hint">Leave leads blank to use the authors.</p>
+            <label class="editor-field">
+              <span>Citation</span>
+              <textarea id="catalog-citation"></textarea>
+            </label>
+            <button class="button" type="submit">Publish study details</button>
+            <p id="catalog-status" class="editor-status" role="status"></p>
+          </form>
+
+          <form id="new-study-form" class="editor-card">
+            <h2>New study</h2>
+            <p class="editor-hint">Adds a catalog entry and a study page.</p>
+            <label class="editor-field">
+              <span>Title</span>
+              <input id="new-name" required />
+            </label>
+            <label class="editor-field">
+              <span>Page address</span>
+              <input id="new-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+            </label>
+            <p class="editor-hint">Lowercase words separated by hyphens. This becomes /studies/your-address/.</p>
+            <label class="editor-field">
+              <span>Topic</span>
+              <select id="new-topic"></select>
+            </label>
+            <label class="editor-field">
+              <span>Age label</span>
+              <input id="new-age" placeholder="4–6, 18+" required />
+            </label>
+            <label class="editor-field">
+              <span>Authors</span>
+              <input id="new-authors" required />
+            </label>
+            <label class="editor-field">
+              <span>Leads</span>
+              <input id="new-leads" />
+            </label>
+            <label class="editor-field">
+              <span>Research question</span>
+              <textarea id="new-question"></textarea>
+            </label>
+            <label class="editor-field">
+              <span>Participants</span>
+              <textarea id="new-participants"></textarea>
+            </label>
+            <label class="editor-field">
+              <span>What was measured</span>
+              <textarea id="new-measured"></textarea>
+            </label>
+            <label class="editor-field">
+              <span>Citation</span>
+              <textarea id="new-citation"></textarea>
+            </label>
+            <label class="editor-check">
+              <input id="new-collecting" type="checkbox" checked />
+              <span>Still in data collection</span>
+            </label>
+            <button class="button" type="submit">Publish new study</button>
+            <p id="new-status" class="editor-status" role="status"></p>
+          </form>
+
+          <form id="participate-form" class="editor-card">
+            <h2>Participate cards</h2>
+            <p class="editor-hint">These are the open studies on the Participate page.</p>
+            <div id="offer-list"></div>
+            <div class="editor-actions">
+              <button class="button button-secondary" id="add-offer" type="button">Add a card</button>
+              <button class="button" type="submit">Publish participate cards</button>
+            </div>
+            <p id="participate-status" class="editor-status" role="status"></p>
+          </form>
+
+          <form id="upload-form" class="editor-card">
+            <h2>Add a file</h2>
+            <p class="editor-hint">Upload a CSV, JSON, or PDF into a study’s files folder and link it from that study. This does not build a new chart.</p>
+            <label class="editor-field">
+              <span>Study</span>
+              <select id="upload-study"></select>
+            </label>
+            <label class="editor-field">
+              <span>Link label</span>
+              <input id="upload-label" required />
+            </label>
+            <label class="editor-field">
+              <span>File</span>
+              <input id="upload-file" type="file" accept=".csv,.json,.pdf,text/csv,application/json,application/pdf" required />
+            </label>
+            <button class="button" type="submit">Publish file</button>
+            <p id="upload-status" class="editor-status" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <p class="footer-title">© <span data-year>2026</span> Mind &amp; Culture Lab · Duke University</p>
+          <p class="footer-sub">Department of Psychology &amp; Neuroscience · Durham, North Carolina</p>
+          <p class="footer-contact">
+            <a href="mailto:dukemaclab@gmail.com">dukemaclab@gmail.com</a>
+            <span aria-hidden="true"> · </span>
+            <a href="../index.html#contact">Contact</a>
+          </p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="../data/">Data</a>
+          <a href="../tasks/">Tasks</a>
+          <a href="../sites/">Testing Sites</a>
+          <a href="../data/researchers/">Researchers</a>
+          <a href="https://www.mindandculturelab.com/" target="_blank" rel="noopener">Lab Website ↗</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="../assets/js/main.js"></script>
+    <script src="./editor.js"></script>
+  </body>
+</html>
