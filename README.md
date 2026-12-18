@@ -14,4 +14,5 @@ Data page for the Mind & Culture Lab at Duke University! Led by Dorsa Amir, we s
 ## About this repo
 
 What is included: Code. Study data & outputs.
+
 Developed by Alissa Rivero. 
