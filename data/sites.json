@@ -1,50 +1,20 @@
 {
   "sites": [
     {
-      "id": "greater-boston",
-      "name": "USA | Greater Boston, MA",
-      "region": "Massachusetts, USA",
-      "lat": 42.36,
-      "lng": -71.06,
-      "sampleN": 644,
+      "id": "usa",
+      "name": "USA",
+      "region": "United States",
+      "lat": 41.475,
+      "lng": -72.278,
+      "sampleN": 956,
       "studyIds": [
         "trustworthiness-generosity",
         "accidental-harms",
         "cooperative-behaviors",
-        "inequity-aversion"
-      ]
-    },
-    {
-      "id": "new-haven",
-      "name": "USA | New Haven, CT",
-      "region": "Connecticut, USA",
-      "lat": 41.3083,
-      "lng": -72.9279,
-      "sampleN": 156,
-      "studyIds": [
+        "inequity-aversion",
         "risk-time-preferences",
-        "subjective-social-status"
-      ]
-    },
-    {
-      "id": "durham",
-      "name": "USA | Durham, NC",
-      "region": "North Carolina, USA",
-      "lat": 35.994,
-      "lng": -78.8986,
-      "sampleN": 100,
-      "studyIds": [
-        "tsa"
-      ]
-    },
-    {
-      "id": "usa-urban-epistemic",
-      "name": "USA | urban sample",
-      "region": "United States",
-      "lat": 41.55,
-      "lng": -72.65,
-      "sampleN": 56,
-      "studyIds": [
+        "subjective-social-status",
+        "tsa",
         "epistemic-uncertainty"
       ]
     },

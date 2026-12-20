@@ -566,7 +566,14 @@ Promise.all([
       chipButtons[site.id] = chip;
     });
 
-    const startId = new URLSearchParams(window.location.search).get("site");
+    const siteAliases = {
+      "greater-boston": "usa",
+      "new-haven": "usa",
+      durham: "usa",
+      "usa-urban-epistemic": "usa"
+    };
+    const rawId = new URLSearchParams(window.location.search).get("site");
+    const startId = siteAliases[rawId] || rawId;
     if (
       startId &&
       sites.some(function (s) {
