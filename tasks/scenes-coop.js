@@ -674,7 +674,7 @@ function buildTrustRig() {
 
     if (stage === "hold") {
       // The experimenter holds one short tool up for the child to see
-      expChild.userData.rightArm.rotation.x = -1.35;
+      expChild.userData.rightArm.rotation.x = -1.02;
       rodB.position.set(0.52, TOP + 0.5, 0.2);
       rodB.rotation.set(0, 0, 1.15);
       rodB.visible = true;

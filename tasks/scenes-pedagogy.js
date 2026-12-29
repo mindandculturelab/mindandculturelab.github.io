@@ -802,32 +802,32 @@ export function buildPedagogyProcedure() {
       const withSound = elapsed < EXPLORE_CYCLE;
       if (u < 4.5) {
         const bob = Math.sin(u * 7) * 0.08 * reach;
-        poseChild(reach, -1.25 * reach + bob, 0.45 * reach, -0.55 * reach, -0.15 * reach);
+        poseChild(reach, -0.92 * reach + bob, 0.16 * reach, -0.48 * reach, -0.08 * reach);
         if (exploreMark < 1 && u > 0.4) {
           exploreMark = 1;
           beginSqueak(t, withSound);
         }
       } else if (u < 6.2) {
-        poseChild(1, -1.05, 0.1, -1.15, -0.45);
+        poseChild(1, -0.88, 0.08, -0.92, -0.16);
         if (exploreMark < 2) {
           exploreMark = 2;
           beginMirror(t);
         }
       } else if (u < 7.8) {
-        poseChild(1, -1.35, 0.2, -1.2, -0.2);
+        poseChild(1, -0.95, 0.1, -0.94, -0.1);
         if (exploreMark < 3) {
           exploreMark = 3;
           beginLight(t);
         }
       } else if (u < 9.4) {
         const tap = Math.abs(Math.sin(u * 10)) * 0.08;
-        poseChild(0.95, -1.05 - tap, 0.15, -0.9, -0.05);
+        poseChild(0.95, -0.88 - tap, 0.08, -0.78, -0.04);
         if (exploreMark < 4) {
           exploreMark = 4;
           beginMusic(t, withSound);
         }
       } else {
-        poseChild(reach, -1.25 * reach, 0.45 * reach, -0.55 * reach, -0.15 * reach);
+        poseChild(reach, -0.92 * reach, 0.16 * reach, -0.48 * reach, -0.08 * reach);
       }
     }
   };
