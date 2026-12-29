@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../assets/css/styles.css" />
-    <link rel="stylesheet" href="./editor.css" />
+    <link rel="stylesheet" href="./editor.css?v=visual-steps" />
     <script src="../site-config.js"></script>
     <script src="../assets/js/apply-site-url.js"></script>
   </head>
@@ -47,7 +47,7 @@
       <div class="wrap editor-wrap">
         <section id="login-panel" class="editor-card" aria-labelledby="login-heading">
           <h1 id="login-heading">Log in</h1>
-          <p class="editor-lead">Edit studies, site text, participate cards, and files. Publishing writes those changes to the lab site.</p>
+          <p class="editor-lead">Sign in to edit the live site, add studies, or upload files.</p>
           <form id="login-form">
             <label class="editor-field">
               <span>Username</span>
@@ -86,46 +86,38 @@
             </section>
           </div>
 
-          <form id="catalog-form" class="editor-card">
-            <h2>Studies</h2>
-            <p class="editor-hint">Title, topic, ages, authors, leads, and citation. Chart settings and 3D walkthroughs stay in the code.</p>
-            <label class="editor-field">
-              <span>Study</span>
-              <select id="catalog-study"></select>
-            </label>
-            <label class="editor-field">
-              <span>Title</span>
-              <input id="catalog-name" required />
-            </label>
-            <label class="editor-field">
-              <span>Topic</span>
-              <select id="catalog-topic"></select>
-            </label>
-            <label class="editor-field">
-              <span>Age label</span>
-              <input id="catalog-age" required />
-            </label>
-            <label class="editor-field">
-              <span>Authors</span>
-              <input id="catalog-authors" required />
-            </label>
-            <p class="editor-hint">Comma-separated names.</p>
-            <label class="editor-field">
-              <span>Leads</span>
-              <input id="catalog-leads" />
-            </label>
-            <p class="editor-hint">Leave leads blank to use the authors.</p>
-            <label class="editor-field">
-              <span>Citation</span>
-              <textarea id="catalog-citation"></textarea>
-            </label>
-            <button class="button" type="submit">Publish study details</button>
-            <p id="catalog-status" class="editor-status" role="status"></p>
-          </form>
+          <section class="editor-card">
+            <h2>Visual editor</h2>
+            <p class="editor-hint">Open a page and click text or researcher photos to edit them in place. On a 3D task, use Edit this step to change the short label, badge, title, body, and why. Publish from the bar at the top of the page.</p>
+            <div class="editor-actions">
+              <a class="button" href="../index.html">Edit the live site</a>
+              <a class="button button-secondary" href="../participate/">Edit Participate</a>
+              <a class="button button-secondary" href="../data/researchers/">Edit Researchers</a>
+              <a class="button button-secondary" href="../sites/">Edit Testing Sites</a>
+              <a class="button button-secondary" href="../tasks/">Edit Tasks</a>
+            </div>
+          </section>
+
+          <section class="editor-card">
+            <h2>3D task steps</h2>
+            <p class="editor-hint">Each walkthrough opens in the visual editor. Stay logged in, then change the current step in the panel on the right.</p>
+            <ul class="editor-task-list">
+              <li><a href="../tasks/pure-coordination/">Pure Coordination Task</a></li>
+              <li><a href="../tasks/epistemic-uncertainty/">Epistemic vs. Physical Uncertainty</a></li>
+              <li><a href="../tasks/trust-apparatus/">Trust Apparatus</a></li>
+              <li><a href="../tasks/inequity-game/">Inequity Game</a></li>
+              <li><a href="../tasks/cooperation-battery/">Cooperation Task Battery</a></li>
+              <li><a href="../tasks/forgiveness-task/">Forgiveness Task</a></li>
+              <li><a href="../tasks/marble-draw/">Marble-Draw Risk &amp; Intertemporal Choice</a></li>
+              <li><a href="../tasks/macarthur-ladder/">MacArthur Ladder</a></li>
+              <li><a href="../tasks/novel-object-exploration/">Novel Toy Exploration</a></li>
+              <li><a href="../tasks/volcano-escape/">Volcano Escape Game</a></li>
+            </ul>
+          </section>
 
           <form id="new-study-form" class="editor-card">
             <h2>New study</h2>
-            <p class="editor-hint">Adds a catalog entry and a study page.</p>
+            <p class="editor-hint">Adds a catalog entry and a study page. After publishing, edit the page text visually.</p>
             <label class="editor-field">
               <span>Title</span>
               <input id="new-name" required />
@@ -177,7 +169,7 @@
 
           <form id="participate-form" class="editor-card">
             <h2>Participate cards</h2>
-            <p class="editor-hint">These are the open studies on the Participate page.</p>
+            <p class="editor-hint">Add or remove open-study cards. Edit titles and blurbs on the Participate page with the visual editor.</p>
             <div id="offer-list"></div>
             <div class="editor-actions">
               <button class="button button-secondary" id="add-offer" type="button">Add a card</button>
@@ -185,20 +177,6 @@
             </div>
             <p id="participate-status" class="editor-status" role="status"></p>
           </form>
-
-          <section id="site-text-panel" class="editor-card">
-            <h2>Site text</h2>
-            <p class="editor-hint">Edit wording for pages, study pages, and 3D walkthroughs. Each section has its own Publish button.</p>
-            <label class="editor-field">
-              <span>Section</span>
-              <select id="copy-section"></select>
-            </label>
-            <form id="copy-form">
-              <div id="copy-fields"></div>
-              <button class="button" type="submit">Publish this text</button>
-              <p id="copy-status" class="editor-status" role="status"></p>
-            </form>
-          </section>
 
           <form id="upload-form" class="editor-card">
             <h2>Add a file</h2>
@@ -244,6 +222,7 @@
     </footer>
     <script src="../assets/js/main.js"></script>
     <script src="../assets/js/apply-copy.js"></script>
-    <script src="./editor.js"></script>
+    <script src="./editor-core.js?v=visual-steps"></script>
+    <script src="./editor.js?v=visual-steps"></script>
   </body>
 </html>

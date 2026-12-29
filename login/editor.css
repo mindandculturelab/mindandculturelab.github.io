@@ -85,6 +85,21 @@
   align-items: center;
 }
 
+.editor-task-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editor-task-list li + li {
+  margin-top: 0.4rem;
+}
+
+.editor-task-list a {
+  color: var(--sage-ink);
+  font-weight: 650;
+}
+
 .editor-page button.button {
   border: 0;
   cursor: pointer;

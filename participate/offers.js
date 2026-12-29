@@ -36,17 +36,21 @@
     return "In person · Durham, NC";
   }
 
-  function renderOffer(offer) {
+  function renderOffer(offer, index) {
     var article = document.createElement("article");
     article.className = "participate-offer";
+    article.setAttribute("data-offer-index", String(index));
     var top = document.createElement("div");
     top.className = "participate-offer-top";
     var tag = addText(top, "span", "participate-tag", offer.mode === "online" ? "Online" : "In person");
     if (offer.mode !== "online") tag.classList.add("participate-tag-person");
-    addText(top, "span", "participate-ages", offer.ages || "");
+    var ages = addText(top, "span", "participate-ages", offer.ages || "");
+    ages.setAttribute("data-edit", "participate:offers." + index + ".ages");
     article.appendChild(top);
-    addText(article, "h4", "", offer.title || "");
-    addText(article, "p", "", offer.blurb || "");
+    var title = addText(article, "h4", "", offer.title || "");
+    title.setAttribute("data-edit", "participate:offers." + index + ".title");
+    var blurb = addText(article, "p", "", offer.blurb || "");
+    blurb.setAttribute("data-edit", "participate:offers." + index + ".blurb");
     var actions = document.createElement("div");
     actions.className = "participate-offer-actions";
     var mail = document.createElement("a");
@@ -66,8 +70,9 @@
   function render(offers) {
     root.replaceChildren();
     audiences.forEach(function (audience) {
-      var mine = offers.filter(function (offer) {
-        return offer.audience === audience.id;
+      var mine = [];
+      offers.forEach(function (offer, index) {
+        if (offer.audience === audience.id) mine.push({ offer: offer, index: index });
       });
       if (!mine.length) return;
       var section = document.createElement("section");
@@ -80,8 +85,8 @@
       addText(head, "p", "", audience.note);
       section.appendChild(head);
 
-      var online = mine.filter(function (offer) { return offer.mode === "online"; });
-      var person = mine.filter(function (offer) { return offer.mode !== "online"; });
+      var online = mine.filter(function (row) { return row.offer.mode === "online"; });
+      var person = mine.filter(function (row) { return row.offer.mode !== "online"; });
       [
         ["online", online],
         ["person", person]
@@ -92,8 +97,8 @@
         var label = modeHeading(audience.id, mode, online.length > 0);
         var grid = document.createElement("div");
         grid.className = "participate-grid";
-        list.forEach(function (offer) {
-          grid.appendChild(renderOffer(offer));
+        list.forEach(function (row) {
+          grid.appendChild(renderOffer(row.offer, row.index));
         });
         if (!label) {
           section.appendChild(grid);
