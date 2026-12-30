@@ -156,19 +156,23 @@
 
     var body = document.createElement("tbody");
     rows.forEach(function (offer) {
+      var index = offers.indexOf(offer);
       var tr = document.createElement("tr");
+      tr.setAttribute("data-offer-index", String(index));
       [
-        offer.title || "",
-        audienceLabel(offer),
-        offer.ages || "",
-        formatLabel(offer),
-        whereLabel(offer),
-        offer.blurb || ""
-      ].forEach(function (value, index) {
+        ["title", offer.title || "", "participate-table-study"],
+        ["who", audienceLabel(offer), ""],
+        ["ages", offer.ages || "", ""],
+        ["format", formatLabel(offer), ""],
+        ["where", whereLabel(offer), ""],
+        ["blurb", offer.blurb || "", "participate-table-blurb"]
+      ].forEach(function (cell) {
         var td = document.createElement("td");
-        if (index === 0) td.className = "participate-table-study";
-        if (index === 5) td.className = "participate-table-blurb";
-        td.textContent = value;
+        if (cell[2]) td.className = cell[2];
+        td.textContent = cell[1];
+        if (index >= 0 && (cell[0] === "title" || cell[0] === "ages" || cell[0] === "blurb")) {
+          td.setAttribute("data-edit", "participate:offers." + index + "." + cell[0]);
+        }
         tr.appendChild(td);
       });
       var actions = document.createElement("td");

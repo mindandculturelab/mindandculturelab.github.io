@@ -166,25 +166,25 @@ export function makeCompactTable(width = 1.06, depth = 1.06, height = 0.62) {
 
 export function makeChair(scale = 1) {
   const chair = new THREE.Group();
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.04, 0.4), materials.chairWood);
-  seat.position.set(0, 0.36, -0.02);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.42), materials.chairWood);
+  seat.position.set(0, 0.36, 0.0);
   seat.castShadow = true;
   seat.receiveShadow = true;
   chair.add(seat);
 
-  const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.11, 0.036), materials.chairWood);
-  topRail.position.set(0, 0.76, -0.2);
+  const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.036), materials.chairWood);
+  topRail.position.set(0, 0.76, -0.235);
   topRail.castShadow = true;
   chair.add(topRail);
 
   [-0.13, 0, 0.13].forEach(function (sx) {
     const slat = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.34, 0.024), materials.chairWood);
-    slat.position.set(sx, 0.56, -0.2);
+    slat.position.set(sx, 0.56, -0.235);
     slat.castShadow = true;
     chair.add(slat);
   });
 
-  [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.15], [0.19, 0.15]].forEach(function (c) {
+  [[-0.19, -0.21], [0.19, -0.21], [-0.19, 0.16], [0.19, 0.16]].forEach(function (c) {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.36, 12), materials.chairWood);
     leg.position.set(c[0], 0.18, c[1]);
     leg.castShadow = true;
@@ -215,34 +215,35 @@ export function makeChild(spec, scale = 0.84) {
   const wearsSkirt = spec.outfit === "skirt" || spec.gender === "girl";
 
   const hips = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 16), bottom);
-  hips.scale.set(wearsSkirt ? 1.22 : 1.1, 0.66, wearsSkirt ? 1.05 : 0.94);
-  hips.position.set(0, 0.48, -0.02);
+  hips.scale.set(wearsSkirt ? 1.1 : 1.06, 0.6, wearsSkirt ? 0.9 : 0.88);
+  hips.position.set(0, 0.47, 0.01);
   hips.castShadow = true;
 
   if (wearsSkirt) {
+    // Keep the skirt on the seat and lap so it does not drop through the chair.
     const skirt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.28, 0.34, 0.22, 20, 1, true),
+      new THREE.CylinderGeometry(0.188, 0.216, 0.145, 22, 1, true),
       bottom
     );
-    skirt.position.set(0, 0.4, 0);
+    skirt.position.set(0, 0.452, 0.04);
     skirt.castShadow = true;
     group.add(skirt);
   }
 
   [-1, 1].forEach(function (side) {
-    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.18, 6, 12), wearsSkirt ? skin : bottom);
-    thigh.rotation.x = Math.PI / 2.15;
-    thigh.position.set(side * 0.105, 0.46, 0.13);
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.064, 0.16, 6, 12), wearsSkirt ? skin : bottom);
+    thigh.rotation.x = Math.PI / 2.2;
+    thigh.position.set(side * 0.092, 0.445, 0.1);
     thigh.castShadow = true;
 
-    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.17, 6, 12), skin);
-    shin.position.set(side * 0.105, 0.29, 0.24);
-    shin.rotation.x = 0.12;
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.16, 6, 12), skin);
+    shin.position.set(side * 0.092, 0.285, 0.195);
+    shin.rotation.x = 0.08;
     shin.castShadow = true;
 
-    const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.066, 14, 10), shoeMat);
-    shoe.scale.set(0.92, 0.6, 1.35);
-    shoe.position.set(side * 0.105, 0.16, 0.28);
+    const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 10), shoeMat);
+    shoe.scale.set(0.92, 0.6, 1.28);
+    shoe.position.set(side * 0.092, 0.16, 0.225);
     shoe.castShadow = true;
 
     group.add(thigh, shin, shoe);
@@ -374,24 +375,24 @@ export function makeChild(spec, scale = 0.84) {
 
   function makeArm(side) {
     const armPivot = new THREE.Group();
-    // Shoulder. The arm hangs beside the torso and stops short of a table edge.
-    armPivot.position.set(side * 0.21, 0.86, 0);
+    // Shoulder. Arms hang close to the torso and bend forward toward the table.
+    armPivot.position.set(side * 0.168, 0.835, 0.012);
 
-    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.13, 6, 12), shirt);
-    sleeve.position.set(side * 0.07, -0.12, 0.02);
-    sleeve.rotation.z = side * 0.5;
-    sleeve.rotation.x = -0.22;
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.12, 6, 12), shirt);
+    sleeve.position.set(side * 0.012, -0.125, 0.028);
+    sleeve.rotation.z = side * 0.08;
+    sleeve.rotation.x = -0.32;
     sleeve.castShadow = true;
 
-    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.14, 6, 12), skin);
-    forearm.position.set(side * 0.09, -0.22, 0.05);
-    forearm.rotation.z = -side * 0.35;
-    forearm.rotation.x = -0.55;
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.13, 6, 12), skin);
+    forearm.position.set(side * 0.016, -0.232, 0.095);
+    forearm.rotation.z = -side * 0.05;
+    forearm.rotation.x = -0.78;
     forearm.castShadow = true;
 
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), skin);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 10), skin);
     hand.scale.set(1, 0.62, 1.12);
-    hand.position.set(side * 0.1, -0.26, 0.07);
+    hand.position.set(side * 0.018, -0.268, 0.165);
     hand.castShadow = true;
 
     armPivot.add(sleeve, forearm, hand);

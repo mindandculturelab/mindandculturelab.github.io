@@ -80,6 +80,7 @@
         image.alt = "";
         image.width = 160;
         image.height = 160;
+        image.setAttribute("data-edit-image", "person:" + name);
         btn.appendChild(image);
       } else {
         var initial = document.createElement("span");
@@ -121,6 +122,7 @@
       image.alt = "";
       image.width = 280;
       image.height = 280;
+      image.setAttribute("data-edit-image", "person:" + name);
       card.appendChild(image);
     } else {
       var initial = document.createElement("p");
@@ -133,13 +135,16 @@
     var body = document.createElement("div");
     addText(body, "h2", "", name);
     if (info && info.role) {
-      addText(body, "p", "person-role", info.role);
+      var role = addText(body, "p", "person-role", info.role);
+      role.setAttribute("data-edit", "person:" + name + ".role");
     }
     if (info && info.education) {
-      addText(body, "p", "person-education", info.education);
+      var education = addText(body, "p", "person-education", info.education);
+      education.setAttribute("data-edit", "person:" + name + ".education");
     }
     if (info && info.bio) {
-      addText(body, "p", "person-bio", info.bio);
+      var bio = addText(body, "p", "person-bio", info.bio);
+      bio.setAttribute("data-edit", "person:" + name + ".bio");
     }
     if (info && info.links && info.links.length) {
       var linkRow = document.createElement("p");
@@ -241,4 +246,13 @@
       gallery.replaceChildren();
       detail.replaceChildren();
     });
+
+  window.addEventListener("maclab-editor-ready", function (event) {
+    var people = event.detail && event.detail.state && event.detail.state.people;
+    if (!people) return;
+    order = people.order || order;
+    photos = people.photos || photos;
+    details = people.details || details;
+    render();
+  });
 })();

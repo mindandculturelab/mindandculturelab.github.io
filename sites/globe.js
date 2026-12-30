@@ -332,7 +332,13 @@ function selectSite(id, fromUser) {
   kickerEl.hidden = false;
   kickerEl.textContent = "Field site";
   titleEl.textContent = site.name;
-  regionEl.textContent = site.region + " · " + formatCoord(site);
+  titleEl.setAttribute("data-edit", "sites:" + site.id + ".name");
+  regionEl.replaceChildren();
+  var regionLabel = document.createElement("span");
+  regionLabel.textContent = site.region;
+  regionLabel.setAttribute("data-edit", "sites:" + site.id + ".region");
+  regionEl.appendChild(regionLabel);
+  regionEl.appendChild(document.createTextNode(" · " + formatCoord(site)));
   bodyEl.hidden = true;
 
   studiesEl.replaceChildren();
@@ -594,3 +600,28 @@ Promise.all([
     resize();
     requestAnimationFrame(frame);
   });
+
+window.addEventListener("maclab-editor-ready", function (event) {
+  const draft = event.detail && event.detail.state && event.detail.state.sites;
+  if (!draft || !Array.isArray(draft.sites)) return;
+  sites = draft.sites;
+  sites.forEach(function (site) {
+    if (chipButtons[site.id]) {
+      chipButtons[site.id].textContent = site.name;
+      chipButtons[site.id].title = site.region;
+    }
+  });
+  if (selectedId) selectSite(selectedId, false);
+});
+
+window.addEventListener("maclab-content-edit", function (event) {
+  const detail = event.detail || {};
+  if (detail.source !== "sites") return;
+  if (detail.field === "name" && chipButtons[detail.id]) {
+    chipButtons[detail.id].textContent = detail.value;
+  }
+  if (detail.field === "region" && chipButtons[detail.id]) {
+    chipButtons[detail.id].title = detail.value;
+  }
+  if (selectedId === detail.id) selectSite(detail.id, false);
+});

@@ -145,6 +145,64 @@ function loadedProcedures() {
   });
 }
 
+const COPY_FIELDS = ["short", "title", "badge", "body", "why"];
+
+function applyCopyRow(step, row) {
+  if (!step || !row) return;
+  COPY_FIELDS.forEach(function (key) {
+    if (row[key] != null) step[key] = row[key];
+  });
+}
+
+function applyRowsToSteps(steps, rows, offset) {
+  if (!steps) return;
+  steps.forEach(function (step, index) {
+    applyCopyRow(step, rows[offset + index]);
+  });
+}
+
+function applyWalkCopyToProc(proc, rows) {
+  if (!proc || !rows) return;
+  if (
+    proc.taskViews &&
+    proc.taskViews.length &&
+    typeof proc.setTaskView === "function" &&
+    typeof proc.getTaskView === "function"
+  ) {
+    const current = proc.getTaskView();
+    let offset = 0;
+    proc.taskViews.forEach(function (tv) {
+      proc.setTaskView(tv.id);
+      applyRowsToSteps(proc.steps, rows, offset);
+      offset += (proc.steps && proc.steps.length) || tv.stepCount || 0;
+    });
+    proc.setTaskView(current);
+    return;
+  }
+  applyRowsToSteps(proc.steps, rows, 0);
+}
+
+function draftWalkRows(slug) {
+  try {
+    const drafts = JSON.parse(sessionStorage.getItem("maclab-editor-drafts") || "null");
+    const walk = drafts && drafts.walks && drafts.walks[slug];
+    return (walk && walk.steps) || null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function mergeWalkRows(baseRows, draftRows) {
+  const rows = (baseRows || []).map(function (row) {
+    return Object.assign({}, row);
+  });
+  (draftRows || []).forEach(function (row, index) {
+    if (!row) return;
+    rows[index] = Object.assign({}, rows[index] || {}, row);
+  });
+  return rows;
+}
+
 function applyStepCopy(id, proc) {
   const slug = STUDY_SLUG_BY_ID[id] || id;
   const steps = proc && proc.steps;
@@ -155,17 +213,17 @@ function applyStepCopy(id, proc) {
       return response.json();
     })
     .then(function (data) {
-      const rows = (data && data.steps) || [];
-      rows.forEach(function (row, index) {
-        if (!row || !steps[index]) return;
-        if (row.title != null) steps[index].title = row.title;
-        if (row.badge != null) steps[index].badge = row.badge;
-        if (row.body != null) steps[index].body = row.body;
-        if (row.why != null) steps[index].why = row.why;
-      });
+      const rows = mergeWalkRows((data && data.steps) || [], draftWalkRows(slug));
+      proc.copyRows = rows;
+      applyWalkCopyToProc(proc, rows);
       return proc;
     })
     .catch(function () {
+      const rows = draftWalkRows(slug);
+      if (rows) {
+        proc.copyRows = mergeWalkRows(proc.copyRows || [], rows);
+        applyWalkCopyToProc(proc, proc.copyRows);
+      }
       return proc;
     });
 }
@@ -585,19 +643,252 @@ function markCurrentStep(index) {
   });
 }
 
+function isEditorLoggedIn() {
+  try {
+    return sessionStorage.getItem("maclab-editor") === "1";
+  } catch (err) {
+    return false;
+  }
+}
+
+function activeWalkSlug() {
+  if (!activeProc) return "";
+  return STUDY_SLUG_BY_ID[activeProc.id] || activeProc.id;
+}
+
+function copyIndexForStep(localIndex) {
+  if (!activeProc) return localIndex;
+  if (!activeProc.taskViews || typeof activeProc.getTaskView !== "function") return localIndex;
+  const viewId = activeProc.getTaskView();
+  let offset = 0;
+  for (let i = 0; i < activeProc.taskViews.length; i += 1) {
+    const tv = activeProc.taskViews[i];
+    if (tv.id === viewId) return offset + localIndex;
+    offset += tv.stepCount || 0;
+  }
+  return localIndex;
+}
+
+function whyBlock() {
+  return whyEl && whyEl.parentElement;
+}
+
+function syncWhyVisibility(whyText) {
+  const block = whyBlock();
+  if (!block) return;
+  block.hidden = !whyText && !isEditorLoggedIn();
+}
+
+function bindStepEditAttrs(localIndex) {
+  if (!activeProc) return;
+  const slug = activeWalkSlug();
+  const copyIndex = copyIndexForStep(localIndex);
+  const prefix = "walk:" + slug + ":steps." + copyIndex + ".";
+  if (titleEl) titleEl.setAttribute("data-edit", prefix + "title");
+  if (bodyEl) bodyEl.setAttribute("data-edit", prefix + "body");
+  if (whyEl) whyEl.setAttribute("data-edit", prefix + "why");
+  const pill = stepButtons[localIndex];
+  const label = pill && pill.querySelector(".experience-step-label");
+  if (label) label.setAttribute("data-edit", prefix + "short");
+}
+
+function currentStepRecord() {
+  return activeProc && activeProc.steps ? activeProc.steps[stepIndex] : null;
+}
+
+function ensureCopyRow(copyIndex) {
+  if (!activeProc) return null;
+  if (!activeProc.copyRows) activeProc.copyRows = [];
+  if (!activeProc.copyRows[copyIndex]) {
+    const st = currentStepRecord() || {};
+    activeProc.copyRows[copyIndex] = {
+      short: st.short || "",
+      title: st.title || "",
+      badge: st.badge || "",
+      body: st.body || "",
+      why: st.why || ""
+    };
+  }
+  return activeProc.copyRows[copyIndex];
+}
+
+function persistWalkField(slug, path, value) {
+  if (window.MacLabVisualEditor && typeof window.MacLabVisualEditor.saveWalkField === "function") {
+    window.MacLabVisualEditor.saveWalkField(slug, path, value);
+    return;
+  }
+  try {
+    const drafts = JSON.parse(sessionStorage.getItem("maclab-editor-drafts") || "null") || {};
+    if (!drafts.walks) drafts.walks = {};
+    if (!drafts.walks[slug]) drafts.walks[slug] = { steps: (activeProc && activeProc.copyRows) || [] };
+    const parts = String(path || "").split(".");
+    let cursor = drafts.walks[slug];
+    for (let i = 0; i < parts.length - 1; i += 1) {
+      const key = parts[i];
+      const next = parts[i + 1];
+      if (/^\d+$/.test(next)) {
+        if (!Array.isArray(cursor[key])) cursor[key] = [];
+      } else if (!cursor[key] || typeof cursor[key] !== "object") {
+        cursor[key] = {};
+      }
+      cursor = cursor[key];
+    }
+    cursor[parts[parts.length - 1]] = value;
+    drafts.dirty = drafts.dirty || {};
+    drafts.dirty["walk:" + slug] = true;
+    sessionStorage.setItem("maclab-editor-drafts", JSON.stringify(drafts));
+  } catch (err) {}
+}
+
+function applyStepField(field, value) {
+  const st = currentStepRecord();
+  if (!st) return;
+  const copyIndex = copyIndexForStep(stepIndex);
+  const slug = activeWalkSlug();
+  st[field] = value;
+  const row = ensureCopyRow(copyIndex);
+  if (row) row[field] = value;
+  persistWalkField(slug, "steps." + copyIndex + "." + field, value);
+  if (field === "title" && titleEl) titleEl.textContent = value;
+  if (field === "body" && bodyEl) bodyEl.textContent = value;
+  if (field === "why" && whyEl) {
+    whyEl.textContent = value;
+    syncWhyVisibility(value);
+  }
+  if (field === "short") {
+    const pill = stepButtons[stepIndex];
+    const label = pill && pill.querySelector(".experience-step-label");
+    if (label) label.textContent = stepRailLabel(value);
+  }
+  fillStepEditor(st, false);
+}
+
+function fillStepEditor(st, force) {
+  const editor = document.querySelector("[data-step-editor]");
+  if (!editor || !st) return;
+  ["short", "badge", "title", "body", "why"].forEach(function (field) {
+    const input = editor.querySelector("[data-step-field=\"" + field + "\"]");
+    if (!input) return;
+    if (!force && document.activeElement === input) return;
+    input.value = st[field] == null ? "" : String(st[field]);
+  });
+}
+
+function ensureStepEditor() {
+  if (!isEditorLoggedIn()) return;
+  const host = document.querySelector(".experience-panel-scroll");
+  if (!host || host.querySelector("[data-step-editor]")) return;
+  const editor = document.createElement("div");
+  editor.className = "maclab-step-editor";
+  editor.setAttribute("data-step-editor", "");
+  editor.innerHTML =
+    '<p class="maclab-step-editor-title">Edit this step</p>' +
+    '<label>Short label<input type="text" data-step-field="short" /></label>' +
+    '<label>Badge<input type="text" data-step-field="badge" /></label>' +
+    '<label>Title<input type="text" data-step-field="title" /></label>' +
+    '<label>Body<textarea data-step-field="body" rows="5"></textarea></label>' +
+    '<label>Why this design<textarea data-step-field="why" rows="3"></textarea></label>';
+  host.appendChild(editor);
+  editor.addEventListener("input", function (event) {
+    const input = event.target.closest("[data-step-field]");
+    if (!input) return;
+    applyStepField(input.getAttribute("data-step-field"), input.value);
+  });
+}
+
+function notifyWalkReady() {
+  window.dispatchEvent(
+    new CustomEvent("maclab-walk-ready", {
+      detail: {
+        slug: activeWalkSlug(),
+        localIndex: stepIndex,
+        copyIndex: copyIndexForStep(stepIndex)
+      }
+    })
+  );
+}
+
+function storedStepRecord(localIndex, fallback) {
+  return (activeProc && activeProc.steps && activeProc.steps[localIndex]) || fallback || null;
+}
+
+function showStepCopy(st, localIndex) {
+  const stored = storedStepRecord(localIndex, st);
+  const editing = isEditorLoggedIn();
+  const title = editing && stored ? stored.title : st.title;
+  const body = editing && stored ? stored.body : st.body;
+  const why = editing && stored ? stored.why : st.why;
+  titleEl.textContent = title || "";
+  bodyEl.textContent = body || "";
+  whyEl.textContent = why || "";
+  syncWhyVisibility(why);
+  ensureStepEditor();
+  bindStepEditAttrs(localIndex);
+  fillStepEditor(stored || st, true);
+  notifyWalkReady();
+}
+
+window.addEventListener("maclab-content-edit", function (event) {
+  const detail = event.detail || {};
+  if (detail.source !== "walk" || !activeProc) return;
+  const slug = activeWalkSlug();
+  if (detail.slug !== slug) return;
+  const match = String(detail.path || "").match(/^steps\.(\d+)\.(\w+)$/);
+  if (!match) return;
+  const copyIndex = Number(match[1]);
+  const field = match[2];
+  const currentCopyIndex = copyIndexForStep(stepIndex);
+  const st = currentStepRecord();
+  if (st && copyIndex === currentCopyIndex) {
+    st[field] = detail.value;
+    if (field === "title" && titleEl) titleEl.textContent = detail.value;
+    if (field === "body" && bodyEl) bodyEl.textContent = detail.value;
+    if (field === "why" && whyEl) {
+      whyEl.textContent = detail.value;
+      syncWhyVisibility(detail.value);
+    }
+    if (field === "short") {
+      const pill = stepButtons[stepIndex];
+      const label = pill && pill.querySelector(".experience-step-label");
+      if (label) label.textContent = stepRailLabel(detail.value);
+    }
+    fillStepEditor(st, false);
+  }
+  const row = ensureCopyRow(copyIndex);
+  if (row) row[field] = detail.value;
+});
+
+window.addEventListener("maclab-editor-ready", function () {
+  if (!activeProc) return;
+  const drafts = draftWalkRows(activeWalkSlug());
+  if (drafts) {
+    activeProc.copyRows = mergeWalkRows(activeProc.copyRows || [], drafts);
+    applyWalkCopyToProc(activeProc, activeProc.copyRows);
+  }
+  if (activeProc.steps && activeProc.steps[stepIndex] && activeProc.steps[stepIndex].camera) {
+    applyStep(stepIndex);
+  } else if (activeProc.steps && activeProc.steps[stepIndex]) {
+    showStepCopy(activeProc.steps[stepIndex], stepIndex);
+  }
+});
+
 function applyGuideCopy(st) {
   if (!st) return;
   kicker.textContent = stepPlaceLabel(st.index, st.total);
   updateProgress(st.index, st.total);
-  titleEl.textContent = st.title;
-  bodyEl.textContent = st.body;
-  whyEl.textContent = st.why || "";
-  if (whyEl.parentElement) whyEl.parentElement.hidden = !st.why;
   prevBtn.disabled = st.index === 0;
   nextBtn.disabled = st.index >= st.total - 1;
   markCurrentStep(st.index);
   stepIndex = st.index;
   updateExploreLink();
+  const stored = storedStepRecord(st.index, st) || {};
+  showStepCopy({
+    short: st.short != null ? st.short : stored.short,
+    title: st.title != null ? st.title : stored.title,
+    badge: stored.badge != null ? stored.badge : st.badge,
+    body: st.body != null ? st.body : stored.body,
+    why: st.why != null ? st.why : stored.why
+  }, st.index);
 }
 
 function bindActiveGuide() {
@@ -698,10 +989,7 @@ function applyStep(idx, fromGesture) {
 
   kicker.textContent = stepPlaceLabel(stepIndex, activeProc.steps.length);
   updateProgress(stepIndex, activeProc.steps.length);
-  titleEl.textContent = st.title;
-  bodyEl.textContent = st.body;
-  whyEl.textContent = st.why || "";
-  if (whyEl.parentElement) whyEl.parentElement.hidden = !st.why;
+  showStepCopy(st, stepIndex);
   updateNavForWalk();
   updateExploreLink();
 
@@ -739,6 +1027,7 @@ function buildStepPills() {
     num.className = "experience-step-index";
     num.textContent = String(idx + 1);
     const label = document.createElement("span");
+    label.className = "experience-step-label";
     label.textContent = stepRailLabel(st.short);
     b.append(num, label);
     b.addEventListener("click", function () {

@@ -1,0 +1,248 @@
+html:has(body.maclab-editing) {
+  scroll-padding-top: calc(var(--maclab-edit-bar-height, 3.35rem) + 5.5rem);
+}
+
+body.maclab-editing {
+  padding-top: var(--maclab-edit-bar-height, 3.35rem);
+}
+
+body.maclab-editing .site-header {
+  top: var(--maclab-edit-bar-height, 3.35rem);
+}
+
+body.maclab-editing .sites-stage-wrap {
+  top: calc(var(--maclab-edit-bar-height, 3.35rem) + 4.6rem);
+}
+
+body.maclab-editing #task-simulation,
+body.maclab-editing #main,
+body.maclab-editing .sites-stage-wrap {
+  scroll-margin-top: calc(var(--maclab-edit-bar-height, 3.35rem) + 5.5rem);
+}
+
+.maclab-edit-bar {
+  position: fixed;
+  z-index: 10000;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.9rem;
+  background: #1f3d2a;
+  color: #f4f7f4;
+  box-shadow: 0 8px 24px rgba(16, 32, 22, 0.28);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+
+.maclab-edit-bar-lead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.maclab-edit-bar-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+
+.maclab-edit-bar-status {
+  margin: 0;
+  font-size: 0.86rem;
+  opacity: 0.88;
+}
+
+.maclab-edit-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.maclab-edit-bar button,
+.maclab-edit-bar a.maclab-edit-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.42rem 0.85rem;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+  color: #1f3d2a;
+  background: #e7efe8;
+}
+
+.maclab-edit-bar button.maclab-edit-primary {
+  background: #f6c453;
+  color: #1a2418;
+}
+
+.maclab-edit-bar button.maclab-edit-ghost,
+.maclab-edit-bar a.maclab-edit-ghost {
+  background: transparent;
+  color: #e7efe8;
+  box-shadow: inset 0 0 0 1px rgba(231, 239, 232, 0.45);
+}
+
+.maclab-edit-bar button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.maclab-editable {
+  outline: 1.5px dashed transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.12s ease, background-color 0.12s ease;
+  cursor: text;
+}
+
+.maclab-editable:hover,
+.maclab-editable:focus-within {
+  outline-color: rgba(47, 98, 68, 0.85);
+  background-color: rgba(246, 196, 83, 0.14);
+}
+
+.maclab-editable.is-editing {
+  outline-color: #2f6244;
+  outline-style: solid;
+  background-color: rgba(246, 196, 83, 0.2);
+}
+
+.maclab-editable-image {
+  cursor: pointer;
+  position: relative;
+}
+
+.maclab-editable-image::after {
+  content: "Replace photo";
+  position: absolute;
+  left: 50%;
+  bottom: 0.45rem;
+  transform: translateX(-50%);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(31, 61, 42, 0.9);
+  color: #f4f7f4;
+  font: 650 0.72rem/1.2 "Source Sans 3", system-ui, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.maclab-editable-image:hover::after,
+.maclab-editable-image:focus-visible::after {
+  opacity: 1;
+}
+
+.maclab-edit-dialog {
+  position: fixed;
+  z-index: 10001;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(26, 26, 26, 0.45);
+}
+
+.maclab-edit-dialog[hidden] {
+  display: none;
+}
+
+.maclab-edit-dialog-card {
+  width: min(100%, 32rem);
+  padding: 1.35rem 1.3rem 1.4rem;
+  border-radius: 14px;
+  background: #fff;
+  color: #1a2418;
+  box-shadow: 0 18px 40px rgba(16, 32, 22, 0.28);
+}
+
+.maclab-edit-dialog-card h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
+}
+
+.maclab-edit-dialog-card p {
+  margin: 0 0 0.9rem;
+  color: #4b5a4f;
+  line-height: 1.45;
+}
+
+.maclab-edit-dialog-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 0 0.9rem;
+  font-weight: 650;
+}
+
+.maclab-edit-dialog-card input {
+  font: inherit;
+  font-weight: 500;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #c5d0c7;
+  border-radius: 10px;
+}
+
+.maclab-edit-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.maclab-step-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 1rem;
+  padding: 0.85rem 0.9rem 0.95rem;
+  border: 1px dashed rgba(47, 98, 68, 0.45);
+  border-radius: 12px;
+  background: rgba(246, 196, 83, 0.12);
+}
+
+.maclab-step-editor-title {
+  margin: 0;
+  font-weight: 700;
+  color: #1f3d2a;
+}
+
+.maclab-step-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: #1f3d2a;
+}
+
+.maclab-step-editor input,
+.maclab-step-editor textarea {
+  font: inherit;
+  font-weight: 500;
+  color: #1a2418;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #c5d0c7;
+  border-radius: 8px;
+  background: #fff;
+  resize: vertical;
+}
+
+@media (max-width: 720px) {
+  .maclab-edit-bar {
+    align-items: stretch;
+  }
+
+  .maclab-edit-bar-actions {
+    width: 100%;
+  }
+}
