@@ -1,28 +1,35 @@
 (function () {
   var root = document.querySelector("[data-participate-offers]");
+  var filters = document.getElementById("participate-filters");
+  var ageSelect = document.getElementById("participate-age");
+  var countEl = document.getElementById("participate-count");
   if (!root) return;
 
-  var audiences = [
-    {
-      id: "families",
-      headingId: "participate-children",
-      title: "For children & families",
-      note: "Parent or guardian email required to schedule."
-    },
-    {
-      id: "undergrads",
-      headingId: "participate-adults",
-      title: "For Duke undergraduates",
-      note: "In-person on campus · Email or SONA"
-    }
+  var offers = [];
+  var sortKey = "title";
+  var sortDir = 1;
+  var columns = [
+    ["title", "Study"],
+    ["who", "Who"],
+    ["ages", "Ages"],
+    ["format", "Format"],
+    ["where", "Where"],
+    ["blurb", "What happens"],
+    ["actions", ""]
   ];
 
-  function addText(parent, tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    node.textContent = text;
-    parent.appendChild(node);
-    return node;
+  function audienceLabel(offer) {
+    return offer.audience === "undergrads" ? "Duke undergraduates" : "Children and families";
+  }
+
+  function formatLabel(offer) {
+    return offer.mode === "online" ? "Online" : "In person";
+  }
+
+  function whereLabel(offer) {
+    if (offer.mode === "online") return "Online from home";
+    if (offer.audience === "undergrads") return "Duke campus";
+    return "Durham lab";
   }
 
   function subjectFor(offer) {
@@ -30,84 +37,177 @@
     return "Participate: " + String(offer.title || "").replace(/!+$/g, "").trim();
   }
 
-  function modeHeading(audienceId, mode, hasOnline) {
-    if (mode === "online") return "Online";
-    if (audienceId === "undergrads" && !hasOnline) return "";
-    return "In person · Durham, NC";
+  function ageKeys(offer) {
+    var text = String(offer.ages || "");
+    if (offer.audience === "undergrads" || /undergrad/i.test(text)) return ["undergrad"];
+    var keys = {};
+    var range = /(\d+)\s*[–-]\s*(\d+)/g;
+    var match;
+    while ((match = range.exec(text))) {
+      var start = Number(match[1]);
+      var end = Number(match[2]);
+      var from = Math.min(start, end);
+      var to = Math.max(start, end);
+      for (var age = from; age <= to; age += 1) keys[String(age)] = true;
+    }
+    if (!Object.keys(keys).length) {
+      var singles = text.match(/\d+/g) || [];
+      singles.forEach(function (age) {
+        keys[age] = true;
+      });
+    }
+    return Object.keys(keys);
   }
 
-  function renderOffer(offer) {
-    var article = document.createElement("article");
-    article.className = "participate-offer";
-    var top = document.createElement("div");
-    top.className = "participate-offer-top";
-    var tag = addText(top, "span", "participate-tag", offer.mode === "online" ? "Online" : "In person");
-    if (offer.mode !== "online") tag.classList.add("participate-tag-person");
-    addText(top, "span", "participate-ages", offer.ages || "");
-    article.appendChild(top);
-    addText(article, "h4", "", offer.title || "");
-    addText(article, "p", "", offer.blurb || "");
-    var actions = document.createElement("div");
-    actions.className = "participate-offer-actions";
-    var mail = document.createElement("a");
-    mail.className = "button participate-offer-cta";
-    mail.href = "mailto:dukemaclab@gmail.com?subject=" + encodeURIComponent(subjectFor(offer));
-    mail.textContent = "Request a spot";
-    var details = document.createElement("a");
-    details.className = "participate-offer-link";
-    details.href = offer.study || "../studies/";
-    details.textContent = "Study details";
-    actions.appendChild(mail);
-    actions.appendChild(details);
-    article.appendChild(actions);
-    return article;
+  function ageOptionLabel(key) {
+    return key === "undergrad" ? "Duke undergraduates" : "Age " + key;
   }
 
-  function render(offers) {
-    root.replaceChildren();
-    audiences.forEach(function (audience) {
-      var mine = offers.filter(function (offer) {
-        return offer.audience === audience.id;
+  function fillAgeOptions() {
+    if (!ageSelect) return;
+    var seen = {};
+    offers.forEach(function (offer) {
+      ageKeys(offer).forEach(function (key) {
+        seen[key] = true;
       });
-      if (!mine.length) return;
-      var section = document.createElement("section");
-      section.className = "participate-audience";
-      section.setAttribute("aria-labelledby", audience.headingId);
-      var head = document.createElement("div");
-      head.className = "participate-audience-head";
-      var heading = addText(head, "h3", "", audience.title);
-      heading.id = audience.headingId;
-      addText(head, "p", "", audience.note);
-      section.appendChild(head);
+    });
+    var keys = Object.keys(seen).sort(function (a, b) {
+      if (a === "undergrad") return 1;
+      if (b === "undergrad") return -1;
+      return Number(a) - Number(b);
+    });
+    var current = ageSelect.value;
+    ageSelect.replaceChildren();
+    var all = document.createElement("option");
+    all.value = "";
+    all.textContent = "All ages";
+    ageSelect.appendChild(all);
+    keys.forEach(function (key) {
+      var option = document.createElement("option");
+      option.value = key;
+      option.textContent = ageOptionLabel(key);
+      ageSelect.appendChild(option);
+    });
+    if (current && seen[current]) ageSelect.value = current;
+  }
 
-      var online = mine.filter(function (offer) { return offer.mode === "online"; });
-      var person = mine.filter(function (offer) { return offer.mode !== "online"; });
-      [
-        ["online", online],
-        ["person", person]
-      ].forEach(function (pair) {
-        var mode = pair[0];
-        var list = pair[1];
-        if (!list.length) return;
-        var label = modeHeading(audience.id, mode, online.length > 0);
-        var grid = document.createElement("div");
-        grid.className = "participate-grid";
-        list.forEach(function (offer) {
-          grid.appendChild(renderOffer(offer));
-        });
-        if (!label) {
-          section.appendChild(grid);
-          return;
-        }
-        var block = document.createElement("div");
-        block.className = "participate-mode-block";
-        addText(block, "p", "participate-mode-label", label);
-        block.appendChild(grid);
-        section.appendChild(block);
-      });
-      root.appendChild(section);
+  function filteredOffers() {
+    var who = filters ? document.getElementById("participate-who").value : "";
+    var format = filters ? document.getElementById("participate-format").value : "";
+    var age = ageSelect ? ageSelect.value : "";
+    return offers.filter(function (offer) {
+      if (who && offer.audience !== who) return false;
+      if (format === "online" && offer.mode !== "online") return false;
+      if (format === "person" && offer.mode === "online") return false;
+      if (age && ageKeys(offer).indexOf(age) === -1) return false;
+      return true;
     });
   }
+
+  function sortValue(offer, key) {
+    if (key === "who") return audienceLabel(offer);
+    if (key === "format") return formatLabel(offer);
+    if (key === "where") return whereLabel(offer);
+    if (key === "ages") return offer.ages || "";
+    if (key === "blurb") return offer.blurb || "";
+    return offer.title || "";
+  }
+
+  function sortedOffers(list) {
+    return list.slice().sort(function (a, b) {
+      var av = String(sortValue(a, sortKey)).toLowerCase();
+      var bv = String(sortValue(b, sortKey)).toLowerCase();
+      if (av < bv) return -sortDir;
+      if (av > bv) return sortDir;
+      return 0;
+    });
+  }
+
+  function render() {
+    var rows = sortedOffers(filteredOffers());
+    root.replaceChildren();
+    if (countEl) {
+      countEl.textContent = rows.length === 1 ? "1 open study" : rows.length + " open studies";
+      if (!rows.length) countEl.textContent = "No open studies match these filters.";
+    }
+    if (!rows.length) return;
+
+    var table = document.createElement("table");
+    table.className = "participate-table";
+    var head = document.createElement("thead");
+    var headRow = document.createElement("tr");
+    columns.forEach(function (col) {
+      var th = document.createElement("th");
+      th.scope = "col";
+      if (col[0] === "actions") {
+        th.textContent = "Join";
+      } else {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("data-sort", col[0]);
+        button.textContent = col[1] + (sortKey === col[0] ? (sortDir === 1 ? " ↑" : " ↓") : "");
+        if (sortKey === col[0]) th.setAttribute("aria-sort", sortDir === 1 ? "ascending" : "descending");
+        th.appendChild(button);
+      }
+      headRow.appendChild(th);
+    });
+    head.appendChild(headRow);
+    table.appendChild(head);
+
+    var body = document.createElement("tbody");
+    rows.forEach(function (offer) {
+      var tr = document.createElement("tr");
+      [
+        offer.title || "",
+        audienceLabel(offer),
+        offer.ages || "",
+        formatLabel(offer),
+        whereLabel(offer),
+        offer.blurb || ""
+      ].forEach(function (value, index) {
+        var td = document.createElement("td");
+        if (index === 0) td.className = "participate-table-study";
+        if (index === 5) td.className = "participate-table-blurb";
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+      var actions = document.createElement("td");
+      actions.className = "participate-table-actions";
+      var mail = document.createElement("a");
+      mail.className = "button participate-offer-cta";
+      mail.href = "mailto:dukemaclab@gmail.com?subject=" + encodeURIComponent(subjectFor(offer));
+      mail.textContent = "Request a spot";
+      var details = document.createElement("a");
+      details.className = "participate-offer-link";
+      details.href = offer.study || "../studies/";
+      details.textContent = "Study details";
+      actions.appendChild(mail);
+      actions.appendChild(details);
+      tr.appendChild(actions);
+      body.appendChild(tr);
+    });
+    table.appendChild(body);
+    root.appendChild(table);
+  }
+
+  if (filters) {
+    filters.addEventListener("change", render);
+    filters.addEventListener("submit", function (event) {
+      event.preventDefault();
+    });
+  }
+
+  root.addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-sort]");
+    if (!button) return;
+    var key = button.getAttribute("data-sort");
+    if (sortKey === key) sortDir = -sortDir;
+    else {
+      sortKey = key;
+      sortDir = 1;
+    }
+    render();
+  });
 
   fetch("../data/participate.json")
     .then(function (response) {
@@ -115,10 +215,12 @@
       return response.json();
     })
     .then(function (data) {
-      render(data.offers || []);
+      offers = data.offers || [];
+      fillAgeOptions();
+      render();
     })
     .catch(function () {
       root.replaceChildren();
-      addText(root, "p", "", "Open studies could not be loaded.");
+      if (countEl) countEl.textContent = "Open studies could not be loaded.";
     });
 })();

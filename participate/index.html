@@ -63,119 +63,41 @@
               <a class="button button-secondary participate-cta-secondary" href="#open-studies" data-copy="participate.ctaSecondary">See open studies</a>
             </div>
           </div>
-          <figure class="participate-hero-art">
-            <svg viewBox="0 0 520 400" role="img" aria-labelledby="participate-art-title" fill="none">
-              <title id="participate-art-title">Line drawing of culture flowing into a developing mind</title>
-              <g
-                class="participate-line"
-                stroke="#f4f7f4"
-                stroke-width="2.35"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <!-- Culture: three standing figures linked by shared ground -->
-                <path
-                  class="draw draw-culture"
-                  d="M36 214
-                     a16 16 0 1 1 0.01 0
-                     M52 230 V302
-                     M52 252 L28 284
-                     M52 252 L76 284
-                     M52 302 L34 338
-                     M52 302 L70 338
-                     M102 204
-                     a14 14 0 1 1 0.01 0
-                     M116 218 V288
-                     M116 240 L96 268
-                     M116 240 L136 268
-                     M116 288 L100 322
-                     M116 288 L132 322
-                     M164 220
-                     a12 12 0 1 1 0.01 0
-                     M176 232 V278
-                     M176 250 L160 272
-                     M176 250 L192 272
-                     M176 278 L164 306
-                     M176 278 L188 306
-                     M28 338
-                     C72 352 120 352 188 338
-                     M76 230
-                     C90 218 100 214 102 218
-                     M136 224
-                     C148 216 158 216 164 220"
-                />
-                <!-- Flow: cultural threads toward the mind -->
-                <path
-                  class="draw draw-flow"
-                  d="M192 246
-                     C232 228 268 214 304 208
-                     M188 268
-                     C236 262 272 248 308 228
-                     M184 292
-                     C230 290 270 276 310 252"
-                />
-                <!-- Developing mind: child head in profile, facing culture -->
-                <path
-                  class="draw draw-mind"
-                  d="M318 246
-                     C318 188 362 148 418 148
-                     C474 148 508 190 508 246
-                     C508 292 480 328 440 340
-                     C428 344 420 352 418 366
-                     C416 378 408 386 396 386
-                     C382 386 372 376 372 362
-                     C372 348 378 338 390 332
-                     C348 312 318 284 318 246
-                     M492 232
-                     a4 4 0 1 1 0.01 0"
-                />
-                <!-- Growth branching inside the mind -->
-                <path
-                  class="draw draw-growth"
-                  d="M404 330
-                     C408 300 412 276 418 248
-                     M418 280
-                     C392 266 372 246 360 220
-                     M418 268
-                     C440 252 456 232 466 208
-                     M418 240
-                     C400 224 390 204 386 182
-                     M418 232
-                     C436 214 450 196 458 176
-                     M360 220
-                     C350 206 346 192 344 180
-                     M360 220
-                     C372 206 378 194 382 184
-                     M466 208
-                     C474 194 478 184 482 174
-                     M466 208
-                     C458 194 454 184 452 174
-                     M386 182
-                     C380 170 378 160 378 152
-                     M458 176
-                     C464 164 468 156 472 148"
-                />
-              </g>
-            </svg>
-          </figure>
         </div>
       </section>
-
-      <div class="participate-trust" aria-label="At a glance">
-        <div class="wrap participate-trust-inner">
-          <p data-copy="participate.trust1Strong" data-copy-mode="strong-rest"><strong>Duke Psychology &amp; Neuroscience</strong></p>
-          <p data-copy="participate.trust2">Online + Durham, NC</p>
-          <p data-copy="participate.trust3">Children, families &amp; Duke undergrads</p>
-        </div>
-      </div>
 
       <div class="wrap participate-body" id="open-studies">
         <header class="participate-section-head">
           <h2 data-copy="participate.openHeading">Open studies</h2>
-          <p data-copy="participate.openLead">Pick a study below, then request a spot. We’ll follow up with scheduling details.</p>
+          <p data-copy="participate.openLead">Filter the table, then request a spot. We’ll follow up with scheduling details.</p>
         </header>
 
-        <div class="participate-offers" data-participate-offers></div>
+        <form class="filters filters-even participate-filters" id="participate-filters">
+          <label>
+            Who
+            <select id="participate-who" name="who">
+              <option value="">Everyone</option>
+              <option value="families">Children and families</option>
+              <option value="undergrads">Duke undergraduates</option>
+            </select>
+          </label>
+          <label>
+            Format
+            <select id="participate-format" name="format">
+              <option value="">Online and in person</option>
+              <option value="online">Online</option>
+              <option value="person">In person</option>
+            </select>
+          </label>
+          <label>
+            Age
+            <select id="participate-age" name="age">
+              <option value="">All ages</option>
+            </select>
+          </label>
+        </form>
+        <p class="result-count" id="participate-count" aria-live="polite">Loading open studies.</p>
+        <div class="participate-table-wrap" data-participate-offers></div>
 
         <aside class="participate-final" aria-label="Get started">
           <div class="participate-final-copy">
@@ -213,22 +135,5 @@
     <script src="./offers.js"></script>
     <script src="../assets/js/main.js"></script>
     <script src="../assets/js/apply-copy.js"></script>
-    <script>
-      (() => {
-        const art = document.querySelector(".participate-hero-art");
-        if (!art) return;
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        art.querySelectorAll(".draw").forEach((path) => {
-          const length = path.getTotalLength();
-          path.style.strokeDasharray = String(length);
-          path.style.strokeDashoffset = reduce ? "0" : String(length);
-        });
-        if (!reduce) {
-          requestAnimationFrame(() => {
-            art.classList.add("is-drawing");
-          });
-        }
-      })();
-    </script>
   </body>
 </html>
