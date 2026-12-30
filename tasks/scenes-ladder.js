@@ -83,6 +83,51 @@ export function buildLadderProcedure() {
   ladderGroup.add(marker);
   root.add(ladderGroup);
 
+  // The same worksheet also asks four comparisons with other families.
+  const worksheet = new THREE.Group();
+  worksheet.position.set(0.34, 0.626, 0.06);
+  const sheetCanvas = document.createElement("canvas");
+  sheetCanvas.width = 512;
+  sheetCanvas.height = 640;
+  const sheetCtx = sheetCanvas.getContext("2d");
+  sheetCtx.fillStyle = "#f8f4ea";
+  sheetCtx.fillRect(0, 0, 512, 640);
+  sheetCtx.strokeStyle = "#d5c7ae";
+  sheetCtx.lineWidth = 8;
+  sheetCtx.strokeRect(10, 10, 492, 620);
+  sheetCtx.fillStyle = "#2c261f";
+  sheetCtx.font = "700 28px 'Source Sans 3', sans-serif";
+  sheetCtx.fillText("Other families here", 36, 58);
+  sheetCtx.font = "600 24px 'Source Sans 3', sans-serif";
+  [
+    "Is their house nicer, the same, or less nice?",
+    "Do they have more, the same, or less food?",
+    "Do they have more, the same, or less money?",
+    "Do they have more, the same, or fewer things?"
+  ].forEach(function (line, i) {
+    const y = 120 + i * 120;
+    sheetCtx.fillText(line, 36, y);
+    ["Nicer / more", "The same", "Less"].forEach(function (choice, c) {
+      const x = 48 + c * 150;
+      sheetCtx.strokeStyle = "#8d8374";
+      sheetCtx.lineWidth = 3;
+      sheetCtx.strokeRect(x, y + 22, 22, 22);
+      sheetCtx.fillStyle = "#2c261f";
+      sheetCtx.font = "600 16px 'Source Sans 3', sans-serif";
+      sheetCtx.fillText(choice, x + 30, y + 40);
+      sheetCtx.font = "600 24px 'Source Sans 3', sans-serif";
+    });
+  });
+  const sheetTex = new THREE.CanvasTexture(sheetCanvas);
+  sheetTex.colorSpace = THREE.SRGBColorSpace;
+  const sheetMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.34, 0.42),
+    new THREE.MeshBasicMaterial({ map: sheetTex })
+  );
+  sheetMesh.rotation.x = -Math.PI / 2;
+  worksheet.add(sheetMesh);
+  root.add(worksheet);
+
   let stepIndex = 0;
   let animStart = -1;
   let targetRungIdx = 5;
@@ -98,6 +143,14 @@ export function buildLadderProcedure() {
       function () {
         targetRungIdx = (targetRungIdx + 3) % 10;
       }
+    ),
+    tagInspectable(
+      worksheet,
+      "sci-worksheet",
+      "Four questions about other families",
+      "On the same worksheet, the child says whether other families have a nicer house, and more food, money, and things, or the same, or less.",
+      [0.52, 1.28, 0.92],
+      [0.34, 0.64, 0.06]
     )
   );
 
@@ -108,7 +161,7 @@ export function buildLadderProcedure() {
       badge: "Top is the most · bottom is the least",
       body: "The experimenter walks through a picture of a 10-rung ladder. The top stands for families with the most money, the most schooling, and the jobs that bring the most respect. The bottom stands for the least. The child places their own family on one rung, compared with other families in the same country.",
       why: "The picture lets a child answer by pointing, without reading a numbered scale.",
-      camera: { pos: [0.42, 1.52, 1.5], look: [-0.16, 0.9, 0.08] }
+      camera: { pos: [1.02, 2.16, 1.74], look: [-0.16, 0.78, -0.02] }
     },
     {
       short: "2. 4-Item SCI",
@@ -116,7 +169,7 @@ export function buildLadderProcedure() {
       badge: "Nicer, the same, or less",
       body: "On the same worksheet, the child answers four questions about other families in the same country. Is their house nicer, the same, or less nice? Do they have more, the same, or less food, money, and things?",
       why: "",
-      camera: { pos: [0.42, 1.52, 1.5], look: [-0.16, 0.9, 0.08] }
+      camera: { pos: [1.12, 2.08, 1.62], look: [0.22, 0.62, 0.02] }
     }
   ];
 
@@ -127,7 +180,7 @@ export function buildLadderProcedure() {
     dataHref: "../studies/subjective-social-status/data/",
     paperHref: "../studies/subjective-social-status/files/Amir-et-al-2019-subjective-social-status.pdf",
     playLabel: "Place family on ladder",
-    clickTip: "Click the 10-rung ladder to inspect",
+    clickTip: "Click the ladder or the worksheet to inspect",
     steps: steps,
     root: root,
     inspectables: inspectables,

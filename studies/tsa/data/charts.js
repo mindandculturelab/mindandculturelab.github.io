@@ -435,6 +435,65 @@
     return String(row[key]);
   }
 
+  function csvEscape(value) {
+    var text = value == null ? "" : String(value);
+    if (/[",\n\r]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
+    return text;
+  }
+
+  function downloadTrialCsv(rows) {
+    var lines = [columns.map(function (column) { return csvEscape(column[1]); }).join(",")];
+    rows.forEach(function (row) {
+      lines.push(columns.map(function (column) {
+        var value = row[column[0]];
+        if (column[0] === "group") value = row.group + 1;
+        return csvEscape(value);
+      }).join(","));
+    });
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    var link = document.createElement("a");
+    var href = URL.createObjectURL(blob);
+    link.href = href;
+    link.download = "pure-coordination-trials.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(href);
+  }
+
+  var sheetRows = [];
+
+  function renderDownloads() {
+    var host = document.getElementById("sheet");
+    if (!host || !host.parentNode) return;
+    var bar = document.getElementById("dataset-downloads");
+    if (!bar) {
+      bar = document.createElement("nav");
+      bar.id = "dataset-downloads";
+      bar.className = "dataset-downloads";
+      bar.setAttribute("aria-label", "Download dataset");
+      host.parentNode.insertBefore(bar, host);
+    }
+    bar.replaceChildren();
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "dataset-download";
+    button.textContent = "Trial dataset (CSV)";
+    button.disabled = !sheetRows.length;
+    button.addEventListener("click", function () { downloadTrialCsv(sheetRows); });
+    bar.appendChild(button);
+    [
+      ["Group data (XLSX)", "../files/tsa_data.xlsx"],
+      ["Reliability coding (XLSX)", "../files/tsa_reliability_expanded.xlsx"],
+      ["Communication coding (XLSX)", "../files/tsa_comm.xlsx"]
+    ].forEach(function (item) {
+      var link = document.createElement("a");
+      link.href = item[1];
+      link.textContent = item[0];
+      bar.appendChild(link);
+    });
+  }
+
   function drawSheet(rows) {
     var host = document.getElementById("sheet");
     clear(host);
@@ -490,6 +549,8 @@
     });
     sheet.appendChild(body);
     host.appendChild(sheet);
+    sheetRows = sorted;
+    renderDownloads();
   }
 
   function update() {
@@ -503,6 +564,7 @@
     draw(rows);
   }
 
+  renderDownloads();
   document.getElementById("filters").addEventListener("change", update);
   document.getElementById("sheet").addEventListener("click", function (event) {
     var button = event.target.closest("button[data-sort]");

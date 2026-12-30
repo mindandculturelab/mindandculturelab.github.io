@@ -224,16 +224,16 @@ export function buildRiskTimeProcedure() {
       "safe-bag",
       "Safe bag: six yellow marbles",
       "Every marble in this bag is yellow. Drawing a yellow marble always pays one candy.",
-      [-0.55, 1.22, 0.7],
-      [-0.4, 0.78, -0.14]
+      [0.72, 1.82, 1.28],
+      [-0.28, 0.7, -0.08]
     ),
     tagInspectable(
       riskyBag,
       "risky-bag",
       "Risky bag: five green, one red",
       "Five green marbles pay nothing. The one red marble pays one candy on the first round, then two, three, four, and five. Before those payoffs, the child draws three marbles from this bag without looking, putting each one back.",
-      [-0.05, 1.22, 0.7],
-      [-0.08, 0.78, -0.14],
+      [0.7, 1.82, 1.28],
+      [-0.06, 0.7, -0.08],
       function (nowSec) { animStart = nowSec; }
     ),
     tagInspectable(
@@ -241,18 +241,38 @@ export function buildRiskTimeProcedure() {
       "payoff-dishes",
       "One dish for each marble color",
       "A marble of that color is attached to the dish, and the candies for that color sit on it. Yellow shows one candy. Green stays empty. Red starts at one candy and rises to five.",
-      [0.05, 1.28, 0.85],
-      [-0.02, 0.7, 0.14]
+      [0.74, 1.84, 1.32],
+      [0.02, 0.66, 0.08]
     ),
     tagInspectable(
       timeStation,
       "today-tomorrow",
       "One today, or one to five tomorrow",
       "Today is one candy on an open dish. Tomorrow starts as one candy under a clear lid and rises to five. Candy chosen for today goes in the bag marked Today. Candy chosen for tomorrow goes in the bag marked Tomorrow.",
-      [0.55, 1.22, 0.78],
-      [0.45, 0.72, 0.02]
+      [0.82, 1.84, 1.3],
+      [0.08, 0.66, 0.02]
     )
   );
+
+  const inspectHome = inspectables.map(function (entry) {
+    return { p: entry.focusPos.slice(), l: entry.focusLook.slice() };
+  });
+
+  function layoutStations() {
+    const timeTurn = stepIndex === 3;
+    riskStation.visible = !timeTurn;
+    timeStation.visible = timeTurn;
+    // Keep the active game in front of the child instead of splitting the table.
+    riskStation.position.set(timeTurn ? -0.24 : 0, 0.622, -0.02);
+    timeStation.position.set(timeTurn ? 0 : 0.5, 0.622, 0);
+    const riskShift = timeTurn ? 0 : 0.24;
+    const timeShift = timeTurn ? -0.5 : 0;
+    inspectables.forEach(function (entry, i) {
+      const shift = entry.id === "today-tomorrow" ? timeShift : riskShift;
+      entry.focusPos = [inspectHome[i].p[0] + shift, inspectHome[i].p[1], inspectHome[i].p[2]];
+      entry.focusLook = [inspectHome[i].l[0] + shift, inspectHome[i].l[1], inspectHome[i].l[2]];
+    });
+  }
 
   const steps = [
     {
@@ -261,7 +281,7 @@ export function buildRiskTimeProcedure() {
       badge: "The two bags",
       body: "The child sees two bags and three dishes. The safe bag holds six yellow marbles. The risky bag holds five green marbles and one red marble. Each dish has one of those marbles attached to it.",
       why: "The dishes keep the three colors in view while the bags stay closed.",
-      camera: { pos: [0.08, 1.48, 1.38], look: [-0.1, 0.76, 0.1] }
+      camera: { pos: [1.08, 2.18, 1.78], look: [-0.02, 0.6, -0.02] }
     },
     {
       short: "2. Practice draws",
@@ -269,7 +289,7 @@ export function buildRiskTimeProcedure() {
       badge: "Three draws with replacement",
       body: "Before any candy is mentioned, the child draws three marbles from the risky bag without looking. Each marble goes back in the bag before the next draw, and the researcher writes down the three colors.",
       why: "Putting the marble back keeps five green and one red, so the child can feel how often green comes up.",
-      camera: { pos: [0.18, 1.42, 1.32], look: [-0.08, 0.76, 0.08] },
+      camera: { pos: [0.96, 2.02, 1.5], look: [-0.02, 0.58, 0] },
       autoPlay: true
     },
     {
@@ -278,7 +298,7 @@ export function buildRiskTimeProcedure() {
       badge: "Five choices, then the draw",
       body: "A yellow marble pays one candy every time. A green marble pays nothing. A red marble pays one candy on the first round, then two, then three, then four, then five. The child picks a bag on each round. All five picks are made before any prize marble is drawn.",
       why: "Waiting to draw until the end means one lucky or unlucky marble cannot change the next choice.",
-      camera: { pos: [0.08, 1.48, 1.38], look: [-0.1, 0.76, 0.1] },
+      camera: { pos: [1.08, 2.18, 1.78], look: [-0.02, 0.6, -0.02] },
       autoPlay: true
     },
     {
@@ -287,7 +307,7 @@ export function buildRiskTimeProcedure() {
       badge: "The other game",
       body: "In the other game, one candy sits on an open dish for today. The tomorrow candies sit under a clear lid, so they cannot be eaten now. The first choice is one today or one tomorrow. Then tomorrow rises to two, three, four, and five. Candy chosen for today goes in the bag marked Today. Candy chosen for tomorrow goes in the bag marked Tomorrow.",
       why: "The lid makes tomorrow look real and out of reach. The same bags, dishes, and lid are used in every community.",
-      camera: { pos: [0.48, 1.42, 1.32], look: [0.32, 0.72, 0.06] },
+      camera: { pos: [1.02, 2.1, 1.64], look: [0.02, 0.6, -0.02] },
       autoPlay: true
     }
   ];
@@ -307,15 +327,18 @@ export function buildRiskTimeProcedure() {
     setStep: function (idx, nowSec) {
       stepIndex = idx;
       restScene();
+      layoutStations();
       animStart = steps[idx].autoPlay ? nowSec : -1;
     },
     playAction: function (nowSec) {
       restScene();
+      layoutStations();
       animStart = nowSec;
     },
     resetAction: function () {
       animStart = -1;
       restScene();
+      layoutStations();
     },
     update: function (t) {
       if (animStart < 0) return;

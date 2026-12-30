@@ -116,6 +116,63 @@ export function buildForgivenessProcedure() {
   bellGroup.add(bellBase, bellDome, bellPin, dingNote);
   root.add(bellGroup);
 
+  const NOTE_TEXT = {
+    baseline: "A kid that was here before drew on these scratch sheets.",
+    "accidental-remorse": "A kid that was here before you did not know these were for you, and they drew on them, accidentally. They are really sorry that they used the scratch sheets.",
+    "accidental-no-remorse": "A kid that was here before you did not know these were for you, and they drew on them, accidentally. They are not sorry that they used the scratch sheets.",
+    "intentional-remorse": "A kid that was here before you knew these were for you, but they drew on them anyway, on purpose. They are really sorry that they used the scratch sheets.",
+    "intentional-no-remorse": "A kid that was here before you knew these were for you, but they drew on them anyway, on purpose. They are not sorry that they used the scratch sheets."
+  };
+
+  function makeNoteCard() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 400;
+    const ctx = canvas.getContext("2d");
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.34, 0.21),
+      new THREE.MeshBasicMaterial({ map: texture })
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(0.02, 0.626, -0.24);
+    function setText(text) {
+      ctx.fillStyle = "#f7f1e4";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#cbb892";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+      ctx.fillStyle = "#2a241c";
+      ctx.font = "600 28px 'Source Sans 3', sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let line = "";
+      words.forEach(function (word) {
+        const next = line ? line + " " + word : word;
+        if (ctx.measureText(next).width > 560 && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = next;
+        }
+      });
+      if (line) lines.push(line);
+      lines.slice(0, 8).forEach(function (ln, i) {
+        ctx.fillText(ln, 36, 36 + i * 40);
+      });
+      texture.needsUpdate = true;
+    }
+    setText(NOTE_TEXT["accidental-remorse"]);
+    return { mesh: mesh, setText: setText };
+  }
+
+  const noteCard = makeNoteCard();
+  root.add(noteCard.mesh);
+  let condition = "accidental-remorse";
+
   let stepIndex = 0;
   let animStart = -1;
   let bellUntil = 0;
@@ -126,7 +183,7 @@ export function buildForgivenessProcedure() {
       "scratch-sheets",
       "Five scratch sheets, already drawn on",
       "These are the five sheets the child was about to draw on. A previous child had already used them, so this child cannot complete the activity and cannot keep the sheets. Each one goes into the manila envelope or the trash.",
-      [0, 1.38, 1.05],
+      [0.92, 1.92, 1.48],
       [0, 0.64, 0.1]
     ),
     tagInspectable(
@@ -150,9 +207,17 @@ export function buildForgivenessProcedure() {
       "privacy-bell",
       "Brass Privacy Bell",
       "The experimenter turns their back completely so the child sorts all 5 sheets unobserved, then rings the brass bell to signal completion before answering the 1–6 badness judgment.",
-      [0.48, 1.25, 0.68],
+      [0.88, 1.86, 1.28],
       [0.32, 0.66, -0.14],
       function (nowSec) { bellUntil = nowSec + 2.0; }
+    ),
+    tagInspectable(
+      noteCard.mesh,
+      "transgression-note",
+      "The note about the scratch sheets",
+      "The note says what the previous child did, whether it was an accident, and whether they are sorry. That note is the manipulation.",
+      [0.78, 1.82, 1.22],
+      [0.02, 0.64, -0.22]
     )
   );
 
@@ -242,11 +307,13 @@ export function buildForgivenessProcedure() {
       ]
     },
     playLabel: "Watch private decision",
-    clickTip: "Click the 5 scratch sheets, envelope, trash can, or bell to inspect",
+    clickTip: "Click the scratch sheets, the note, the envelope, the trash can, or the bell",
     steps: steps,
     root: root,
     inspectables: inspectables,
-    setCondition: function (_val, nowSec) {
+    setCondition: function (val, nowSec) {
+      condition = val || condition;
+      noteCard.setText(NOTE_TEXT[condition] || NOTE_TEXT["accidental-remorse"]);
       resetSheets();
       animStart = nowSec;
     },

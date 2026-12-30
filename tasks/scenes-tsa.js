@@ -302,6 +302,18 @@ export function buildTsaProcedure() {
     chair.position.z = -0.06;
     const child = makeChild(spec, 0.82);
     child.position.z = -0.03;
+    let adult = null;
+    if (id === "east") {
+      adult = makeChild({
+        shirt: 0x5c738a,
+        pants: 0x333c47,
+        skin: 0xf0cab0,
+        hair: 0x5a3e28,
+        hairStyle: "parted"
+      }, 1.02);
+      adult.position.z = -0.03;
+      adult.visible = false;
+    }
 
     // Keys sit right on the compact tabletop in front of the child (world radius ~0.37 from center)
     const redKey = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.02, 26), redKeyMat);
@@ -325,12 +337,14 @@ export function buildTsaProcedure() {
     bubbleAnimal.visible = false;
 
     seatGroup.add(chair, child, redKey, blueKey, pigKey, cowKey, bubbleColor, bubbleAnimal);
+    if (adult) seatGroup.add(adult);
     seatGroup.userData.thumbHide = true;
     root.add(seatGroup);
 
     people[id] = {
       group: seatGroup,
       child: child,
+      adult: adult,
       redKey: redKey,
       blueKey: blueKey,
       pigKey: pigKey,
@@ -399,7 +413,8 @@ export function buildTsaProcedure() {
       boxVisible: true,
       keysAttached: false,
       bubbles: false,
-      condition: "dyad"
+      condition: "dyad",
+      adultPartner: true
     },
     {
       short: "3. Group Warm-up",
@@ -470,10 +485,18 @@ export function buildTsaProcedure() {
     lidPivot.rotation.x = 0;
     flyingCoin.visible = false;
 
+    const trainingWithAdult = Boolean(steps[stepIndex] && steps[stepIndex].adultPartner);
     Object.keys(people).forEach(function (id) {
       const p = people[id];
       const active = ids.indexOf(id) !== -1;
       p.group.visible = active;
+      if (p.adult) {
+        const showAdult = trainingWithAdult && id === "east";
+        p.adult.visible = showAdult;
+        p.child.visible = !showAdult;
+      } else {
+        p.child.visible = true;
+      }
       p.redKey.position.set(-0.085, 0.632, 0.31);
       p.blueKey.position.set(0.085, 0.632, 0.31);
       p.pigKey.position.set(-0.085, 0.632, 0.31);

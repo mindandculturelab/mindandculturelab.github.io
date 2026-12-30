@@ -416,12 +416,148 @@ function placeCameraAroundTask(box, pos, look, aspect, direction, pad) {
   look.copy(fitCenter);
 }
 
-function widenCameraToTask(root, pos, look, aspect) {
-  const box = visibleTaskBounds(root);
-  if (box.isEmpty()) return;
-  if (viewFitsTask(box, pos, look, aspect, 0.04)) return;
+function pullCameraBackToFit(box, pos, look, aspect, pad) {
   fitDir.copy(pos).sub(look);
-  placeCameraAroundTask(box, pos, look, aspect, fitDir, 0.08);
+  if (fitDir.lengthSq() < 1e-6) fitDir.set(0.45, 0.7, 1);
+  fitDir.normalize();
+  const current = Math.max(pos.distanceTo(look), 0.35);
+  let near = current;
+  let far = 24;
+  fitProj.copy(look).addScaledVector(fitDir, far);
+  if (!viewFitsTask(box, fitProj, look, aspect, pad)) {
+    pos.copy(fitProj);
+    return;
+  }
+  for (let i = 0; i < 16; i += 1) {
+    const mid = (near + far) / 2;
+    fitProj.copy(look).addScaledVector(fitDir, mid);
+    if (viewFitsTask(box, fitProj, look, aspect, pad)) far = mid;
+    else near = mid;
+  }
+  pos.copy(look).addScaledVector(fitDir, Math.max(far, current));
+}
+
+function widenCameraToTask(root, pos, look, aspect) {
+  // Fit the apparatus and keep the authored look. Over-shoulder shots can crop a
+  // shoulder; pulling back until every person fits made the task itself unreadably small.
+  let box = apparatusBounds(root);
+  if (box.isEmpty()) box = visibleTaskBounds(root);
+  if (box.isEmpty()) return;
+  if (viewFitsTask(box, pos, look, aspect, 0.06)) return;
+  pullCameraBackToFit(box, pos, look, aspect, 0.1);
+}
+
+const headClearance = new THREE.Vector3();
+
+function nearestHeadDistance(root, pos) {
+  let nearest = Infinity;
+  root.updateWorldMatrix(true, true);
+  root.traverse(function (obj) {
+    if (!obj.userData || !obj.userData.isActor || !obj.userData.head) return;
+    if (!isShown(obj)) return;
+    obj.userData.head.getWorldPosition(headClearance);
+    const dist = Math.hypot(pos.x - headClearance.x, pos.y - headClearance.y, pos.z - headClearance.z);
+    if (dist < nearest) nearest = dist;
+  });
+  return nearest;
+}
+
+function keepCameraOutsideHeads(root, pos) {
+  if (!root) return;
+  const minDist = 0.48;
+  root.updateWorldMatrix(true, true);
+  root.traverse(function (obj) {
+    if (!obj.userData || !obj.userData.isActor || !obj.userData.head) return;
+    if (!isShown(obj)) return;
+    obj.userData.head.getWorldPosition(headClearance);
+    const dx = pos.x - headClearance.x;
+    const dy = pos.y - headClearance.y;
+    const dz = pos.z - headClearance.z;
+    const dist = Math.hypot(dx, dy, dz);
+    if (dist >= minDist) return;
+    if (dist < 1e-4) {
+      pos.y += minDist;
+      return;
+    }
+    const scale = minDist / dist;
+    pos.set(headClearance.x + dx * scale, headClearance.y + dy * scale, headClearance.z + dz * scale);
+  });
+}
+
+function keepHeadsFromFillingFrame(root, pos, look) {
+  if (!root) return;
+  // Outside the skull is not enough: a head just in front of the lens hides the task.
+  const minView = 1.72;
+  if (nearestHeadDistance(root, pos) >= minView) return;
+  fitDir.copy(pos).sub(look);
+  if (fitDir.lengthSq() < 1e-6) fitDir.set(0.35, 0.55, 1);
+  fitDir.normalize();
+  let dist = Math.max(pos.distanceTo(look), 0.35);
+  for (let i = 0; i < 28; i += 1) {
+    dist += 0.08;
+    pos.copy(look).addScaledVector(fitDir, dist);
+    if (nearestHeadDistance(root, pos) >= minView) return;
+  }
+}
+
+const headWorld = new THREE.Vector3();
+const headSide = new THREE.Vector3();
+const viewAxis = new THREE.Vector3();
+const worstHead = new THREE.Vector3();
+
+function sightHitsHead(pos, look, head, clear) {
+  viewAxis.copy(look).sub(pos);
+  const lenSq = viewAxis.lengthSq();
+  if (lenSq < 1e-8) return pos.distanceTo(head) < clear ? 0 : -1;
+  headSide.copy(head).sub(pos);
+  const t = headSide.dot(viewAxis) / lenSq;
+  if (t <= 0.04 || t >= 0.98) return -1;
+  fitProj.copy(pos).addScaledVector(viewAxis, t);
+  const dist = fitProj.distanceTo(head);
+  return dist < clear ? dist : -1;
+}
+
+function steerCameraClearOfHeads(root, pos, look) {
+  if (!root) return;
+  // Pulling straight back keeps the same sight line. If that line runs through a
+  // head, the head still covers the table. Step the camera sideways until it misses.
+  const clear = 0.4;
+  root.updateWorldMatrix(true, true);
+  for (let iter = 0; iter < 40; iter += 1) {
+    let worstDist = clear;
+    let hit = false;
+    root.traverse(function (obj) {
+      if (!obj.userData || !obj.userData.isActor || !obj.userData.head || !isShown(obj)) return;
+      obj.userData.head.getWorldPosition(headWorld);
+      const dist = sightHitsHead(pos, look, headWorld, clear);
+      if (dist >= 0 && dist < worstDist) {
+        worstDist = dist;
+        worstHead.copy(headWorld);
+        hit = true;
+      }
+    });
+    if (!hit) return;
+    viewAxis.copy(look).sub(pos);
+    if (viewAxis.lengthSq() < 1e-8) viewAxis.set(0, -0.4, -1);
+    viewAxis.normalize();
+    headSide.copy(pos).sub(worstHead);
+    headSide.addScaledVector(viewAxis, -headSide.dot(viewAxis));
+    if (headSide.lengthSq() < 1e-4) headSide.set(-viewAxis.z, 0.5, viewAxis.x);
+    headSide.normalize();
+    pos.addScaledVector(headSide, Math.min(0.14, clear - worstDist + 0.05));
+    pos.y += 0.035;
+  }
+}
+
+function settleStepCamera(root, pos, look, aspect, holdCamera) {
+  if (!root) return;
+  if (!holdCamera) widenCameraToTask(root, pos, look, aspect);
+  keepCameraOutsideHeads(root, pos);
+  if (!holdCamera) {
+    steerCameraClearOfHeads(root, pos, look);
+    keepCameraOutsideHeads(root, pos);
+    keepHeadsFromFillingFrame(root, pos, look);
+  }
 }
 
 function isFlat2d(proc) {
@@ -542,7 +678,8 @@ function snapshotActiveThumb() {
   });
   proc.root.visible = true;
   resize();
-  renderFrame(true);
+  // captureProcedureThumb resets condition and step 0, so restore the live walkthrough.
+  applyStep(stepIndex);
 }
 
 let thumbWarmStarted = false;
@@ -581,7 +718,12 @@ function warmRemainingThumbs() {
         if (p.root) p.root.visible = !!(activeProc && p === activeProc && !isFlat2d(activeProc));
       });
       resize();
-      renderFrame(true);
+      // Thumbnail capture borrows the live scene, so put the walkthrough back.
+      if (activeProc && proc === activeProc && !isFlat2d(activeProc)) {
+        applyStep(stepIndex);
+      } else {
+        renderFrame(true);
+      }
       setTimeout(step, 120);
     }, function () {
       setTimeout(step, 120);
@@ -600,8 +742,8 @@ function hideInspectCard(restoreStepCamera) {
     userZoom = 1;
     basePos.set(st.camera.pos[0], st.camera.pos[1], st.camera.pos[2]);
     lookTarget.set(st.camera.look[0], st.camera.look[1], st.camera.look[2]);
-    if (!isFlat2d(activeProc) && activeProc.root && !st.holdCamera) {
-      widenCameraToTask(activeProc.root, basePos, lookTarget, stageAspect());
+    if (!isFlat2d(activeProc) && activeProc.root) {
+      settleStepCamera(activeProc.root, basePos, lookTarget, stageAspect(), st.holdCamera);
     }
     renderFrame(true);
   }
@@ -1007,8 +1149,8 @@ function applyStep(idx, fromGesture) {
   // Pass the click through so media (e.g. unmuted video) can start under a user gesture.
   activeProc.setStep(stepIndex, nowSeconds, Boolean(fromGesture));
   syncPlayButton();
-  if (!isFlat2d(activeProc) && activeProc.root && !st.holdCamera) {
-    widenCameraToTask(activeProc.root, basePos, lookTarget, stageAspect());
+  if (!isFlat2d(activeProc) && activeProc.root) {
+    settleStepCamera(activeProc.root, basePos, lookTarget, stageAspect(), st.holdCamera);
   }
   renderFrame(true);
 }
@@ -1374,6 +1516,11 @@ stage.addEventListener("pointerup", function (event) {
       userZoom = 1;
       basePos.set(picked.focusPos[0], picked.focusPos[1], picked.focusPos[2]);
       lookTarget.set(picked.focusLook[0], picked.focusLook[1], picked.focusLook[2]);
+      if (activeProc && activeProc.root) {
+        keepCameraOutsideHeads(activeProc.root, basePos);
+        steerCameraClearOfHeads(activeProc.root, basePos, lookTarget);
+        keepCameraOutsideHeads(activeProc.root, basePos);
+      }
       if (typeof picked.onTrigger === "function") {
         picked.onTrigger(nowSeconds);
       }

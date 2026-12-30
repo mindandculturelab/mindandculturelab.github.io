@@ -1,4 +1,11 @@
 window.STUDY_EXPLORER_CONFIG = {
+  csvName: "macarthur-ladder-summary.csv",
+  downloads: [
+    { label: "Cross-cultural MacArthur Ladder dataset (CSV)", href: "../files/sesladder.csv" },
+    { label: "India 1-week test–retest (CSV)", href: "../files/india_one_week.csv" },
+    { label: "India 1-year test–retest (CSV)", href: "../files/india_one_year.csv" },
+    { label: "India 1-year ages (CSV)", href: "../files/india_one_year_ages.csv" }
+  ],
   defaultSortKey: "society",
   filters: [
     { id: "society", field: "society" },

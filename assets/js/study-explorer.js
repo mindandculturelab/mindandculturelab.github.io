@@ -10,6 +10,8 @@
   var summary = document.getElementById("summary");
   var views = document.getElementById("views");
   var filtersForm = document.getElementById("filters");
+  var sheetRows = [];
+  var sheetReady = false;
 
   function svgEl(name, attrs) {
     var node = document.createElementNS(SVG, name);
@@ -984,9 +986,62 @@
     var truncNote = document.getElementById("sheet-trunc-note");
     if (truncNote) {
       truncNote.textContent = sorted.length > limit
-        ? "Showing first " + limit + " of " + sorted.length + " matching rows (download full CSV on the study page)."
+        ? "Showing first " + limit + " of " + sorted.length + " matching rows. The CSV download includes every matching row."
         : "";
     }
+    sheetRows = sorted;
+    sheetReady = true;
+    renderDownloads();
+  }
+
+  function csvEscape(value) {
+    var text = value == null ? "" : String(value);
+    if (/[",\n\r]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
+    return text;
+  }
+
+  function downloadSummaryCsv() {
+    if (!sheetReady || !cfg.columns) return;
+    var lines = [cfg.columns.map(function (col) { return csvEscape(col[1]); }).join(",")];
+    sheetRows.forEach(function (row) {
+      lines.push(cfg.columns.map(function (col) { return csvEscape(row[col[0]]); }).join(","));
+    });
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+    var link = document.createElement("a");
+    var href = URL.createObjectURL(blob);
+    link.href = href;
+    link.download = cfg.csvName || "summary-dataset.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(href);
+  }
+
+  function renderDownloads() {
+    var sheet = document.getElementById("sheet");
+    if (!sheet || !sheet.parentNode) return;
+    var bar = document.getElementById("dataset-downloads");
+    if (!bar) {
+      bar = document.createElement("nav");
+      bar.id = "dataset-downloads";
+      bar.className = "dataset-downloads";
+      bar.setAttribute("aria-label", "Download dataset");
+      sheet.parentNode.insertBefore(bar, sheet);
+    }
+    bar.replaceChildren();
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "dataset-download";
+    button.textContent = "Summary dataset (CSV)";
+    button.disabled = !sheetReady;
+    button.addEventListener("click", downloadSummaryCsv);
+    bar.appendChild(button);
+    (cfg.downloads || []).forEach(function (item) {
+      var link = document.createElement("a");
+      link.href = item.href;
+      link.textContent = item.label;
+      bar.appendChild(link);
+    });
   }
 
   function update() {
@@ -1038,6 +1093,8 @@
       update();
     });
   }
+
+  renderDownloads();
 
   fetch(cfg.dataUrl || "records.json")
     .then(function (resp) {

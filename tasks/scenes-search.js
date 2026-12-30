@@ -72,7 +72,7 @@ export function buildSearchProcedure() {
       short: "3. The goal",
       title: "The goal is what changes",
       badge: "Bigger prizes or farther from the volcano",
-      body: "We manipulated the goal --- participants were either told that “bigger rocks get you bigger prizes” (as is typical of explore-exploit tasks) or that “bigger rocks get you further away from the volcano”.",
+      body: "We manipulated the goal: participants were either told that “bigger rocks get you bigger prizes” (as is typical of explore-exploit tasks) or that “bigger rocks get you further away from the volcano”.",
       why: "",
       tip: "The map stays the same. The goal is what changes.",
       camera: { pos: [0, 0, 1], look: [0, 0, 0] }

@@ -430,12 +430,12 @@ export function enableChildPov(child) {
   if (child) child.visible = true;
 }
 
-/** Cameras just behind the seated child, looking onto the table. */
+/** Over the seated child's shoulder, offset so the sight line misses their head. */
 export const childPov = {
-  overview: { pos: [0.42, 1.58, 1.62], look: [0, 0.78, 0.2] },
-  left: { pos: [-0.35, 1.5, 1.48], look: [-0.04, 0.74, 0.16] },
-  right: { pos: [0.72, 1.5, 1.42], look: [0.06, 0.74, 0.16] },
-  close: { pos: [0.22, 1.42, 1.32], look: [0, 0.76, 0.18] }
+  overview: { pos: [1.08, 2.18, 1.78], look: [-0.02, 0.6, -0.02] },
+  left: { pos: [-1.06, 2.12, 1.7], look: [0.04, 0.6, -0.02] },
+  right: { pos: [1.14, 2.12, 1.7], look: [-0.04, 0.6, -0.02] },
+  close: { pos: [0.96, 2.02, 1.5], look: [-0.02, 0.58, 0] }
 };
 
 export function tagInspectable(rootObj, id, title, description, focusPos, focusLook, onTrigger) {

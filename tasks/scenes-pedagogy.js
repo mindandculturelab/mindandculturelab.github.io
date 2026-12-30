@@ -653,7 +653,7 @@ export function buildPedagogyProcedure() {
   );
 
   const shelfCam = { pos: [0.85, 1.95, -0.1], look: [0.02, 1.55, -0.78] };
-  const ipadCam = { pos: [0.02, 1.28, 0.58], look: [0, 0.84, 0.02] };
+  const ipadCam = { pos: [0.02, 1.42, 0.42], look: [0, 0.84, 0.02] };
   const steps = [
     {
       short: "1. Demonstration video",
@@ -687,7 +687,7 @@ export function buildPedagogyProcedure() {
       badge: "The experimenter steps away",
       body: "After the video demonstration, the children had up to 5 minutes to freely explore the toy while the experimenter leaves to do work in the corner.",
       why: "",
-      camera: { pos: [0.95, 1.68, 1.22], look: [0.0, 0.74, 0.0] }
+      camera: { pos: [1.06, 2.16, 1.76], look: [-0.02, 0.62, -0.02] }
     }
   ];
 

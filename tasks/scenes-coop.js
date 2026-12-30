@@ -111,9 +111,9 @@ function buildFairnessRig() {
   group.add(partnerBag);
 
   const labels = [
-    ["Your side", -0.86, 1.42, 0],
-    ["Gray-sticker bag", 0.52, 1.05, 0.16],
-    ["Experimenter", -0.42, 1.58, 0.8]
+    ["Your side", -0.98, 1.5, -0.22],
+    ["Gray-sticker bag", 0.62, 1.22, 0.28],
+    ["Experimenter", -0.42, 1.62, 0.8]
   ].map(function (spec) {
     const s = makeSpeechSprite(spec[0]);
     s.scale.set(0.5, 0.18, 1);
@@ -325,7 +325,7 @@ function buildFairnessRig() {
     setStepState: function (st) {
       state.trial = st.trial || "AI";
       state.dealt = Boolean(st.dealt);
-      state.showActor = Boolean(st.showActor);
+      state.showActor = st.showActor !== false;
       state.kind = null;
       state.startT = -1;
       applyVisibility();
@@ -829,7 +829,7 @@ function buildTrustRig() {
     group: group,
     setStepState: function (st) {
       view.stage = st.stage || "setup";
-      view.showActor = Boolean(st.showActor);
+      view.showActor = st.showActor !== false;
       kind = null;
       startT = -1;
       render(view.stage, 0);
@@ -1288,7 +1288,7 @@ function buildHonestyRig() {
     group: group,
     setStepState: function (st) {
       view.stage = st.stage || "setup";
-      view.showActor = Boolean(st.showActor);
+      view.showActor = st.showActor !== false;
       startT = -1;
       render(view.stage, 0);
     },
@@ -1674,6 +1674,38 @@ export function buildCoopBatteryProcedure() {
   binC.add(binShell, binFloorC, binRimC);
   binC.visible = false;
   stationC.add(binC);
+  const noteCanvas = document.createElement("canvas");
+  noteCanvas.width = 512;
+  noteCanvas.height = 320;
+  const noteCtx = noteCanvas.getContext("2d");
+  noteCtx.fillStyle = "#f7f1e4";
+  noteCtx.fillRect(0, 0, 512, 320);
+  noteCtx.strokeStyle = "#cbb892";
+  noteCtx.lineWidth = 8;
+  noteCtx.strokeRect(8, 8, 496, 304);
+  noteCtx.fillStyle = "#2a241c";
+  noteCtx.font = "600 22px 'Source Sans 3', sans-serif";
+  noteCtx.textAlign = "left";
+  noteCtx.textBaseline = "top";
+  [
+    "A kid that was here before you",
+    "did not know these were for you,",
+    "and they drew on them, accidentally.",
+    "They are really sorry that they",
+    "used the scratch sheets."
+  ].forEach(function (line, i) {
+    noteCtx.fillText(line, 28, 28 + i * 36);
+  });
+  const noteTex = new THREE.CanvasTexture(noteCanvas);
+  noteTex.colorSpace = THREE.SRGBColorSpace;
+  const noteC = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.28, 0.18),
+    new THREE.MeshBasicMaterial({ map: noteTex })
+  );
+  noteC.rotation.x = -Math.PI / 2;
+  noteC.position.set(0.02, 0.004, -0.2);
+  noteC.visible = false;
+  stationC.add(noteC);
   root.add(stationC);
 
   // Station D (front-right): Honesty 4-Candy Surplus Box (lid hinges open to reveal 4 candies instead of 1!)
@@ -1748,34 +1780,43 @@ export function buildCoopBatteryProcedure() {
   );
 
   /* ---- Single-task views: one apparatus at a time, centered on the table ---- */
+  // Child sits at z ≈ 0.72 facing the table. Cameras stay behind that seat.
   const soloCam = {
-    overview: { pos: [0.0, 1.32, 0.92], look: [0, 0.62, 0.0] },
-    close: { pos: [0.05, 1.1, 0.68], look: [0, 0.62, 0.0] },
-    angle: { pos: [-0.3, 1.12, 0.66], look: [0, 0.62, 0.0] }
+    overview: { pos: [1.08, 2.18, 1.78], look: [-0.02, 0.6, -0.02] },
+    close: { pos: [0.96, 2.02, 1.5], look: [-0.02, 0.58, 0] },
+    angle: { pos: [-1.04, 2.1, 1.68], look: [0.04, 0.6, -0.02] }
+  };
+
+  // Actor sits at x ≈ -0.86 facing +x. Cameras stay behind that seat, a little
+  // to the child's left so the experimenter's chair on the right stays clear.
+  const actorCam = {
+    shoulder: { pos: [-1.92, 2.12, -0.72], look: [0.02, 0.62, 0.0] },
+    close: { pos: [-1.78, 1.98, -0.62], look: [0.04, 0.6, 0.0] },
+    talk: { pos: [-1.88, 2.08, -0.78], look: [0.28, 0.92, -0.02] }
   };
 
   const honestyCam = {
     wide: { pos: [-0.1, 1.85, -2.3], look: [0, 0.7, 0.1] },
-    talk: { pos: [-1.0, 1.45, 0.0], look: [0.4, 1.1, -0.12] },
+    talk: actorCam.talk,
     side: { pos: [-0.5, 1.55, -1.7], look: [0.2, 0.78, 0.0] },
-    box: { pos: [-0.95, 1.5, 0.05], look: [-0.3, 0.64, 0.0] },
-    give: { pos: [-0.95, 1.8, -0.5], look: [0.2, 1.08, -0.25] },
-    keep: { pos: [-1.1, 1.85, -0.3], look: [0.1, 1.12, -0.3] }
+    box: actorCam.close,
+    give: { pos: [-1.62, 1.7, -0.55], look: [0.18, 0.92, -0.18] },
+    keep: { pos: [-1.7, 1.74, -0.42], look: [0.12, 0.96, -0.16] }
   };
 
   const trustCam = {
     wide: { pos: [-0.1, 1.85, -2.3], look: [0, 0.7, 0.1] },
-    pov: { pos: [-0.9, 1.1, 0.0], look: [0.0, 0.6, 0.0] },
-    hold: { pos: [-1.0, 1.3, 0.0], look: [0.4, 0.98, 0.08] },
-    bags: { pos: [-1.2, 1.5, 0.0], look: [-0.1, 0.62, 0.0] },
-    work: { pos: [-1.15, 1.5, 0.0], look: [-0.3, 0.62, 0.0] },
+    pov: actorCam.shoulder,
+    hold: actorCam.talk,
+    bags: actorCam.close,
+    work: actorCam.close,
     turn: { pos: [-0.5, 1.55, -1.7], look: [0.2, 0.78, 0.0] }
   };
 
   const fairCam = {
     wide: { pos: [-0.1, 1.85, -2.3], look: [0, 0.7, 0.1] },
-    pov: { pos: [-1.0, 1.2, 0.0], look: [0.05, 0.6, 0.0] },
-    trays: { pos: [-0.95, 1.4, 0.2], look: [0.0, 0.66, 0.0] }
+    pov: actorCam.shoulder,
+    trays: actorCam.close
   };
 
   function soloStep(station, short, title, badge, body, why, camera, extra) {
@@ -1879,7 +1920,8 @@ export function buildCoopBatteryProcedure() {
           trial: "DI",
           dealt: true,
           anim: "deal",
-          autoPlay: true
+          autoPlay: true,
+          showActor: true
         },
         {
           short: "3. Four and one",
@@ -1892,7 +1934,8 @@ export function buildCoopBatteryProcedure() {
           trial: "AI",
           dealt: true,
           anim: "deal",
-          autoPlay: true
+          autoPlay: true,
+          showActor: true
         },
         {
           short: "4. Accept",
@@ -1905,7 +1948,8 @@ export function buildCoopBatteryProcedure() {
           trial: "AI",
           dealt: true,
           anim: "accept",
-          autoPlay: true
+          autoPlay: true,
+          showActor: true
         },
         {
           short: "5. Reject",
@@ -1918,7 +1962,8 @@ export function buildCoopBatteryProcedure() {
           trial: "AI",
           dealt: true,
           anim: "reject",
-          autoPlay: true
+          autoPlay: true,
+          showActor: true
         },
         {
           short: "6. One each",
@@ -1931,7 +1976,8 @@ export function buildCoopBatteryProcedure() {
           trial: "EQ",
           dealt: true,
           anim: "deal",
-          autoPlay: true
+          autoPlay: true,
+          showActor: true
         },
         {
           short: "7. Last trial",
@@ -1944,7 +1990,8 @@ export function buildCoopBatteryProcedure() {
           trial: "XAI",
           dealt: true,
           anim: "deal",
-          autoPlay: true
+          autoPlay: true,
+          showActor: true
         }
       ]
     },
@@ -2273,6 +2320,7 @@ export function buildCoopBatteryProcedure() {
       }
     });
     binC.visible = view.id === "forgiveness";
+    noteC.visible = view.id === "forgiveness";
     fairRig.group.visible = view.id === "fairness";
     trustRig.group.visible = view.id === "trust";
     honestyRig.group.visible = view.id === "honesty";
@@ -2283,8 +2331,8 @@ export function buildCoopBatteryProcedure() {
         entry.focusPos = inspBase[i].p;
         entry.focusLook = inspBase[i].l;
       } else if (i === view.station) {
-        entry.focusPos = [0.05, 1.1, 0.68];
-        entry.focusLook = [0, 0.62, 0.0];
+        entry.focusPos = [0.96, 2.02, 1.5];
+        entry.focusLook = [-0.02, 0.58, 0];
       }
     });
   }

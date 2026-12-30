@@ -1,4 +1,10 @@
 window.STUDY_EXPLORER_CONFIG = {
+  csvName: "risk-time-summary.csv",
+  downloads: [
+    { label: "Full cross-cultural sample (CSV)", href: "../files/fullsample_data.csv" },
+    { label: "Study 1 four-country dataset (CSV)", href: "../files/study1_data.csv" },
+    { label: "Study 2 Shuar dataset (CSV)", href: "../files/study2_data.csv" }
+  ],
   defaultSortKey: "society",
   filters: [
     { id: "societyShort", field: "societyShort" },

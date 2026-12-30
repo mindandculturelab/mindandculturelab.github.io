@@ -3554,6 +3554,37 @@ main > .section + .contact-band {
   margin: 0 0 0.85rem;
 }
 
+.dataset-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.05rem;
+  margin: 0 0 0.85rem;
+}
+
+.dataset-downloads a,
+.dataset-downloads .dataset-download {
+  color: var(--sage-deep);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.dataset-downloads a:hover,
+.dataset-downloads .dataset-download:hover {
+  text-decoration: underline;
+}
+
+.dataset-downloads .dataset-download:disabled {
+  color: var(--muted);
+  cursor: default;
+  text-decoration: none;
+}
+
 .plot {
   display: block;
   width: 100%;
@@ -4599,7 +4630,7 @@ main > .section + .contact-band {
   .experience-sim-inner {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 4.5rem);
+    height: auto;
     min-height: 0;
     padding-top: 0.85rem;
     padding-bottom: 0.7rem;
@@ -4630,8 +4661,8 @@ main > .section + .contact-band {
 
   .experience {
     display: grid;
-    grid-template-rows: fit-content(40%) minmax(0, 1fr);
-    flex: 1 1 auto;
+    grid-template-rows: auto auto;
+    flex: none;
     min-height: 0;
     gap: 0.55rem;
     margin-top: 0;
@@ -4669,9 +4700,9 @@ main > .section + .contact-band {
   }
 
   .experience-stage {
-    flex: 1 1 auto;
-    min-height: 0;
-    height: auto;
+    flex: none;
+    min-height: 18rem;
+    height: min(62vh, 28rem);
   }
 
   .experience-hint {

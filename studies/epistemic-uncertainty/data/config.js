@@ -1,4 +1,9 @@
 window.STUDY_EXPLORER_CONFIG = {
+  csvName: "epistemic-uncertainty-summary.csv",
+  downloads: [
+    { label: "Main cross-cultural dataset (CSV)", href: "../files/EpistemicPhysicalDeid.csv" },
+    { label: "Nicaragua Mayangna dataset (CSV)", href: "../files/EpistemicPhysNicaraguaDeid.csv" }
+  ],
   defaultSortKey: "site",
   filters: [
     { id: "site", field: "site" },

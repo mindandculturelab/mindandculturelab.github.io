@@ -1,4 +1,8 @@
 window.STUDY_EXPLORER_CONFIG = {
+  csvName: "forgiveness-summary.csv",
+  downloads: [
+    { label: "Forgiveness dataset (CSV)", href: "../files/forgiveness_final_mar30.csv" }
+  ],
   defaultSortKey: "condition",
   filters: [
     { id: "condition", field: "condition" },

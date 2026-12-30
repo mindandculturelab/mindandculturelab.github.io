@@ -1,4 +1,8 @@
 window.STUDY_EXPLORER_CONFIG = {
+  csvName: "trust-apparatus-summary.csv",
+  downloads: [
+    { label: "Trust Apparatus dataset (CSV)", href: "../files/stag_final_aug21.csv" }
+  ],
   defaultSortKey: "condition",
   filters: [
     { id: "condition", field: "condition" },

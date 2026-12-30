@@ -1,4 +1,8 @@
 window.STUDY_EXPLORER_CONFIG = {
+  csvName: "inequity-participant-summary.csv",
+  downloads: [
+    { label: "Seven-society reaction time dataset (CSV)", href: "../files/all.countries.rxn.time.FINAL.KMC.with.new.ids.csv" }
+  ],
   defaultSortKey: "country",
   maxSheetRows: 450,
   filters: [

@@ -143,8 +143,8 @@ export function buildEpistemicProcedure() {
       "opaque-cup",
       "Opaque Concealing Cup",
       "Shaken and kept upside-down on the table so the die's outcome is physically determined inside the world while remaining completely unknown to the participant (epistemic uncertainty).",
-      [gameX - 0.04, 1.2, 0.7],
-      [gameX, 0.68, -0.02],
+      [0.86, 1.86, 1.42],
+      [gameX, 0.66, -0.02],
       function (nowSec) { cupPeekUntil = nowSec + 2.2; }
     ),
     tagInspectable(
@@ -152,7 +152,7 @@ export function buildEpistemicProcedure() {
       "six-sided-die",
       "Six-Sided White Die (1–6)",
       "The experimenter counts the dots from 1 to 6 with the child before any test trial.",
-      [gameX, 1.15, 0.62],
+      [0.8, 1.78, 1.36],
       [gameX, 0.66, gameZ],
       function () { die.rotation.x += Math.PI / 2; die.rotation.z += Math.PI / 2; }
     )

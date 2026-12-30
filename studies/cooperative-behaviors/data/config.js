@@ -1,4 +1,10 @@
 window.STUDY_EXPLORER_CONFIG = {
+  csvName: "cooperation-battery-summary.csv",
+  downloads: [
+    { label: "Behavioral dataset (CSV)", href: "../files/tbxc_finaldata_oct15.csv" },
+    { label: "Child norms dataset (CSV)", href: "../files/childnorms_mar12.csv" },
+    { label: "Adult norms dataset (CSV)", href: "../files/adultnorms_mar12.csv" }
+  ],
   defaultSortKey: "country",
   filters: [
     { id: "country", field: "country" },
