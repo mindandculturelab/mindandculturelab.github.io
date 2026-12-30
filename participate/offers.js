@@ -33,8 +33,32 @@
   }
 
   function subjectFor(offer) {
-    if (offer.subject) return offer.subject;
-    return "Participate: " + String(offer.title || "").replace(/!+$/g, "").trim();
+    if (offer && offer.subject) return offer.subject;
+    if (offer && offer.title) return "Participate: " + String(offer.title).replace(/!+$/g, "").trim();
+    return "I'd like to participate";
+  }
+
+  function interestBody(studyName) {
+    var target = studyName
+      ? String(studyName).replace(/!+$/g, "").trim()
+      : "one of your studies";
+    return [
+      "Hi!",
+      "",
+      "My name is NAME, and I would like (MY CHILD) to participate in " + target + ".",
+      "",
+      "I am interested in ONLINE and/or IN-PERSON (we are located in Durham, North Carolina) studies. Let me know what studies might be available.",
+      "The best email to reach me at is EMAIL",
+      "",
+      "Best,",
+      "NAME"
+    ].join("\n");
+  }
+
+  function mailtoFor(offer) {
+    var subject = subjectFor(offer);
+    var body = interestBody(offer && offer.title);
+    return "mailto:dukemaclab@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   }
 
   function ageKeys(offer) {
@@ -179,7 +203,7 @@
       actions.className = "participate-table-actions";
       var mail = document.createElement("a");
       mail.className = "button participate-offer-cta";
-      mail.href = "mailto:dukemaclab@gmail.com?subject=" + encodeURIComponent(subjectFor(offer));
+      mail.href = mailtoFor(offer);
       mail.textContent = "Request a spot";
       var details = document.createElement("a");
       details.className = "participate-offer-link";
@@ -211,6 +235,10 @@
       sortDir = 1;
     }
     render();
+  });
+
+  document.querySelectorAll("[data-participate-mail]").forEach(function (link) {
+    link.href = mailtoFor(null);
   });
 
   fetch("../data/participate.json")
